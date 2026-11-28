@@ -217,7 +217,8 @@ def test_pagina_de_error_en_ingles(cliente):
 def test_cada_texto_del_turista_tiene_su_traduccion():
     """Todo t('…') de las plantillas del turista tiene su versión en inglés en textos_en.py."""
     faltan = []
-    carpetas = [PLANTILLAS, PLANTILLAS / "publico", PLANTILLAS / "reservas", PLANTILLAS / "errores"]
+    carpetas = [PLANTILLAS, PLANTILLAS / "publico", PLANTILLAS / "reservas", PLANTILLAS / "errores",
+                PLANTILLAS / "cuenta"]                        # v2.14: la cuenta de cliente
     for carpeta in carpetas:
         for archivo in carpeta.glob("*.html"):
             texto = archivo.read_text(encoding="utf-8")

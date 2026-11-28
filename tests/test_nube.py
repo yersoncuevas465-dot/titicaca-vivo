@@ -73,6 +73,8 @@ def test_pn06_clave_demo_cambia_la_de_todas_las_cuentas(app, monkeypatch):
     with app.app_context(), bd.transaccion() as cur:
         cur.execute("SELECT id, hash_contrasena FROM usuario")
         antes = cur.fetchall()
+        cur.execute("SELECT id, hash_contrasena FROM cliente")    # v2.14: y las de los clientes
+        antes_clientes = cur.fetchall()
     monkeypatch.setenv("CLAVE_DEMO", "Lago-Puno-2026-nube")
     resultado = app.test_cli_runner().invoke(args=["usuarios", "clave-demo"])
     try:
@@ -81,9 +83,14 @@ def test_pn06_clave_demo_cambia_la_de_todas_las_cuentas(app, monkeypatch):
                                         "WHERE nombre_usuario = 'admin'").encode()
         assert bcrypt.checkpw(b"Lago-Puno-2026-nube", guardado)
         assert consultar_valor(app, "SELECT COUNT(DISTINCT hash_contrasena) AS n FROM usuario") == 1
+        cliente = consultar_valor(app, "SELECT hash_contrasena AS h FROM cliente WHERE id = 5").encode()
+        assert bcrypt.checkpw(b"Lago-Puno-2026-nube", cliente)
     finally:                                         # las demás pruebas usan las claves de siempre
         for fila in antes:
             ejecutar_y_confirmar(app, "UPDATE usuario SET hash_contrasena = %s WHERE id = %s",
+                                 (fila["hash_contrasena"], fila["id"]))
+        for fila in antes_clientes:
+            ejecutar_y_confirmar(app, "UPDATE cliente SET hash_contrasena = %s WHERE id = %s",
                                  (fila["hash_contrasena"], fila["id"]))
 
 

@@ -29,7 +29,12 @@ def test_las_plantillas_no_usan_estilos_ni_scripts_en_linea(cliente):
             assert etiqueta.strip() == "", url                       # nada de código en línea
         scripts = re.findall(r"<script\b([^>]*)>", html)
         assert all(re.search(r'\bsrc="/estaticos/js/', s) for s in scripts), url
-        assert "http://" not in html and "https://" not in html, url   # nada externo (CDN)
+        # v2.14 (D-125): la imagen para compartir (Open Graph) va con la dirección completa, como
+        # pide el formato, pero es del mismo servidor. Fuera de ella, nada externo (CDN).
+        compartir = re.findall(r'<meta property="og:image" content="([^"]+)">', html)
+        assert all(d.startswith("http://localhost/estaticos/") for d in compartir), url
+        sin_meta = re.sub(r'<meta property="og:image" content="[^"]+">', "", html)
+        assert "http://" not in sin_meta and "https://" not in sin_meta, url
 
 
 def test_pagina_404_propia_en_espanol(cliente):
