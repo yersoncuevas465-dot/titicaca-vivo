@@ -16,7 +16,7 @@ LIMITE = 100 * 1024
 PUBLICAS = ["/", "/salidas", "/salidas/10", "/comunidades", "/comunidades/amantani", "/alertas",
             "/mi-reserva", "/salidas/10/reservar", "/galeria", "/contacto",
             "/privacidad", "/condiciones", "/libro-de-reclamaciones", "/experiencias", "/grupos",
-            "/productos"]
+            "/productos", "/recorrido"]          # v2.13: el lago en 3D también entra en 100 KB
 PANEL = {
     "operador": ["/panel", "/panel/salidas", "/panel/salidas/8/pasajeros", "/panel/pagos",
                  "/panel/abordaje/TV-WWUQ", "/panel/alertas", "/panel/alertas/1", "/panel/hospedajes",
