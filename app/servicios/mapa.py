@@ -9,6 +9,8 @@ A esta latitud 1° de longitud ≈ 107 km y 1° de latitud ≈ 110.6 km, así qu
 1 unidad del SVG ≈ 100 m y el mapa no se deforma.
 """
 
+import re
+
 LON_OESTE, LON_ESTE = -70.06, -69.62
 LAT_NORTE, LAT_SUR = -15.56, -15.96
 ANCHO, ALTO = 470, 440
@@ -34,6 +36,28 @@ ISLAS = (  # (cx, cy, rx, ry, giro) — Amantaní, Taquile y Ticonata
     (291, 97, 6, 4, 0),
 )
 COLORES_RUTA = ("#572B44", "#1F5E3B", "#8F3F12", "#2F5D8A", "#8A6100", "#5E4654")
+
+
+def para_el_lago_3d(comunidades):
+    """v2.13: la misma geografía del mapa para la escena 3D de /recorrido (js/recorrido.js).
+
+    Unidades del mapa (≈ 100 m) contadas desde el muelle de Puno: x al este y z al sur (la «y»
+    del SVG). La orilla va como listas de puntos, las islas por su comunidad (ISLAS trae
+    Amantaní, Taquile y Ticonata, en ese orden) y cada comunidad activa en su lugar."""
+    px, py = proyectar(*PUNO)
+
+    def mover(x, y):
+        return [round(float(x) - px, 1), round(float(y) - py, 1)]
+
+    return {
+        "borde": [*mover(0, 0), *mover(ANCHO, ALTO)],
+        "tierra": [[mover(x, y) for x, y in re.findall(r"(-?[\d.]+),(-?[\d.]+)", trazo)]
+                   for trazo in TIERRA],
+        "islas": {slug: [*mover(cx, cy), rx, ry, giro] for slug, (cx, cy, rx, ry, giro)
+                  in zip(("amantani", "taquile", "ticonata"), ISLAS, strict=True)},
+        "lugares": {c["slug"]: mover(*proyectar(c["latitud"], c["longitud"]))
+                    for c in comunidades if c["latitud"] is not None},
+    }
 
 
 def proyectar(latitud, longitud):

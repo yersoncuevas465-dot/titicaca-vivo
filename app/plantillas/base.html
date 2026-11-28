@@ -14,8 +14,9 @@
   {% block estilos %}{% endblock %}
   <script src="{{ estatico('js/app.js') }}" defer></script>
   {# v2.12: el movimiento de las páginas públicas. intro.js va sin defer (es mínimo): decide antes
-     de dibujar la página si toca el preloader de la primera visita. #}
-  {% if request.blueprint == 'publico' %}<link rel="stylesheet" href="{{ estatico('css/animaciones.css') }}">
+     de dibujar la página si toca el preloader de la primera visita. v2.13: /recorrido trae su propio
+     movimiento (el lago en 3D) y no lo carga (sin_animaciones), así entra en los 100 KB. #}
+  {% if request.blueprint == 'publico' and not sin_animaciones %}<link rel="stylesheet" href="{{ estatico('css/animaciones.css') }}">
   <script src="{{ estatico('js/intro.js') }}"></script>
   <script src="{{ estatico('js/animaciones.js') }}" defer></script>{% endif %}
 </head>

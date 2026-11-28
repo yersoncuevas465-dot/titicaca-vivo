@@ -15,6 +15,8 @@ const AL_INSTALAR = [
   "{{ estatico('css/animaciones.css') }}",        // v2.12: el movimiento de las páginas públicas
   "{{ estatico('js/animaciones.js') }}",
   "{{ estatico('js/intro.js') }}",
+  "{{ estatico('css/recorrido.css') }}",          // v2.13: «Navega el lago», también sin red
+  "{{ estatico('js/recorrido.js') }}",
   "{{ estatico('img/logo-isotipo.svg') }}",
   "{{ estatico('img/favicon.svg') }}",
   "/estaticos/img/fondo-tejido.svg",
@@ -28,7 +30,7 @@ const SOLO_RED = ["/panel", "/mi-reserva", "/reservas/", "/entrar", "/salir", "/
 
 // Páginas públicas: primero la red; sin red, la última copia que se vio (si no es de una persona).
 const PUBLICAS = ["/salidas", "/comunidades", "/alertas", "/experiencias", "/productos", "/galeria",
-                  "/privacidad", "/condiciones"];
+                  "/privacidad", "/condiciones", "/recorrido"];
 
 function esDeUnaPersona(ruta) {
   return SOLO_RED.some((p) => ruta.startsWith(p)) || ruta.endsWith("/reservar");

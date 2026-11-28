@@ -569,6 +569,31 @@ EN = {
     "Zarpar": "Set sail",
     "Explorar": "Explore",
     "Menú": "Menu",
+
+    # --- «Navega el lago»: el recorrido 3D (v2.13) ---
+    "Navega el lago": "Sail the lake",
+    "Recórrelas navegando el lago": "Sail through them on the lake",
+    "Capítulos del recorrido": "Chapters of the journey",
+    "Preparando el lago": "Getting the lake ready",
+    "Baja despacio: la balsa te lleva por las comunidades del lago, una por una, del amanecer a la noche.":
+        "Scroll slowly: the reed boat takes you to the lake's communities, one by one, from dawn to night.",
+    "Baja para zarpar": "Scroll to set sail",
+    "Ver salidas a {nombre}": "See trips to {nombre}",
+    "Visita de día": "Day visit",
+    "Fin del recorrido": "End of the journey",
+    "Tu lugar en el lago": "Your place on the lake",
+    "Volver a zarpar": "Sail again",
+    "Islas que flotan, tejidas a mano con totora.": "Islands that float, woven by hand from totora reeds.",
+    "Chacras, pastos y la vida del campo a orillas del lago.":
+        "Farm plots, pastures and country life on the lakeshore.",
+    "Andenes de piedra y un arte textil que la UNESCO reconoce.":
+        "Stone terraces and a textile art recognised by UNESCO.",
+    "Dos cumbres sagradas, Pachamama y Pachatata, y el mejor atardecer.":
+        "Two sacred peaks, Pachamama and Pachatata, and the best sunset.",
+    "Una isla pequeña que recibe al visitante en comunidad.":
+        "A small island that welcomes visitors as a community.",
+    "Casas de adobe y eucaliptos en la punta de Capachica.":
+        "Adobe houses and eucalyptus trees at the tip of Capachica.",
     "Busca tu salida": "Find your trip",
     "¿Qué día?": "Which day?",
     "Buscar salidas": "Search trips",

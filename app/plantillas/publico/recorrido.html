@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}{{ t('Navega el lago') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/recorrido.css') }}">{% endblock %}
+{% block scripts %}<script src="{{ estatico('js/recorrido.js') }}" defer></script>{% endblock %}
+
+{# «Navega el lago» (v2.13): un capítulo por comunidad, en el orden de una vuelta por el lago.
+   Todo es HTML que se lee sin la escena. js/recorrido.js pone detrás el lago en 3D (WebGL propio,
+   aria-hidden) con la geografía del mapa (data-lago), fija cada capítulo mientras se baja y lleva
+   la cámara de una comunidad a la siguiente. Sin WebGL o con «reducir movimiento», quedan los
+   capítulos con sus fotos. #}
+{% block contenido %}
+{# compacto: todo va en grillas y flex, donde el espacio entre etiquetas no se ve (100 KB) #}
+{% filter compacto %}
+<div class="travesia" data-lago='{{ lago | tojson }}'>
+  <canvas class="travesia__lienzo" aria-hidden="true"></canvas>
+  <div class="travesia__velo" aria-hidden="true"></div>
+  <div class="travesia__carga" aria-hidden="true"><p>{{ t('Preparando el lago') }}</p><span class="travesia__barra"><span></span></span><p class="travesia__cifra">0 %</p></div>
+  <nav class="travesia__indice" aria-label="{{ t('Capítulos del recorrido') }}">
+    <ol>{% for c in capitulos %}<li><a href="#capitulo-{{ c.slug }}"><span class="travesia__num">{{ '%02d' | format(loop.index) }}</span><span class="travesia__nom">{{ c.nombre }}</span></a></li>{% endfor %}</ol>
+  </nav>
+
+  <section class="capitulo capitulo--llegada" id="capitulo-llegada" aria-labelledby="titulo-recorrido">
+    <div class="capitulo__pegado">
+      <p class="capitulo__numero">{{ t('Puno · Lago Titicaca · {altura} m', altura=contador(3812)) }}</p>
+      <h1 class="capitulo__nombre" id="titulo-recorrido">{{ t('Navega el lago') }}</h1>
+      <p class="capitulo__frase">{{ t('Baja despacio: la balsa te lleva por las comunidades del lago, una por una, del amanecer a la noche.') }}</p>
+      <p class="capitulo__pista" aria-hidden="true">{{ t('Baja para zarpar') }}</p>
+    </div>
+  </section>
+
+  {% for c in capitulos %}
+  <section class="capitulo" id="capitulo-{{ c.slug }}" data-lugar="{{ c.slug }}" aria-labelledby="nombre-{{ c.slug }}">
+    <div class="capitulo__pegado">
+      <p class="capitulo__numero">{{ '%02d' | format(loop.index) }} / {{ '%02d' | format(loop.length) }} · {{ c.idioma_originario | idioma }}</p>
+      <h2 class="capitulo__nombre" id="nombre-{{ c.slug }}">{{ c.nombre }}</h2>
+      <p class="capitulo__frase">{% if c.frase %}{{ t(c.frase) }}{% else %}{{ c.descripcion }}{% endif %}</p>
+      <ul class="capitulo__datos">
+        {%- if c.minutos_visita %}{% set visita %}{% if c.minutos_visita < 60 %}{{ c.minutos_visita }} min{% else %}{{ (c.minutos_visita / 60) | duracion }}{% endif %}{% endset %}<li>{{ t('Visita de {duracion}', duracion=visita) }}</li>{% endif %}
+        {%- if c.noche %}<li>{{ t('Noche con una familia anfitriona') }}</li>{% else %}<li>{{ t('Visita de día') }}</li>{% endif %}
+        {%- if 'taller_textil' in c.servicios %}<li>{{ t('Taller textil') }}</li>{% endif %}
+        {%- if c.familias == 1 %}<li>{{ t('1 familia anfitriona') }}</li>{% elif c.familias %}<li>{{ t('{n} familias anfitrionas', n=contador(c.familias)) }}</li>{% endif %}
+      </ul>
+      {% set foto = foto_comunidad(c.slug) %}
+      {% if foto %}<figure class="capitulo__foto"><img src="{{ estatico(foto) }}" alt="{{ t('Vista de {nombre}', nombre=c.nombre) }}" width="640" height="400" loading="lazy" decoding="async">{% if c.foto_credito %}<figcaption>{{ c.foto_credito }}</figcaption>{% endif %}</figure>{% endif %}
+      <p class="capitulo__accion"><a class="boton" href="{{ url_for('publico.detalle_comunidad', slug=c.slug, _anchor='titulo-proximas') }}">{{ t('Ver salidas a {nombre}', nombre=c.nombre) }}</a></p>
+    </div>
+  </section>
+  {% endfor %}
+
+  <section class="capitulo capitulo--cierre" id="capitulo-cierre" aria-labelledby="titulo-cierre">
+    <div class="capitulo__pegado">
+      <p class="capitulo__numero">{{ t('Fin del recorrido') }}</p>
+      <h2 class="capitulo__nombre" id="titulo-cierre">{{ t('Tu lugar en el lago') }}</h2>
+      <p class="capitulo__frase">{{ t('Elige tu salida en lancha, reserva tu lugar y duerme en casa de una familia anfitriona.') }}</p>
+      <p class="capitulo__accion"><a class="boton" href="{{ url_for('publico.salidas') }}">{{ t('Ver todas las salidas') }}</a>
+        <a class="boton boton--contorno" href="#capitulo-llegada">{{ t('Volver a zarpar') }}</a></p>
+    </div>
+  </section>
+</div>
+{% endfilter %}
+{% endblock %}

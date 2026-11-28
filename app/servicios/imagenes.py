@@ -38,6 +38,7 @@ FOTO_PORTADA = "uros"
 # el turista solo tiene que fijarse en sus datos.
 FONDO_POR_PAGINA = (
     ("publico.inicio", None),                  # v2.12: la portada lleva su escena del lago en SVG
+    ("publico.recorrido", None),               # v2.13: el lago en 3D ocupa toda la pantalla
     ("publico.salidas", "uros"),
     ("publico.detalle_salida", None),          # v2.12: la pista oscura del recorrido es el fondo
     ("reservas.reservar", None),

@@ -40,6 +40,7 @@ def crear_app(config_clase=Config):
         publico_libro,  # noqa: F401 (registra sus rutas en publico)
         publico_movil,  # noqa: F401 (registra sus rutas en publico)
         publico_productos,  # noqa: F401 (registra sus rutas en publico)
+        publico_recorrido,  # noqa: F401 (registra sus rutas en publico)
         reservas,
     )
     from app.servicios import estaticos, formato, fotos, imagenes, qr_cobro, textos, whatsapp
