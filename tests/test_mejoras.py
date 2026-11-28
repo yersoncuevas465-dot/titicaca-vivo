@@ -241,10 +241,9 @@ def test_la_alerta_muestra_donde_rige(app):
 
 def test_la_portada_tiene_foto_buscador_y_servicios(cliente):
     html = cliente.get("/").get_data(True)
-    # v2.11 (frente nuevo, pedido del equipo): la portada ya no lleva la foto de Uros al lado del
-    # título, sino Luquina Chico a lo ancho con su crédito (ver tests/test_frente.py).
-    assert re.search(r'<img class="portada__fondo" src="/estaticos/img/fondos/luquina-chico\.webp', html)
-    assert 'fetchpriority="high"' in html and "Murray Foubister" in html
+    # v2.12 (frente nuevo, pedido del equipo): la portada ya no lleva foto sino una escena del
+    # lago en capas, en SVG (ver tests/test_frente.py).
+    assert '<svg class="escena"' in html
     # El buscador lleva a /salidas con el día y la ruta, con sus etiquetas
     assert '<form class="tarjeta buscador" method="get" action="/salidas"' in html
     assert '<label class="campo__etiqueta" for="buscar-fecha">' in html and 'name="fecha"' in html
