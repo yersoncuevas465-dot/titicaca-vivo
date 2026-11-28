@@ -12,9 +12,22 @@ import pytest
 
 from app.modelos import temporada
 from app.modelos.tarifa import calcular_precio
-from tests.conftest import ejecutar_y_confirmar
+from tests.conftest import consultar_valor, ejecutar_y_confirmar
 from tests.test_catalogos import errores, guardar, hoy
 from tests.test_reglas_reserva import crear, fila_reserva, solicitud
+
+
+def dias_hasta_un_dia_sin_temporada(app, desde=26):
+    """Cuántos días faltan para la primera fecha (desde `desde`) que no cae en ninguna temporada.
+
+    Con un día fijo la prueba chocaba con las temporadas de la semilla: corrida entre el 28/11 y
+    el 7/12, «hoy + 26» cae en «Fiestas de fin de año» (+10 %) y esa temporada le ganaba a la de
+    prueba."""
+    dias = desde
+    while consultar_valor(app, "SELECT COUNT(*) FROM temporada WHERE CURDATE() + INTERVAL %s DAY "
+                               "BETWEEN fecha_inicio AND fecha_fin", (dias,)):
+        dias += 1
+    return dias
 
 
 def test_pp01_un_descuento_baja_el_precio():
@@ -42,10 +55,11 @@ def test_pp03_la_base_tampoco_acepta_mas_de_50_por_ciento_de_descuento(app):
 
 
 def test_pp04_la_salida_en_promocion_lo_dice_y_la_reserva_cobra_menos(app, cliente, salida_prueba):
-    salida_id = salida_prueba(ruta_id=1, dias=26)
+    dias = dias_hasta_un_dia_sin_temporada(app)
+    salida_id = salida_prueba(ruta_id=1, dias=dias)
     ejecutar_y_confirmar(app, "INSERT INTO temporada (nombre, fecha_inicio, fecha_fin, "
                               "recargo_porcentaje) VALUES ('Temporada baja de prueba', "
-                              "CURDATE() + INTERVAL 26 DAY, CURDATE() + INTERVAL 26 DAY, -10)")
+                              "CURDATE() + INTERVAL %s DAY, CURDATE() + INTERVAL %s DAY, -10)", (dias, dias))
     try:
         html = cliente.get(f"/salidas/{salida_id}").get_data(True)
         assert "Temporada baja de prueba" in html and "descuento de 10 %" in html
