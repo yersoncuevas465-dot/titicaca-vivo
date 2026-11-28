@@ -10,6 +10,15 @@
   <p class="miga"><a href="{{ url_for('publico.detalle_salida', salida_id=s.salida_id) }}">← {{ t('Volver a la salida') }}</a></p>
 {% endif %}
 <h1>{{ t('Reservar') }}</h1>
+{# v2.14: con la cuenta de cliente abierta, sus datos ya vienen escritos y la reserva queda en
+   «Mi cuenta». Sin cuenta se reserva igual que siempre. #}
+{% if not venta %}
+  {% if cliente_actual() %}
+    <p class="aviso aviso--exito">{{ t('Reservas con tu cuenta: tus datos ya están escritos y la reserva quedará en «Mi cuenta».') }}</p>
+  {% else %}
+    <p class="texto-suave">{{ t('¿Tienes cuenta?') }} <a href="{{ url_for('cuenta.entrar', next=request.full_path.rstrip('?')) }}">{{ t('Entra y tus datos se escriben solos') }}</a>.</p>
+  {% endif %}
+{% endif %}
 
 <section class="tarjeta resumen-salida" aria-labelledby="titulo-salida">
   <h2 id="titulo-salida" class="resumen-salida__ruta">{{ s.ruta_nombre }}</h2>

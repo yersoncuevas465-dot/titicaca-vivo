@@ -19,6 +19,9 @@
         verifica el embarque.</li>
       <li><strong>En Contacto:</strong> tu nombre, tu correo o celular y tu mensaje, solo para responderte.
         El mensaje llega por correo a la agencia: no se guarda en la base de datos.</li>
+      <li><strong>Si creas una cuenta (opcional):</strong> tu correo, tus nombres y apellidos y, si los
+        das, tu celular y tu país. Sirven para entrar, escribir tus datos al reservar y mostrarte tus
+        reservas. La contraseña se guarda cifrada (bcrypt): nadie de la agencia puede leerla.</li>
     </ul>
 
     <h2>Quién ve tus datos</h2>
@@ -37,8 +40,8 @@
 
     <h2>Cookies</h2>
     <p>Usamos una sola cookie, necesaria para que la página funcione: guarda tu idioma, tu acceso a «Mi
-      reserva» en este navegador y, para el personal, su sesión. No usamos cookies de publicidad ni de
-      estadísticas.</p>
+      reserva» en este navegador y, si entras a tu cuenta o eres del personal, tu sesión.
+      No usamos cookies de publicidad ni de estadísticas.</p>
 
     <h2>Cómo los protegemos</h2>
     <ul>
@@ -52,6 +55,9 @@
     <p>Puedes pedir ver tus datos, corregirlos, oponerte a su uso o, cuando la ley lo permita, que los
       eliminemos (derechos ARCO). Escríbenos desde <a href="{{ url_for('publico.contacto') }}">Contacto</a>
       con el código de tu reserva.</p>
+    <p>Si tienes cuenta, en <a href="{{ url_for('cuenta.inicio') }}">Mi cuenta</a> ves y corriges tus
+      datos tú mismo, y puedes borrar la cuenta cuando quieras. Tus reservas siguen en pie (la agencia
+      las necesita para el viaje) y las ves con su código en «Mi reserva».</p>
   </div>
 </article>
 {% endblock %}

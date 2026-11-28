@@ -220,6 +220,20 @@ INSERT INTO turista (id, nombres, apellidos, tipo_documento, numero_documento, n
 (20, 'Jaime',        'Apaza Ticona',      'DNI',       '42233445',  'PE', '900000220',    NULL,                             'es', NOW() - INTERVAL 3 HOUR);
 
 -- ---------------------------------------------------------------------
+-- 22. cliente (v2.14) · 5 cuentas de turistas. Contraseña de todas: Cliente-Titicaca26
+--   (USUARIOS_DEMO.txt; en internet la cambia CLAVE_DEMO). Las 3 primeras tienen el correo
+--   confirmado: en «Mi cuenta» ven las reservas que hicieron antes con ese correo. La 5 tiene
+--   una reserva hecha con la cuenta abierta (reserva 17, más abajo).
+-- ---------------------------------------------------------------------
+INSERT INTO cliente (id, correo, hash_contrasena, nombres, apellidos, telefono, nacionalidad,
+                     idioma, correo_confirmado_en, ultimo_acceso, creado_en) VALUES
+(1, 'camille.durand@correo.example',  '$2b$12$7DesFBd3amGVQeWe3AzdDuspuXtSuE803O7D6SZ5GLfw2UUEw4XRq', 'Camille',  'Durand',          NULL,        'FR', 'en', NOW() - INTERVAL 15 DAY, NOW() - INTERVAL 2 DAY,  NOW() - INTERVAL 16 DAY),
+(2, 'michael.bennett@correo.example', '$2b$12$7DesFBd3amGVQeWe3AzdDuspuXtSuE803O7D6SZ5GLfw2UUEw4XRq', 'Michael',  'Bennett',         '+12125550101', 'US', 'en', NOW() - INTERVAL 14 DAY, NOW() - INTERVAL 1 DAY, NOW() - INTERVAL 14 DAY),
+(3, 'patricia.flores@correo.example', '$2b$12$7DesFBd3amGVQeWe3AzdDuspuXtSuE803O7D6SZ5GLfw2UUEw4XRq', 'Patricia', 'Flores Arias',    '900000206', 'PE', 'es', NOW() - INTERVAL 6 DAY,  NOW() - INTERVAL 3 HOUR, NOW() - INTERVAL 7 DAY),
+(4, 'valentina.rojas@correo.example', '$2b$12$7DesFBd3amGVQeWe3AzdDuspuXtSuE803O7D6SZ5GLfw2UUEw4XRq', 'Valentina','Rojas Muñoz',     NULL,        'CL', 'es', NULL,                     NULL,                    NOW() - INTERVAL 3 DAY),
+(5, 'cliente.demo@correo.example',    '$2b$12$7DesFBd3amGVQeWe3AzdDuspuXtSuE803O7D6SZ5GLfw2UUEw4XRq', 'Raúl',     'Huarachi Condori','900000217', 'PE', 'es', NULL,                     NOW() - INTERVAL 10 MINUTE, NOW() - INTERVAL 1 DAY);
+
+-- ---------------------------------------------------------------------
 -- 13. reserva · 23 reservas con TODOS los estados:
 --   abordada (1,2,3,4,5,7) · no_show (6) · cancelada (8, 16 con devolución)
 --   pagada (9 con 2 pagos parciales, 12, 15 reprogramada, 21) · confirmada (10,11,13,14,22,23)
@@ -252,6 +266,9 @@ INSERT INTO reserva (id, codigo, salida_id, turista_id, estado, metodo_pago_eleg
 (21, 'TV-ZVKA', 12, 19, 'pagada',    'plin',   TIMESTAMP(@hoy - INTERVAL 1 DAY, '20:00'),  'f87e6fbac1aa423e6d1f6b26efda2b44', 'web', NULL, TIMESTAMP(@hoy - INTERVAL 1 DAY, '18:00')),
 (22, 'TV-8N4P', 13, 20, 'confirmada','muelle', NULL,                                       'ca75f101c8d071fbe25bdb834389b8a8', 'mostrador', NULL, NOW() - INTERVAL 3 HOUR),
 (23, 'TV-D7H7', 14, 16, 'confirmada','muelle', NULL,                                       '11856f253d1c5972a8550574fb47ca9a', 'web', NULL, TIMESTAMP(@hoy - INTERVAL 1 DAY, '10:00'));
+
+-- v2.14: la reserva 17 la hizo Raúl con su cuenta abierta (cliente 5): sale en «Mis reservas»
+UPDATE reserva SET cliente_id = 5 WHERE id = 17;
 
 -- ---------------------------------------------------------------------
 -- 14. reserva_pasajero · 58 pasajeros. El titular viaja como pasajero 1 (P1 de la F0).

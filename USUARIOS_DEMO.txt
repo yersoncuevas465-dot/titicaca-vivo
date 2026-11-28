@@ -25,6 +25,17 @@ residente.juana   Residente-Titicaca26  residente (Taquile)
 residente.felix   Residente-Titicaca26  residente (Amantani)
 residente.sonia   Residente-Titicaca26  residente (Uros)
 
+CLIENTES (v2.14: turistas con cuenta; entran con el boton "Entrar" de la pagina del turista,
+en /cuenta/entrar, con su CORREO)
+----------------------------------------------------------
+Correo                            Contrasena          Que muestra
+cliente.demo@correo.example       Cliente-Titicaca26  1 reserva hecha con la cuenta abierta
+camille.durand@correo.example     Cliente-Titicaca26  correo confirmado: ve sus reservas (en ingles)
+michael.bennett@correo.example    Cliente-Titicaca26  correo confirmado (en ingles)
+patricia.flores@correo.example    Cliente-Titicaca26  correo confirmado
+valentina.rojas@correo.example    Cliente-Titicaca26  correo SIN confirmar: aun no ve las de antes
+(En internet todas usan la clave de CLAVE_DEMO, igual que el personal.)
+
 Que hace cada uno (al entrar, "Tu trabajo de hoy" lo dice con sus botones):
   admin     Usuarios y roles, bitacora, catalogos e indicadores.
             Ve toda la operacion, pero no la ejecuta.

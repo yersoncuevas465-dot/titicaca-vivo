@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, resumen_errores %}
+{% block titulo %}{{ t('Cambiar mi contraseña') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/cuenta.css') }}">{% endblock %}
+
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('cuenta.inicio') }}">← {{ t('Mi cuenta') }}</a></p>
+<section class="tarjeta formulario-cuenta" aria-labelledby="titulo-contrasena">
+  <h1 id="titulo-contrasena">{{ t('Cambiar mi contraseña') }}</h1>
+  <p class="texto-suave">{{ t('Al cambiarla se cierran las otras sesiones abiertas con tu cuenta.') }}</p>
+  {{ resumen_errores(f) }}
+  <form method="post" novalidate>
+    {{ f.csrf_token }}
+    {{ campo(f.actual) }}
+    {{ campo(f.nueva, ayuda=f.nueva.description) }}
+    {{ campo(f.repetir) }}
+    {{ f.enviar(class_='boton boton--ancho') }}
+  </form>
+</section>
+{% endblock %}

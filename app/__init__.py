@@ -30,12 +30,14 @@ def crear_app(config_clase=Config):
         autenticacion,
         catalogos,
         cobro,  # noqa: F401 (registra sus rutas en el panel y en publico)
+        cuenta_cliente,
         panel,
         panel_libro,  # noqa: F401 (registra sus rutas en el panel)
         panel_productos,  # noqa: F401 (registra sus rutas en el panel)
         panel_reservas,  # noqa: F401 (registra sus rutas en el panel)
         panel_seguimiento,  # noqa: F401 (registra sus rutas en el panel)
         publico,
+        publico_buscadores,  # noqa: F401 (registra sus rutas en publico)
         publico_experiencias,  # noqa: F401 (registra sus rutas en publico)
         publico_libro,  # noqa: F401 (registra sus rutas en publico)
         publico_movil,  # noqa: F401 (registra sus rutas en publico)
@@ -57,6 +59,7 @@ def crear_app(config_clase=Config):
     app.register_blueprint(autenticacion.bp)
     app.register_blueprint(panel.bp)
     app.register_blueprint(reservas.bp)
+    app.register_blueprint(cuenta_cliente.bp)            # v2.14: las cuentas de cliente
     app.register_blueprint(catalogos.bp)
     app.register_blueprint(apis.bp)
 
@@ -89,13 +92,14 @@ def crear_app(config_clase=Config):
                                  t=textos.t, fuerte=textos.fuerte, contador=textos.contador,
                                  idioma_actual=textos.idioma,
                                  anio_actual=anio_actual, whatsapp_agencia=whatsapp_agencia,
-                                 hay_qr=qr_cobro.hay)
+                                 hay_qr=qr_cobro.hay, cliente_actual=seguridad.cliente_actual)
 
     @app.before_request
     def fijar_idioma():
         # El turista elige español o inglés (queda en su sesión); el panel queda en español (8.9).
         # «apis» responde al formulario de reserva: sus mensajes van en el idioma del turista.
-        en_paginas_del_turista = request.blueprint in ("publico", "reservas", "apis", None)
+        en_paginas_del_turista = request.blueprint in ("publico", "reservas", "apis", "cuenta",
+                                                       None)
         g.idioma = session.get("idioma", "es") if en_paginas_del_turista else "es"
 
     return app

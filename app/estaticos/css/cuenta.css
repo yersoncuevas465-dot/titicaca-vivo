@@ -1,0 +1,21 @@
+/* Mi cuenta (v2.14): solo la cargan las páginas de la cuenta de cliente. */
+.mi-cuenta__cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin: 0.5rem 0 1rem; }
+.mi-cuenta__cabeza h1 { margin: 0; }
+.mi-cuenta__cabeza form { margin: 0; }
+.mi-cuenta__ante { margin: 0; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8F3F12; }
+.mi-cuenta__confirmar h2 { font-size: 1.1rem; margin: 0 0 0.35rem; }
+.mi-cuenta__confirmar form { margin: 0.5rem 0 0; }
+.mi-cuenta__enlace { word-break: break-all; }
+.mi-cuenta__acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.mis-reservas { display: grid; gap: 0.75rem; }
+.mis-reservas__item { background: #FFFDF9; border: 1px solid var(--arena); border-left: 5px solid var(--terracota); border-radius: var(--radio); padding: 0.8rem 1rem; box-shadow: var(--sombra); }
+.mis-reservas__item p { margin: 0.15rem 0; }
+.mis-reservas__codigo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-family: var(--serif); font-size: 1.2rem; font-weight: 700; }
+.mis-reservas__ruta { font-weight: 700; }
+@media (min-width: 48em) { .mis-reservas { grid-template-columns: repeat(2, 1fr); } }
+/* Formularios cortos de la cuenta (mis datos, contraseña, borrar): una tarjeta al centro */
+.formulario-cuenta { max-width: 34rem; margin: 0.5rem auto 1rem; }
+.formulario-cuenta h1 { margin-top: 0; }
+/* Borrar la cuenta: el botón en rojo de error (contraste AA sobre blanco, D-27) */
+.boton--peligro { background: var(--error); border-color: var(--error); }
+.boton--peligro:hover { background: #7A1515; border-color: #7A1515; }

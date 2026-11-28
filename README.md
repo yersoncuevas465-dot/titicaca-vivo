@@ -97,6 +97,22 @@ Son personas ficticias. Los hash bcrypt ya están escritos en `03_datos.sql`, lo
 
 Si cambias una contraseña en `scripts/generar_hashes.py`, vuelve a ejecutar `python scripts/generar_hashes.py`: reescribe el bloque de usuarios del `.sql`.
 
+Clientes (v2.14), con su **correo**, en `/cuenta/entrar` (botón «Entrar» de la página del turista): `cliente.demo@correo.example` y otros 4, todos con `Cliente-Titicaca26` (lista en `USUARIOS_DEMO.txt`).
+
+---
+
+## Cuentas de cliente (v2.14)
+
+El turista puede crear su cuenta en `/cuenta/crear` (opcional: sin cuenta se reserva igual). Detalle en D-124 de [docs/decisiones.md](docs/decisiones.md).
+
+- **Reserva con sus datos ya escritos** y la reserva queda en **Mi cuenta → Mis reservas**, donde se abre sin pedir el documento.
+- **Confirmar el correo**: al crear la cuenta llega un enlace (vale 48 horas). Con el correo confirmado, «Mis reservas» suma las que hizo antes con ese correo.
+- **¿Olvidaste tu contraseña?**: un enlace al correo que vale 30 minutos y una sola vez. Cambiar la contraseña cierra las otras sesiones.
+- **Borrar la cuenta** (Ley 29733): pide la contraseña; las reservas quedan, sin la cuenta.
+- Es **otra sesión** que la del personal: una cuenta de cliente nunca entra al panel.
+- **Sin correo de verdad** (`CORREO_SIMULAR=1`) y fuera de producción, el enlace se muestra en la página para la demostración. En la nube hace falta configurar `SMTP_*` para que los enlaces lleguen.
+- En **Render** la base vuelve a la semilla en cada arranque: las cuentas nuevas se borran (la página lo avisa). En **Railway**, con su volumen, duran.
+
 ---
 
 ## Cuenta del personal (F9)
@@ -118,7 +134,7 @@ El detalle está en [docs/fase-9-cuenta-y-marca.md](docs/fase-9-cuenta-y-marca.m
 
 ## Respaldos de la base (F9)
 
-En el panel del admin, **Respaldos**: «Crear respaldo ahora» guarda toda la base en `respaldos/respaldo_<fecha>.sql` (las 21 tablas con sus datos, las vistas, el procedimiento y los triggers), se descarga, y con el servidor encendido se crea uno **automático cada 24 horas**. Se guardan los 15 más nuevos. «Reporte general» baja reservas, pagos, salidas y hospedajes en CSV para Excel, sin documentos ni teléfonos.
+En el panel del admin, **Respaldos**: «Crear respaldo ahora» guarda toda la base en `respaldos/respaldo_<fecha>.sql` (las 22 tablas con sus datos, las vistas, el procedimiento y los triggers), se descarga, y con el servidor encendido se crea uno **automático cada 24 horas**. Se guardan los 15 más nuevos. «Reporte general» baja reservas, pagos, salidas y hospedajes en CSV para Excel, sin documentos ni teléfonos.
 
 ```powershell
 flask bd respaldar                                  # un respaldo ahora
@@ -132,7 +148,7 @@ flask bd restaurar respaldo_20261030_120000.sql     # BORRA la base y deja la de
 ## Pruebas y calidad
 
 ```powershell
-pytest                    # 897 pruebas (28/11/2026): primero las 30 unitarias y después las que usan
+pytest                    # 911 pruebas (28/11/2026): primero las 30 unitarias y después las que usan
                           # SOLO la base titicaca_vivo_pruebas (la borra y la crea al empezar)
 pytest tests/unitarias    # solo las unitarias: no necesitan MariaDB, corren en cualquier PC
 ruff check .      # estilo y seguridad
@@ -208,7 +224,7 @@ En el `.env` de producción van `ENTORNO=produccion` y `URL_PUBLICA=https://<tu 
 python scripts/empaquetar.py
 ```
 
-Esto arma `..\entrega\titicaca_vivo-2.13.0.zip`, fuera de la carpeta del proyecto. El ZIP:
+Esto arma `..\entrega\titicaca_vivo-2.14.0.zip`, fuera de la carpeta del proyecto. El ZIP:
 
 - no lleva `.env`, entornos virtuales, cachés, `logs/` ni `.coverage`;
 - **no se arma** si algún archivo contiene la `SECRET_KEY` o la `BD_CONTRASENA` del `.env`.

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, resumen_errores %}
+{% from "autenticacion/_acceso.html" import panel_marca %}
+{% block titulo %}{{ t('Crea tu cuenta') }}{% endblock %}
+
+{# v2.14 (D-124): la cuenta del turista. Con ella reserva con sus datos ya escritos y ve todas
+   sus reservas juntas. No es la cuenta del personal (esa es /entrar). #}
+{% block contenido %}
+<div class="acceso">
+  <section class="tarjeta acceso__tarjeta" aria-labelledby="titulo-crear">
+    <img class="tarjeta__sello" src="{{ estatico('img/logo-isotipo.svg') }}" width="72" height="72" alt="">
+    <h1 id="titulo-crear">{{ t('Crea tu cuenta') }}</h1>
+    <p class="texto-suave acceso__intro">{{ t('Para reservar más rápido y tener todas tus reservas juntas.') }}
+      {{ t('¿Ya tienes cuenta?') }} <a href="{{ url_for('cuenta.entrar', next=request.args.get('next')) }}">{{ t('Entra aquí') }}</a>.</p>
+    {% if efimera %}<p class="aviso aviso--info">{{ t('Esta copia es de demostración: las cuentas nuevas se borran cuando el servidor se reinicia.') }}</p>{% endif %}
+
+    {{ resumen_errores(f) }}
+
+    <form method="post" novalidate>
+      {{ f.csrf_token }}
+      {{ campo(f.nombres) }}
+      {{ campo(f.apellidos) }}
+      {{ campo(f.correo, ayuda=t('Con él entras a tu cuenta. Te mandaremos un enlace para confirmarlo.')) }}
+      {{ campo(f.clave, ayuda=f.clave.description) }}
+      {{ campo(f.repetir) }}
+      {{ campo(f.telefono, ayuda=t('Celular de 9 dígitos, o con el código de tu país (+33...).')) }}
+      {{ campo(f.nacionalidad) }}
+      {% if f.acepta.errors %}<p class="campo__error" id="acepta-error">{{ f.acepta.errors | join(' ') }}</p>{% endif %}
+      <div class="campo campo--check">
+        {{ f.acepta(**{'aria-invalid': 'true', 'aria-describedby': 'acepta-error'}) if f.acepta.errors else f.acepta() }}
+        <label for="{{ f.acepta.id }}">{{ f.acepta.label.text }} (<a href="{{ url_for('publico.privacidad') }}">{{ t('léela aquí') }}</a>)</label>
+      </div>
+      <div class="trampa" aria-hidden="true">{{ f.sitio_web.label() }}{{ f.sitio_web() }}</div>
+      {{ f.enviar(class_='boton boton--ancho') }}
+    </form>
+  </section>
+
+  {% call panel_marca(t('Tu cuenta en Titicaca Vivo')) %}
+    <li>{{ t('Al reservar, tus datos se escriben solos.') }}</li>
+    <li>{{ t('Tus reservas, boletos y pagos en un solo lugar.') }}</li>
+    <li>{{ t('Tus datos son tuyos: los cambias o borras la cuenta cuando quieras.') }}</li>
+  {% endcall %}
+</div>
+<datalist id="paises">{% for codigo, nombre in paises %}<option>{{ nombre }}</option>{% endfor %}</datalist>
+{% endblock %}

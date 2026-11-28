@@ -46,7 +46,7 @@ mariadb -e "CREATE USER IF NOT EXISTS 'titicaca_app'@'127.0.0.1' IDENTIFIED BY '
 
 TABLAS="$(mariadb -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'titicaca_vivo'")"
 if [ "$TABLAS" -eq 0 ]; then
-  echo "Cargando los datos de ejemplo (21 tablas, vistas y triggers)..."
+  echo "Cargando los datos de ejemplo (22 tablas, vistas y triggers)..."
   # «flask bd reiniciar» no corre en producción (candado contra borrar una base de verdad). Aquí
   # la base está vacía: solo ese comando corre como desarrollo.
   ENTORNO=desarrollo flask bd reiniciar --si --sin-respaldo

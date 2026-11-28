@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, resumen_errores %}
+{% block titulo %}{{ t('Borrar mi cuenta') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/cuenta.css') }}">{% endblock %}
+
+{# Derecho de cancelación (Ley 29733): se borra la cuenta. Las reservas quedan, sin la cuenta,
+   porque la agencia las necesita para el viaje; el turista las sigue viendo con su código. #}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('cuenta.inicio') }}">← {{ t('Mi cuenta') }}</a></p>
+<section class="tarjeta formulario-cuenta" aria-labelledby="titulo-borrar">
+  <h1 id="titulo-borrar">{{ t('Borrar mi cuenta') }}</h1>
+  <p>{{ t('Se borran tu cuenta y tus datos de la cuenta. Tus reservas siguen en pie (la agencia las necesita para el viaje) y las ves con su código en «Mi reserva».') }}</p>
+  {{ resumen_errores(f) }}
+  <form method="post" novalidate>
+    {{ f.csrf_token }}
+    {{ campo(f.clave) }}
+    {% if f.entiendo.errors %}<p class="campo__error" id="entiendo-error">{{ f.entiendo.errors | join(' ') }}</p>{% endif %}
+    <div class="campo campo--check">
+      {{ f.entiendo(**{'aria-invalid': 'true', 'aria-describedby': 'entiendo-error'}) if f.entiendo.errors else f.entiendo() }} {{ f.entiendo.label() }}
+    </div>
+    {{ f.enviar(class_='boton boton--ancho boton--peligro') }}
+  </form>
+</section>
+{% endblock %}

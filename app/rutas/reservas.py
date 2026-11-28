@@ -30,10 +30,11 @@ from app.formularios.reserva import (
     FormularioReserva,
 )
 from app.modelos import ErrorNegocio, ErrorValidacion, salida, tarifa
+from app.modelos import cliente as modelo_cliente
 from app.modelos import reprogramacion as modelo_reprogramacion
 from app.modelos import resena as modelo_resena
 from app.modelos import reserva as modelo_reserva
-from app.seguridad import ip_cliente, limitador
+from app.seguridad import cliente_actual, ip_cliente, limitador
 from app.servicios import formato, paises, pdf, qr, reniec, textos, tipo_cambio
 from app.servicios.textos import mensaje, t, traducir_formulario
 
@@ -53,7 +54,11 @@ def sin_cache():
 # --- Acceso a una reserva (código + documento del titular) -----------------------------------
 
 def _tiene_acceso(codigo):
-    return codigo in session.get("reservas_validadas", [])
+    if codigo in session.get("reservas_validadas", []):
+        return True
+    # v2.14: con la cuenta de cliente abierta, sus reservas se abren sin pedir el documento
+    cliente = cliente_actual()
+    return cliente is not None and modelo_cliente.es_suya(cliente, codigo)
 
 
 def _es_de_oficina():
@@ -140,8 +145,16 @@ def reservar(salida_id):
     maximo = current_app.config["MAX_PASAJEROS_POR_RESERVA"]
 
     formulario = FormularioReserva()
+    cliente = None if _vende_el_operador() else cliente_actual()
     if request.method == "GET":
         formulario.token_envio.data = modelo_reserva.generar_token()
+        if cliente:                          # v2.14: con la cuenta abierta, sus datos ya escritos
+            formulario.titular_nombres.data = cliente["nombres"]
+            formulario.titular_apellidos.data = cliente["apellidos"]
+            formulario.correo.data = cliente["correo"]
+            formulario.telefono.data = cliente["telefono"]
+            if cliente["nacionalidad"]:
+                formulario.titular_nacionalidad.data = paises.nombre(cliente["nacionalidad"])
         cantidad = min(max(request.args.get("acompanantes", 0, type=int), 0), maximo - 1)
         for _ in range(cantidad):
             formulario.acompanantes.append_entry()
@@ -188,6 +201,8 @@ def reservar(salida_id):
                         flash(f"La reserva {codigo} ya estaba registrada: no se creó otra.", "info")
                     return redirect(url_for("panel.reserva_detalle", codigo=codigo), code=303)
                 _dar_acceso(codigo)
+                if cliente:                  # v2.14: queda en «Mis reservas» de su cuenta
+                    modelo_cliente.vincular_reserva(cliente["id"], codigo)
                 if nueva:
                     flash(t("¡Listo! Tu reserva {codigo} quedó registrada.", codigo=codigo),
                           "exito")

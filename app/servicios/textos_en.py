@@ -20,7 +20,7 @@ EN = {
     "La comunidad está resaltada con un halo; las rutas que paran aquí, con línea continua.": "The community is highlighted with a halo; the routes that stop here, with a solid line.",
     "Dónde queda": "Where it is",
     "Salir": "Log out",
-    "Entrar": "Staff login",
+    "Entrar": "Log in",                     # v2.14: en la página del turista abre su cuenta
     "Principal": "Main",
     "Inicio": "Home",
     "Salidas": "Departures",
@@ -594,6 +594,116 @@ EN = {
         "A small island that welcomes visitors as a community.",
     "Casas de adobe y eucaliptos en la punta de Capachica.":
         "Adobe houses and eucalyptus trees at the tip of Capachica.",
+
+    # --- Cuentas de cliente (v2.14) ---
+    "Crea tu cuenta": "Create your account",
+    "Para reservar más rápido y tener todas tus reservas juntas.":
+        "To book faster and keep all your bookings together.",
+    "¿Ya tienes cuenta?": "Already have an account?",
+    "Entra aquí": "Log in here",
+    "Esta copia es de demostración: las cuentas nuevas se borran cuando el servidor se reinicia.":
+        "This copy is a demo: new accounts are deleted when the server restarts.",
+    "Con él entras a tu cuenta. Te mandaremos un enlace para confirmarlo.":
+        "You log in with it. We will send you a link to confirm it.",
+    "Celular de 9 dígitos, o con el código de tu país (+33...).":
+        "A 9-digit Peruvian mobile, or your number with your country code (+33...).",
+    "léela aquí": "read it here",
+    "Tu cuenta en Titicaca Vivo": "Your Titicaca Vivo account",
+    "Al reservar, tus datos se escriben solos.": "When you book, your details fill in by themselves.",
+    "Tus reservas, boletos y pagos en un solo lugar.": "Your bookings, tickets and payments in one place.",
+    "Tus datos son tuyos: los cambias o borras la cuenta cuando quieras.":
+        "Your data is yours: change it or delete your account whenever you want.",
+    "Entra a tu cuenta": "Log in to your account",
+    "¿Todavía no tienes cuenta?": "Don't have an account yet?",
+    "Créala en un minuto": "Create one in a minute",
+    "¿Olvidaste tu contraseña?": "Forgot your password?",
+    "¿Reservaste sin cuenta?": "Booked without an account?",
+    "Ve tu reserva con su código y tu documento en": "See your booking with its code and your document in",
+    "¿Eres del personal de la agencia?": "Do you work at the agency?",
+    "Entra al panel": "Go to the staff panel",
+    "Mi cuenta": "My account",
+    "Hola, {nombre}": "Hi, {nombre}",
+    "Demostración: el correo no sale a internet. Este es el enlace que llegaría:":
+        "Demo: the email does not go out to the internet. This is the link it would bring:",
+    "Confirma tu correo": "Confirm your email",
+    "Te mandamos un enlace a {correo}. Al confirmarlo, aquí verás también las reservas que hiciste antes con ese correo.":
+        "We sent a link to {correo}. Once you confirm it, you will also see here the bookings you made before with that email.",
+    "Mandarme el enlace otra vez": "Send me the link again",
+    "Mis reservas": "My bookings",
+    "1 pasajero": "1 passenger",
+    "{n} pasajeros": "{n} passengers",
+    "Todavía no tienes reservas con esta cuenta.": "You have no bookings with this account yet.",
+    "Ver las salidas": "See the departures",
+    "Mis datos": "My details",
+    "confirmado": "confirmed",
+    "Celular": "Mobile",
+    "Cambiar mis datos": "Change my details",
+    "Cambiar mi contraseña": "Change my password",
+    "Borrar mi cuenta": "Delete my account",
+    "Se escriben solos cuando reservas con tu cuenta abierta.":
+        "They fill in by themselves when you book while logged in.",
+    "Al cambiarla se cierran las otras sesiones abiertas con tu cuenta.":
+        "Changing it logs out your other sessions.",
+    "Escribe el correo de tu cuenta: te mandamos un enlace para elegir una contraseña nueva. Vale 30 minutos.":
+        "Enter your account email: we will send you a link to choose a new password. It is valid for 30 minutes.",
+    "Elige tu contraseña nueva": "Choose your new password",
+    "Se borran tu cuenta y tus datos de la cuenta. Tus reservas siguen en pie (la agencia las necesita para el viaje) y las ves con su código en «Mi reserva».":
+        "Your account and its details are deleted. Your bookings stay (the agency needs them for the trip) and you can see them with their code in “My booking”.",
+    "Reservas con tu cuenta: tus datos ya están escritos y la reserva quedará en «Mi cuenta».":
+        "You are booking with your account: your details are filled in and the booking will appear in “My account”.",
+    "¿Tienes cuenta?": "Have an account?",
+    "Entra y tus datos se escriben solos": "Log in and your details fill in by themselves",
+    "Tu cuenta quedó creada, {nombre}. Te mandamos un correo para confirmarlo.":
+        "Your account is ready, {nombre}. We sent you an email to confirm it.",
+    "Correo o contraseña incorrectos.": "Wrong email or password.",
+    "Cerraste tu sesión.": "You logged out.",
+    "Te mandamos otra vez el enlace para confirmar tu correo.": "We sent the link to confirm your email again.",
+    "El enlace venció. Pide otro desde tu cuenta.": "The link expired. Ask for a new one from your account.",
+    "¡Listo! Tu correo quedó confirmado.": "Done! Your email is confirmed.",
+    "El enlace no es válido o ya venció. Pide otro.": "The link is not valid or has expired. Ask for a new one.",
+    "Guardamos tus datos.": "We saved your details.",
+    "Cambiaste tu contraseña.": "You changed your password.",
+    "Si hay una cuenta con ese correo, te mandamos un enlace para elegir una contraseña nueva. Revisa también la carpeta de spam.":
+        "If there is an account with that email, we sent you a link to choose a new password. Check your spam folder too.",
+    "Listo: ya tienes tu contraseña nueva.": "Done: your new password is set.",
+    "Borramos tu cuenta. Tus reservas siguen en pie: las ves con su código en «Mi reserva».":
+        "We deleted your account. Your bookings stay: see them with their code in “My booking”.",
+    "Celular o WhatsApp (opcional)": "Mobile or WhatsApp (optional)",
+    "País (opcional)": "Country (optional)",
+    "Contraseña": "Password",
+    "Repite la contraseña": "Repeat the password",
+    "Leí y acepto la política de privacidad": "I have read and accept the privacy policy",
+    "Crear mi cuenta": "Create my account",
+    "Idioma de la página y de los correos": "Language of the site and emails",
+    "Guardar mis datos": "Save my details",
+    "Contraseña actual": "Current password",
+    "Contraseña nueva": "New password",
+    "Repite la contraseña nueva": "Repeat the new password",
+    "Enviarme el enlace": "Send me the link",
+    "Guardar la contraseña nueva": "Save the new password",
+    "Tu contraseña": "Your password",
+    "Entiendo que mi cuenta se borra para siempre": "I understand my account is deleted forever",
+    "Al menos 10 caracteres, con letras y números y sin espacios.":
+        "At least 10 characters, with letters and numbers and no spaces.",
+    "Escribe tu correo.": "Enter your email.",
+    "Escribe una contraseña.": "Enter a password.",
+    "Repite la contraseña.": "Repeat the password.",
+    "Escribe tu contraseña.": "Enter your password.",
+    "Escribe tu contraseña actual.": "Enter your current password.",
+    "Escribe la contraseña nueva.": "Enter the new password.",
+    "Repite la contraseña nueva.": "Repeat the new password.",
+    "Marca la casilla para confirmar.": "Tick the box to confirm.",
+    "Ya hay una cuenta con ese correo. Entra con tu contraseña o recupérala.":
+        "There is already an account with that email. Log in with your password or recover it.",
+    "Las dos contraseñas no son iguales.": "The two passwords are not the same.",
+    "La contraseña no es correcta.": "The password is not correct.",
+    "Escribe un correo válido (por ejemplo, ana@gmail.com).": "Enter a valid email (for example, ana@gmail.com).",
+    "Para crear la cuenta, acepta la política de privacidad.": "To create the account, accept the privacy policy.",
+    "Escribe la contraseña.": "Enter the password.",
+    "Sin espacios.": "No spaces.",
+    "Combina letras y números (por ejemplo, Totora-2026).": "Mix letters and numbers (for example, Totora-2026).",
+    "Es muy fácil de adivinar: usa caracteres distintos.": "Too easy to guess: use different characters.",
+    "Celular de 9 dígitos que empieza en 9, o +código del país.": "A 9-digit mobile starting with 9, or +country code.",
     "Busca tu salida": "Find your trip",
     "¿Qué día?": "Which day?",
     "Buscar salidas": "Search trips",
@@ -792,4 +902,8 @@ PATRONES = [
      "There is no host family free for {0} people that night. Try another date, split the "
      "group into two bookings or contact the agency."),
     (re.compile(r"Máximo (\d+) caracteres\."), "Maximum {0} characters."),
+    # v2.14: los de la cuenta de cliente (regla de la contraseña y largo de los nombres)
+    (re.compile(r"De (\d+) a (\d+) caracteres\."), "Between {0} and {1} characters."),
+    (re.compile(r"Al menos (\d+) caracteres \(tiene (\d+)\)\."), "At least {0} characters (it has {1})."),
+    (re.compile(r"Máximo (\d+) bytes\."), "Maximum {0} bytes."),
 ]

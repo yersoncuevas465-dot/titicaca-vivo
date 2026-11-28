@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, resumen_errores %}
+{% block titulo %}{{ t('Mis datos') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/cuenta.css') }}">{% endblock %}
+
+{# Los datos que se escriben solos al reservar. El correo no se cambia aquí: con él se entra. #}
+{% block contenido %}
+<p class="miga"><a href="{{ url_for('cuenta.inicio') }}">← {{ t('Mi cuenta') }}</a></p>
+<section class="tarjeta formulario-cuenta" aria-labelledby="titulo-datos">
+  <h1 id="titulo-datos">{{ t('Mis datos') }}</h1>
+  <p class="texto-suave">{{ t('Se escriben solos cuando reservas con tu cuenta abierta.') }}</p>
+  {{ resumen_errores(f) }}
+  <form method="post" novalidate>
+    {{ f.csrf_token }}
+    {{ campo(f.nombres) }}
+    {{ campo(f.apellidos) }}
+    {{ campo(f.telefono, ayuda=t('Celular de 9 dígitos, o con el código de tu país (+33...).')) }}
+    {{ campo(f.nacionalidad) }}
+    {{ campo(f.idioma) }}
+    {{ f.enviar(class_='boton boton--ancho') }}
+  </form>
+</section>
+<datalist id="paises">{% for codigo, nombre in paises %}<option>{{ nombre }}</option>{% endfor %}</datalist>
+{% endblock %}

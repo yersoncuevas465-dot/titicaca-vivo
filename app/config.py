@@ -18,7 +18,7 @@ ENTORNO = os.getenv("ENTORNO", "desarrollo")
 
 
 class Config:
-    VERSION = "2.13.0"             # también sirve para que el navegador renueve CSS e imágenes
+    VERSION = "2.14.0"             # también sirve para que el navegador renueve CSS e imágenes
     ENTORNO = ENTORNO
     SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -64,6 +64,17 @@ class Config:
     SESION_INACTIVA_MIN = int(os.getenv("SESION_INACTIVA_MIN", "30"))
     # Práctica 14: cuántos proxies hay delante (Render: 1). Con 0 no se cree en X-Forwarded-For.
     PROXY_SALTOS = int(os.getenv("PROXY_SALTOS", "0"))
+
+    # v2.14 (D-124): cuentas de cliente. Freno por IP para crear cuentas, para entrar (solo
+    # cuentan los intentos fallidos) y para pedir correos (confirmar o cambiar la contraseña).
+    LIMITE_REGISTRO_CLIENTE = "10 per hour"       # cuenta cada intento (también los con errores)
+    LIMITE_INTENTOS_CLIENTE = "8 per 15 minutes"
+    LIMITE_CORREOS_CLIENTE = "5 per hour"
+    HORAS_ENLACE_CONFIRMAR = 48              # el enlace para confirmar el correo
+    MINUTOS_ENLACE_CLAVE = 30                # el enlace para cambiar la contraseña olvidada
+    # Render gratis: la base vuelve a la semilla en cada arranque (render.yaml) y las cuentas
+    # nuevas se borran. Render pone RENDER=true; con un disco que dure se usa MARIADB_DATOS.
+    BASE_EFIMERA = os.getenv("RENDER") == "true" and not os.getenv("MARIADB_DATOS")
 
     # D-111: recuperar la contraseña con un código de 6 dígitos que llega por correo.
     MINUTOS_CODIGO_RECUPERACION = 15

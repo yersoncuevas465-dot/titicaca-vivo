@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, resumen_errores %}
+{% block titulo %}{{ t('Elige tu contraseña nueva') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/cuenta.css') }}">{% endblock %}
+
+{% block contenido %}
+<section class="tarjeta formulario-cuenta" aria-labelledby="titulo-restablecer">
+  <h1 id="titulo-restablecer">{{ t('Elige tu contraseña nueva') }}</h1>
+  {{ resumen_errores(f) }}
+  <form method="post" novalidate>
+    {{ f.csrf_token }}
+    {{ campo(f.nueva, ayuda=f.nueva.description) }}
+    {{ campo(f.repetir) }}
+    {{ f.enviar(class_='boton boton--ancho') }}
+  </form>
+</section>
+{% endblock %}

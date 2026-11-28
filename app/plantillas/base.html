@@ -6,6 +6,12 @@
   <title>{% block titulo %}Titicaca Vivo{% endblock %} · Titicaca Vivo</title>
   <meta name="description" content="{{ t('Salidas en lancha y turismo vivencial en el lago Titicaca, Puno.') }}">
   <meta name="theme-color" content="#572B44">
+  {# v2.14: la vista previa al compartir el enlace (WhatsApp, Facebook): Open Graph #}
+  <meta property="og:title" content="{{ self.titulo() }}">
+  <meta property="og:description" content="{{ t('Salidas en lancha y turismo vivencial en el lago Titicaca, Puno.') }}">
+  <meta property="og:image" content="{{ url_for('static', filename='img/compartir.jpg', _external=True) }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Titicaca Vivo">
   <link rel="icon" href="{{ estatico('img/favicon.svg') }}" type="image/svg+xml">
   <link rel="icon" href="{{ estatico('img/favicon-32.png') }}" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="{{ estatico('img/apple-touch-icon.png') }}">
@@ -40,7 +46,8 @@
       </a>
 
       <div class="cabecera__acciones">
-        {% if not sin_menu and request.blueprint in ('publico', 'reservas') %}
+        {% set del_turista = request.blueprint in ('publico', 'reservas', 'cuenta') %}
+        {% if not sin_menu and del_turista %}
           {# Cambio de idioma: solo en las páginas del turista (el panel queda en español) #}
           {% set volver = request.full_path.rstrip('?') %}
           {% if idioma_actual() == 'en' %}
@@ -60,8 +67,15 @@
               <button class="boton boton--secundario boton--chico" type="submit">{{ t('Salir') }}</button>
             </form>
           </div>
+        {% elif not sin_menu and del_turista %}
+          {# v2.14: en las páginas del turista, su cuenta (la del personal se abre en /entrar) #}
+          {% if cliente_actual() %}
+            <a class="boton boton--secundario boton--chico" href="{{ url_for('cuenta.inicio') }}">{{ t('Mi cuenta') }}</a>
+          {% else %}
+            <a class="boton boton--secundario boton--chico" href="{{ url_for('cuenta.entrar') }}">{{ t('Entrar') }}</a>
+          {% endif %}
         {% elif not sin_menu %}
-          <a class="boton boton--secundario boton--chico" href="{{ url_for('autenticacion.entrar') }}">{{ t('Entrar') }}</a>
+          <a class="boton boton--secundario boton--chico" href="{{ url_for('autenticacion.entrar') }}">Entrar</a>
         {% endif %}
       </div>
     </div>

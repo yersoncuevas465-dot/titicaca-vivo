@@ -25,7 +25,7 @@ const AL_INSTALAR = [
 ];
 
 // De una persona: SOLO por la red. Sin red, «Sin conexión». Nunca se guardan.
-const SOLO_RED = ["/panel", "/mi-reserva", "/reservas/", "/entrar", "/salir", "/recuperar", "/api/",
+const SOLO_RED = ["/panel", "/mi-reserva", "/reservas/", "/entrar", "/salir", "/recuperar", "/api/", "/cuenta",
                   "/catalogos", "/idioma/", "/contacto", "/libro-de-reclamaciones", "/grupos"];
 
 // Páginas públicas: primero la red; sin red, la última copia que se vio (si no es de una persona).

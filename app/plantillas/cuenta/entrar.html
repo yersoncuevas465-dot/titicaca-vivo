@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, resumen_errores %}
+{% from "autenticacion/_acceso.html" import panel_marca %}
+{% block titulo %}{{ t('Entra a tu cuenta') }}{% endblock %}
+
+{% block contenido %}
+<div class="acceso">
+  <section class="tarjeta acceso__tarjeta" aria-labelledby="titulo-entrar-cuenta">
+    <img class="tarjeta__sello" src="{{ estatico('img/logo-isotipo.svg') }}" width="72" height="72" alt="">
+    <h1 id="titulo-entrar-cuenta">{{ t('Entra a tu cuenta') }}</h1>
+    <p class="texto-suave acceso__intro">{{ t('¿Todavía no tienes cuenta?') }}
+      <a href="{{ url_for('cuenta.crear', next=request.args.get('next')) }}">{{ t('Créala en un minuto') }}</a>.</p>
+
+    {% if enlace_demo %}
+      <p class="aviso aviso--info acceso__demo">{{ t('Demostración: el correo no sale a internet. Este es el enlace que llegaría:') }}
+        <a href="{{ enlace_demo }}">{{ enlace_demo }}</a></p>
+    {% endif %}
+    {{ resumen_errores(f, error_general) }}
+
+    <form method="post" novalidate>
+      {{ f.csrf_token }}
+      {{ campo(f.correo) }}
+      {{ campo(f.clave) }}
+      <p class="acceso__olvido"><a href="{{ url_for('cuenta.olvide') }}">{{ t('¿Olvidaste tu contraseña?') }}</a></p>
+      {{ f.enviar(class_='boton boton--ancho') }}
+    </form>
+    <div class="acceso__otras">
+      <h2>{{ t('¿Reservaste sin cuenta?') }}</h2>
+      <p>{{ t('Ve tu reserva con su código y tu documento en') }} <a href="{{ url_for('reservas.mi_reserva') }}">{{ t('Mi reserva') }}</a>.</p>
+      <p>{{ t('¿Eres del personal de la agencia?') }} <a href="{{ url_for('autenticacion.entrar') }}">{{ t('Entra al panel') }}</a>.</p>
+    </div>
+  </section>
+
+  {% call panel_marca(t('Tu cuenta en Titicaca Vivo')) %}
+    <li>{{ t('Al reservar, tus datos se escriben solos.') }}</li>
+    <li>{{ t('Tus reservas, boletos y pagos en un solo lugar.') }}</li>
+    <li>{{ t('Tus datos son tuyos: los cambias o borras la cuenta cuando quieras.') }}</li>
+  {% endcall %}
+</div>
+{% endblock %}

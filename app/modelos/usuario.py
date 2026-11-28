@@ -343,9 +343,13 @@ def poner_clave_demo(contrasena):
     error = cuenta.error_contrasena(contrasena)
     if error:
         raise ErrorNegocio(f"No se cambió nada: {error}")
+    nuevo = cuenta.hash_de(contrasena)
     with bd.transaccion() as cur:
-        cur.execute("UPDATE usuario SET hash_contrasena = %s", (cuenta.hash_de(contrasena),))
-        return cur.rowcount
+        cur.execute("UPDATE usuario SET hash_contrasena = %s", (nuevo,))
+        cuantas = cur.rowcount
+        # v2.14: también las 5 cuentas de cliente de la semilla (solo corre al cargar la base nueva)
+        cur.execute("UPDATE cliente SET hash_contrasena = %s", (nuevo,))
+        return cuantas + cur.rowcount
 
 
 def cambiar_clave_desde_consola(nombre_usuario, contrasena):

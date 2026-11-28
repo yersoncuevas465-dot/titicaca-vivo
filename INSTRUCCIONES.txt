@@ -63,7 +63,7 @@ PASO 5 - CREAR LAS TABLAS Y CARGAR LOS DATOS DE PRUEBA
 ------------------------------------------------------------
        flask bd reiniciar --si
 
-   Borra la base titicaca_vivo y la crea de nuevo: 21 tablas, 2 vistas,
+   Borra la base titicaca_vivo y la crea de nuevo: 22 tablas, 2 vistas,
    4 triggers, 1 procedimiento y 284 filas de prueba, con las salidas
    puestas en la fecha de HOY. (Borra las reservas que hayas hecho.)
 
@@ -84,7 +84,7 @@ PASO 6 - ARRANCAR
        [ok] Dependencias instaladas (Flask 3.1.3, PyMySQL 1.2.3, waitress 3.0.2)
        [ok] Archivo .env con SECRET_KEY (entorno desarrollo)
        [ok] MySQL responde en 127.0.0.1:3306 (MariaDB 10.4.32)
-       [ok] Base titicaca_vivo: 21 tablas, 2 vistas, 4 triggers y 1 procedimiento
+       [ok] Base titicaca_vivo: 22 tablas, 2 vistas, 4 triggers y 1 procedimiento
        [ok] Datos: 284 filas - 3 salida(s) hoy - 9 de hoy en adelante
        [ok] Puerto 8080 libre
 
@@ -178,7 +178,7 @@ ANTES DE GRABAR EL VIDEO O DE PRESENTAR
 
 PRUEBAS AUTOMATICAS
 ------------------------------------------------------------
-       pytest                       todas (897, entre 3 y 4 minutos)
+       pytest                       todas (911, entre 3 y 4 minutos)
        pytest tests/unitarias       las 30 unitarias: no necesitan MariaDB
        pytest -v tests/test_concurrencia.py      8 personas por 1 lugar
        pytest -v -s tests/test_mutante.py        sin FOR UPDATE hay sobreventa

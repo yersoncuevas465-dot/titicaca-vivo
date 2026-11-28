@@ -53,6 +53,7 @@ FONDO_POR_PAGINA = (
     ("publico.detalle_comunidad", "taquile"),   # si la comunidad todavía no tiene foto propia
     ("publico.alertas", "ticonata"),
     ("reservas.", "amantani"),
+    ("cuenta.", "uros"),                        # v2.14: la cuenta de cliente
     ("autenticacion.", "llachon"),
     ("panel.inicio", "llachon"),
     ("panel.salida", "uros"),

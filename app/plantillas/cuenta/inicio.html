@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block titulo %}{{ t('Mi cuenta') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/cuenta.css') }}">{% endblock %}
+
+{# Mi cuenta (v2.14): sus reservas (las hechas con la cuenta y, con el correo confirmado, las
+   hechas antes con ese correo) y sus datos. Cada reserva se abre sin pedir el documento. #}
+{% block contenido %}
+<header class="mi-cuenta__cabeza">
+  <div>
+    <p class="mi-cuenta__ante">{{ t('Mi cuenta') }}</p>
+    <h1>{{ t('Hola, {nombre}', nombre=c.nombres) }}</h1>
+  </div>
+  <form method="post" action="{{ url_for('cuenta.salir') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="boton boton--secundario boton--chico" type="submit">{{ t('Salir') }}</button>
+  </form>
+</header>
+
+{% if enlace_demo %}
+  <p class="aviso aviso--info">{{ t('Demostración: el correo no sale a internet. Este es el enlace que llegaría:') }}
+    <a class="mi-cuenta__enlace" href="{{ enlace_demo }}">{{ enlace_demo }}</a></p>
+{% endif %}
+
+{% if not c.correo_confirmado_en %}
+<section class="aviso aviso--info mi-cuenta__confirmar" aria-labelledby="titulo-confirmar">
+  <h2 id="titulo-confirmar">{{ t('Confirma tu correo') }}</h2>
+  <p>{{ t('Te mandamos un enlace a {correo}. Al confirmarlo, aquí verás también las reservas que hiciste antes con ese correo.', correo=c.correo) }}</p>
+  <form method="post" action="{{ url_for('cuenta.reenviar_confirmacion') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="boton boton--secundario boton--chico" type="submit">{{ t('Mandarme el enlace otra vez') }}</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="bloque" aria-labelledby="titulo-mis-reservas">
+  <h2 id="titulo-mis-reservas">{{ t('Mis reservas') }}</h2>
+  {% if reservas %}
+    <ul class="lista-limpia mis-reservas">
+      {% for r in reservas %}
+        {% set estado = estado_visible(r) %}
+        <li class="mis-reservas__item">
+          <p class="mis-reservas__codigo"><a href="{{ url_for('reservas.ver', codigo=r.codigo) }}">{{ r.codigo }}</a>
+            <span class="insignia insignia--reserva-{{ estado }}">{{ estado | estado_reserva }}</span></p>
+          <p class="mis-reservas__ruta">{{ r.ruta_nombre }}</p>
+          <p class="texto-suave">{{ r.fecha_hora_zarpe | fecha_hora }} ·
+            {% if r.pasajeros == 1 %}{{ t('1 pasajero') }}{% else %}{{ t('{n} pasajeros', n=r.pasajeros) }}{% endif %} · {{ r.total | soles }}</p>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="aviso aviso--info">{{ t('Todavía no tienes reservas con esta cuenta.') }}
+      <a href="{{ url_for('publico.salidas') }}">{{ t('Ver las salidas') }}</a></p>
+  {% endif %}
+</section>
+
+<section class="bloque" aria-labelledby="titulo-mis-datos">
+  <h2 id="titulo-mis-datos">{{ t('Mis datos') }}</h2>
+  <dl class="datos">
+    <div><dt>{{ t('Nombre') }}</dt><dd>{{ c.nombres }} {{ c.apellidos }}</dd></div>
+    <div><dt>{{ t('Correo') }}</dt><dd>{{ c.correo }}{% if c.correo_confirmado_en %} · {{ t('confirmado') }}{% endif %}</dd></div>
+    <div><dt>{{ t('Celular') }}</dt><dd>{{ c.telefono or '—' }}</dd></div>
+    <div><dt>{{ t('País') }}</dt><dd>{{ pais or '—' }}</dd></div>
+  </dl>
+  <p class="mi-cuenta__acciones">
+    <a class="boton boton--secundario" href="{{ url_for('cuenta.datos') }}">{{ t('Cambiar mis datos') }}</a>
+    <a class="boton boton--secundario" href="{{ url_for('cuenta.contrasena') }}">{{ t('Cambiar mi contraseña') }}</a>
+  </p>
+  <p><a href="{{ url_for('cuenta.borrar') }}">{{ t('Borrar mi cuenta') }}</a></p>
+</section>
+{% endblock %}

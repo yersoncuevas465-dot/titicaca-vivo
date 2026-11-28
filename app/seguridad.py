@@ -121,6 +121,58 @@ def requiere_rol(*roles):
     return decorador
 
 
+def cliente_actual():
+    """v2.14 (D-124): la cuenta de cliente con sesión abierta, o None.
+
+    Va aparte de la del personal (Flask-Login): session["cliente"] guarda "id.sello", así una
+    cuenta de cliente nunca pasa por @requiere_rol ni llega al panel. Si la contraseña cambió
+    o la cuenta se borró, el sello ya no coincide y la sesión se cierra sola. Se busca una
+    sola vez por petición; sin el dato en la sesión, no se consulta la base."""
+    if "cliente_actual" not in g:
+        g.cliente_actual = None
+        valor = session.get("cliente")
+        if valor:
+            from app.modelos import cliente, cuenta  # import tardío: evita importaciones circulares
+
+            cliente_id, _, sello = str(valor).partition(".")
+            fila = cliente.buscar(int(cliente_id)) if cliente_id.isdigit() else None
+            vale = fila and fila["activo"] and hmac.compare_digest(
+                cuenta.sello(fila["hash_contrasena"]), sello)
+            if vale:
+                g.cliente_actual = {k: v for k, v in fila.items() if k != "hash_contrasena"}
+                g.sin_cache = True              # páginas con su nombre: el navegador no las guarda
+            else:
+                session.pop("cliente", None)
+    return g.cliente_actual
+
+
+def abrir_sesion_cliente(fila):
+    """Sesión del cliente. No borra lo demás de la sesión (el idioma, las reservas ya abiertas)."""
+    from app.modelos import cliente
+
+    session["cliente"] = cliente.valor_de_sesion(fila)
+    session["idioma"] = fila["idioma"]
+    g.pop("cliente_actual", None)
+
+
+def cerrar_sesion_cliente():
+    session.pop("cliente", None)
+    session.pop("reservas_validadas", None)        # sus reservas ya no quedan abiertas
+    g.pop("cliente_actual", None)
+
+
+def requiere_cliente(vista):
+    """Decorador de ruta: sin sesión de cliente → a «Entrar» de la cuenta, y vuelve después."""
+
+    @wraps(vista)
+    def envoltura(*args, **kwargs):
+        if cliente_actual() is None:
+            return redirect(url_for("cuenta.entrar", next=request.full_path.rstrip("?")))
+        return vista(*args, **kwargs)
+
+    return envoltura
+
+
 def sin_cache(vista):
     """Marca la respuesta con Cache-Control: no-store (páginas con datos personales)."""
 

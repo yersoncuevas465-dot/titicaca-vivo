@@ -23,7 +23,7 @@
 
 ---
 
-## Diagrama ER (las 20 tablas del enunciado y la 21, `producto`, de la v2.9)
+## Diagrama ER (las 20 tablas del enunciado, la 21 `producto` de la v2.9 y la 22 `cliente` de la v2.14)
 
 ```mermaid
 erDiagram
@@ -42,6 +42,7 @@ erDiagram
     salida ||--o{ reserva : "recibe"
     salida |o--o{ reserva : "reprogramada desde"
     turista ||--o{ reserva : "es titular de"
+    cliente |o--o{ reserva : "la hizo con su cuenta"
     reserva ||--|{ reserva_pasajero : "incluye"
     tipo_pasajero ||--o{ reserva_pasajero : "clasifica"
     reserva ||--o{ pago : "recibe"
@@ -269,6 +270,18 @@ erDiagram
         JSON detalle "CHECK JSON_VALID"
         VARCHAR ip
         DATETIME creado_en
+    }
+    cliente {
+        INT id PK
+        VARCHAR correo UK "con él se entra"
+        CHAR hash_contrasena "bcrypt"
+        VARCHAR nombres
+        VARCHAR apellidos
+        VARCHAR telefono "NULL"
+        CHAR nacionalidad "NULL"
+        ENUM idioma
+        DATETIME correo_confirmado_en "NULL: sin confirmar"
+        BOOLEAN activo
     }
     producto {
         INT id PK
@@ -590,6 +603,23 @@ No está en el enunciado: es el módulo de productos que pidió el equipo. Lo pu
 | foto_credito | VARCHAR(160) | sí | | Autor y licencia, si la foto no es de quien lo vende. |
 | estado | ENUM | no | IX(estado, creado_en) | `publicado`, `retirado` (por quien lo publicó) u `oculto` (por la agencia). Nada se borra. |
 | creado_en, actualizado_en | DATETIME | no | | DEFAULT CURRENT_TIMESTAMP (y ON UPDATE) |
+
+### 22. `cliente`: la cuenta de un turista (v2.14, D-124)
+
+No está en el enunciado: lo pidió el equipo para que los clientes se registren. No es una cuenta del personal: no tiene rol ni entra al panel. `reserva.cliente_id` (NULL, FK `ON DELETE SET NULL`, índice `ix_reserva_cliente`) apunta a la cuenta con la que se hizo la reserva; si la cuenta se borra, la reserva queda.
+
+| Columna | Tipo | Nulo | Clave | Regla |
+|---|---|---|---|---|
+| id | INT UNSIGNED AI | no | PK | |
+| correo | VARCHAR(120) | no | UK | Con él se entra; se guarda en minúsculas. CHECK de forma `algo@algo.algo`. |
+| hash_contrasena | CHAR(60) | no | | bcrypt, nunca la contraseña (misma regla que el personal). |
+| nombres, apellidos | VARCHAR(80) | no | | Se escriben solos al reservar. |
+| telefono | VARCHAR(16) | sí | | CHECK como en `turista`: 9 dígitos que empiezan en 9, o +código del país. |
+| nacionalidad | CHAR(2) | sí | | ISO 3166-1 alfa-2 (CHECK). |
+| idioma | ENUM('es','en') | no | | El de la página y los correos. |
+| correo_confirmado_en | DATETIME | sí | | NULL hasta abrir el enlace del correo. Con él confirmado, «Mis reservas» suma las hechas antes con ese correo (`ix_turista_correo`). |
+| activo | BOOLEAN | no | | |
+| ultimo_acceso, creado_en | DATETIME | sí / no | | |
 
 ---
 

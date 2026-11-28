@@ -19,7 +19,7 @@ SET time_zone = '-05:00';
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW IF EXISTS v_disponibilidad_salida, v_ingresos_familia;
 DROP TABLE IF EXISTS producto, bitacora, resena, alerta_lago, abordaje, hospedaje, pago,
-  reserva_pasajero, reserva, turista, salida, tarifa, tipo_pasajero, temporada,
+  reserva_pasajero, reserva, cliente, turista, salida, tarifa, tipo_pasajero, temporada,
   ruta_parada, ruta, embarcacion, familia_anfitriona, usuario, comunidad, rol;
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -254,6 +254,7 @@ CREATE TABLE turista (
   creado_en        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_turista_documento (tipo_documento, numero_documento),
+  KEY ix_turista_correo (correo),                     -- v2.14: «Mis reservas» por correo confirmado
   CONSTRAINT ck_turista_contacto CHECK (telefono IS NOT NULL OR correo IS NOT NULL),
   CONSTRAINT ck_turista_documento CHECK (
        (tipo_documento = 'DNI' AND numero_documento REGEXP '^[0-9]{8}$')
@@ -261,6 +262,31 @@ CREATE TABLE turista (
     OR (tipo_documento = 'PASAPORTE' AND numero_documento COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{6,12}$')),
   CONSTRAINT ck_turista_nacionalidad CHECK (nacionalidad COLLATE utf8mb4_bin REGEXP '^[A-Z]{2}$'),
   CONSTRAINT ck_turista_telefono CHECK (telefono IS NULL
+    OR telefono REGEXP '^(9[0-9]{8}|[+][0-9]{7,15})$')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+-- 22. cliente (v2.14): la cuenta de un turista que se registra en la página. Con ella entra,
+--     ve sus reservas y reserva con sus datos ya escritos. NO es una cuenta del personal: no
+--     tiene rol ni entra al panel. Va antes de `reserva` porque la reserva la apunta.
+CREATE TABLE cliente (
+  id                   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  correo               VARCHAR(120) NOT NULL,            -- con él se entra (en minúsculas)
+  hash_contrasena      CHAR(60)     NOT NULL,            -- hash bcrypt, nunca la contraseña
+  nombres              VARCHAR(80)  NOT NULL,
+  apellidos            VARCHAR(80)  NOT NULL,
+  telefono             VARCHAR(16)  NULL,
+  nacionalidad         CHAR(2)      NULL,                -- ISO 3166-1 alfa-2: PE, FR, US...
+  idioma               ENUM('es','en') NOT NULL DEFAULT 'es',
+  correo_confirmado_en DATETIME     NULL,                -- NULL: aún no abrió el enlace del correo
+  activo               BOOLEAN      NOT NULL DEFAULT 1,
+  ultimo_acceso        DATETIME     NULL,
+  creado_en            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_cliente_correo (correo),
+  CONSTRAINT ck_cliente_correo CHECK (correo LIKE '%_@_%._%'),
+  CONSTRAINT ck_cliente_nacionalidad CHECK (nacionalidad IS NULL
+    OR nacionalidad COLLATE utf8mb4_bin REGEXP '^[A-Z]{2}$'),
+  CONSTRAINT ck_cliente_telefono CHECK (telefono IS NULL
     OR telefono REGEXP '^(9[0-9]{8}|[+][0-9]{7,15})$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
@@ -279,6 +305,7 @@ CREATE TABLE reserva (
   token_envio                  CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   canal                        ENUM('web','whatsapp','mostrador') NOT NULL DEFAULT 'web',
   reprogramada_desde_salida_id INT UNSIGNED  NULL,
+  cliente_id                   INT UNSIGNED  NULL,    -- v2.14: la cuenta con la que se reservó
   creada_en                    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   actualizada_en               DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -288,8 +315,11 @@ CREATE TABLE reserva (
   KEY ix_reserva_turista (turista_id),
   KEY ix_reserva_vence (vence_en),
   KEY ix_reserva_reprogramada (reprogramada_desde_salida_id),
+  KEY ix_reserva_cliente (cliente_id),
   CONSTRAINT fk_reserva_salida FOREIGN KEY (salida_id) REFERENCES salida (id) ON DELETE RESTRICT,
   CONSTRAINT fk_reserva_turista FOREIGN KEY (turista_id) REFERENCES turista (id) ON DELETE RESTRICT,
+  -- SET NULL: si el cliente borra su cuenta, sus reservas quedan (la agencia las necesita)
+  CONSTRAINT fk_reserva_cliente FOREIGN KEY (cliente_id) REFERENCES cliente (id) ON DELETE SET NULL,
   CONSTRAINT fk_reserva_reprogramada FOREIGN KEY (reprogramada_desde_salida_id)
     REFERENCES salida (id) ON DELETE RESTRICT,
   -- Formato TV-XXXX sin 0, O, 1, I ni L (se confunden al dictarlos por teléfono)
