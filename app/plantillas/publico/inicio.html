@@ -4,21 +4,23 @@
 {% block titulo %}{{ t('Salidas en lancha por el lago Titicaca') }}{% endblock %}
 
 {% block contenido %}
-{# Portada con foto y, montado sobre su borde, el buscador de salidas (como la barra de
-   reserva de un hotel). La foto va a su tamaño (640 px): nítida, sin estirarla. #}
-<section class="portada portada--foto" aria-labelledby="titulo-portada">
+{# Portada a lo ancho (frente nuevo, v2.11): la foto de fondo de esta página (960 px) ocupa
+   todo el bloque, con el título encima y su crédito. Es la misma foto de la
+   marca de agua: ya se descargaba, así que no suma peso. Al bajar, la foto va más lenta que la
+   página (css/animaciones.css). Montado sobre su borde, el buscador de salidas. #}
+{% set foto_portada = fondo_de_pagina() %}
+<section class="portada portada--inmersiva" aria-labelledby="titulo-portada">
+  {% if foto_portada %}
+    <img class="portada__fondo" src="{{ estatico(foto_portada.ruta) }}" alt="" width="960" height="600" fetchpriority="high" decoding="async">
+  {% endif %}
   <div class="portada__contenido">
     <p class="portada__antetitulo">{{ t('Puno · Lago Titicaca · 3 812 m') }}</p>
     <h1 id="titulo-portada">{{ t('Vive el lago con las comunidades que lo habitan') }}</h1>
     <p class="portada__texto">{{ t('Elige tu salida en lancha, reserva tu lugar y duerme en casa de una familia anfitriona.') }}</p>
+    <p class="portada__acciones"><a class="boton boton--claro" href="{{ url_for('publico.salidas') }}">{{ t('Ver todas las salidas') }}</a>
+      <a class="boton boton--contorno" href="#titulo-rutas">{{ t('El lago y sus rutas') }}</a></p>
   </div>
-  {% if portada %}
-    <figure class="foto foto--grande portada__foto">
-      <img src="{{ estatico(foto_comunidad(portada.slug)) }}" alt="{{ t('Vista de {nombre}', nombre=portada.nombre) }}"
-           width="640" height="400" fetchpriority="high" decoding="async">
-      {% if portada.foto_credito %}<figcaption class="foto__credito">{{ portada.foto_credito }}</figcaption>{% endif %}
-    </figure>
-  {% endif %}
+  {% if foto_portada %}<p class="portada__credito">{{ foto_portada.credito }}</p>{% endif %}
 </section>
 
 <form class="tarjeta buscador" method="get" action="{{ url_for('publico.salidas') }}" aria-labelledby="titulo-buscador">
@@ -44,7 +46,7 @@
 {# Lo que cuida la agencia en cada viaje: íconos SVG propios (sin archivos extra ni CDN) #}
 <section class="bloque" aria-labelledby="titulo-servicios">
   <h2 id="titulo-servicios">{{ t('Viaja tranquilo') }}</h2>
-  <ul class="lista-limpia servicios">
+  {% filter compacto %}<ul class="lista-limpia servicios">
     <li class="servicio">
       <svg class="servicio__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 15h18l-2.5 4.5h-13zM12 3v12M12 4.5l6 8.5h-6"/></svg>
       <h3>{{ t('Capitán con licencia') }}</h3>
@@ -75,7 +77,7 @@
       <h3>{{ t('En español e inglés') }}</h3>
       <p>{{ t('Toda la reserva en tu idioma, desde el celular y aunque la señal sea débil.') }}</p>
     </li>
-  </ul>
+  </ul>{% endfilter %}
 </section>
 
 <section class="tarjeta llamado" aria-labelledby="titulo-grupo">
@@ -133,7 +135,7 @@
    Toda la tarjeta lleva a las salidas de esa ruta. #}
 <section class="bloque" aria-labelledby="titulo-rutas">
   <h2 id="titulo-rutas">{{ t('El lago y sus rutas') }}</h2>
-  <ul class="lista-limpia rutas-tarjetas">
+  {% filter compacto %}<ul class="lista-limpia rutas-tarjetas">
     {% for r in rutas %}
       <li class="ruta-tarjeta">
         {% if r.foto %}{{ imagen_comunidad(r.foto, 'foto--tarjeta') }}{% endif %}
@@ -151,13 +153,13 @@
         </div>
       </li>
     {% endfor %}
-  </ul>
+  </ul>{% endfilter %}
   {{ mapa_lago(mapa) }}
 </section>
 
 <section class="bloque" aria-labelledby="titulo-comunidades">
   <h2 id="titulo-comunidades">{{ t('Comunidades') }}</h2>
-  <ul class="lista-limpia comunidades">
+  {% filter compacto %}<ul class="lista-limpia comunidades">
     {% for c in comunidades %}
       <li class="comunidad-tarjeta">
         {{ imagen_comunidad(c, 'foto--tarjeta') }}
@@ -165,7 +167,7 @@
         <p class="texto-suave">{{ c.idioma_originario | idioma }} · {{ c.senal | senal }}{% if c.familias %} · {{ t('{n} familias anfitrionas', n=c.familias) }}{% endif %}</p>
       </li>
     {% endfor %}
-  </ul>
+  </ul>{% endfilter %}
   <p><a href="{{ url_for('publico.galeria') }}">{{ t('Ver la galería de fotos →') }}</a></p>
 </section>
 

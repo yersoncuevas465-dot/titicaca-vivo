@@ -666,17 +666,7 @@ main:focus { outline: none; }
   .portada::before, .portada::after, .pie::before { display: none; }
 }
 
-/* --- Portada con foto, buscador y servicios (v2.3) ---
-   Como la portada de un hotel: la foto al lado del título y, montado sobre el borde
-   inferior, el buscador de salidas. La foto va a su tamaño (640 px), nítida. */
-.portada--foto { display: grid; gap: 1.25rem; text-align: left; padding: 1.5rem 1.25rem 4.25rem; }
-.portada__antetitulo {
-  margin: 0 0 0.4rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: #8F3F12;
-}
-.portada--foto .portada__texto { margin: 0.5rem 0 0; max-width: 34rem; }
-.portada__foto img { border-radius: var(--radio); box-shadow: 0 10px 28px rgb(42 18 32 / 0.28); }
-.portada__foto .foto__credito { text-align: right; }
+/* La portada a lo ancho (v2.11) está en css/animaciones.css: solo la cargan las páginas públicas. */
 
 .buscador { position: relative; z-index: 1; margin: -3rem 0.75rem 1.75rem; padding: 1rem 1.1rem; }
 .buscador__titulo { font-size: 1.1rem; margin: 0 0 0.6rem; }
@@ -698,7 +688,6 @@ main:focus { outline: none; }
 }
 
 @media (min-width: 48em) {
-  .portada--foto { grid-template-columns: 1fr 1fr; align-items: center; gap: 2rem; padding: 2.5rem 2.25rem 5rem; }
   .buscador { margin: -3.5rem 2rem 2.25rem; padding: 1.25rem 1.5rem; }
   .buscador__campos { grid-template-columns: 1fr 1.5fr auto; }
   .buscador .boton { width: auto; }

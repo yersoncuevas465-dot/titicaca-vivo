@@ -3,7 +3,10 @@
 En las páginas del turista salen en español o en inglés (textos.idioma()); en el panel, en español.
 """
 
+import re
 from decimal import ROUND_HALF_UP, Decimal
+
+from markupsafe import Markup
 
 from app.modelos.producto import CATEGORIAS as CATEGORIAS_PRODUCTO
 from app.servicios import paises, privacidad, textos
@@ -214,8 +217,19 @@ def dolares(valor, cambio):
     return f"US$ {redondo:,}".replace(",", "\u00a0")              # US$ 1 156
 
 
+_SANGRIA_ENTRE_ETIQUETAS = re.compile(r">\s*\n\s*<")
+
+
+def compacto(html):
+    """v2.11: quita el salto de línea y la sangría entre dos etiquetas. Solo para bloques donde ese
+    espacio no se ve (tarjetas en grilla o en flex): así la portada sigue bajo los 100 KB."""
+    # El bloque ya viene escapado por Jinja (es la plantilla ya armada): solo se quitan espacios.
+    return Markup(_SANGRIA_ENTRE_ETIQUETAS.sub("><", str(html)))  # noqa: S704
+
+
 def registrar(app):
     app.jinja_env.filters.update(
+        compacto=compacto,
         fecha_corta=fecha_corta, fecha_larga=fecha_larga, hora=hora, fecha_hora=fecha_hora,
         mes_y_anio=mes_y_anio, inicial_mayuscula=inicial_mayuscula,
         soles=soles, porcentaje=porcentaje, numero=numero, dolares=dolares, duracion=duracion,
