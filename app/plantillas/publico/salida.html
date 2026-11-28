@@ -3,6 +3,7 @@
 {% from "macros_publico.html" import tarjeta_alerta %}
 {% from "publico/_mapa.html" import mapa_lago %}
 {% block titulo %}{{ s.ruta_nombre }} · {{ s.fecha_hora_zarpe | fecha_corta }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/pista.css') }}">{% endblock %}
 
 {% block contenido %}
 <p class="miga"><a href="{{ url_for('publico.salidas', fecha=s.fecha_hora_zarpe.date().isoformat()) }}">← {{ t('Salidas del {fecha}', fecha=s.fecha_hora_zarpe | fecha_larga) }}</a></p>
@@ -29,6 +30,26 @@
   </section>
   {% endif %}
 
+  {# v2.12: el recorrido como pista horizontal, parada por parada. En pantallas anchas, al bajar,
+     la pista se queda fija y corre de costado (js/animaciones.js); en el celular se desliza. #}
+  <section class="pista bloque" aria-labelledby="titulo-recorrido">
+    <div class="pista__pegada">
+      <h2 id="titulo-recorrido">{{ t('Recorrido') }}</h2>
+      {% if s.ruta_descripcion %}<p>{{ s.ruta_descripcion }}</p>{% endif %}
+      <div class="pista__marco">
+        <ol class="paradas pista__lista">
+          {% for p in paradas %}
+            <li class="pista__parada" data-cursor="{{ t('Explorar') }}">
+              <a href="{{ url_for('publico.detalle_comunidad', slug=p.slug) }}">{{ p.nombre }}</a>
+              <span class="texto-suave">{{ p.idioma_originario | idioma }}
+                {% if p.es_pernocte %}· <strong>{{ t('noche con una familia') }}</strong>{% else %}· {{ p.minutos_estadia }} min{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </section>
+
   <div class="dos-columnas bloque">
     <section aria-labelledby="titulo-cupos">
       <h2 id="titulo-cupos">{{ t('Lugares') }}</h2>
@@ -45,18 +66,7 @@
       {% endif %}
     </section>
 
-    <section aria-labelledby="titulo-recorrido">
-      <h2 id="titulo-recorrido">{{ t('Recorrido') }}</h2>
-      {% if s.ruta_descripcion %}<p>{{ s.ruta_descripcion }}</p>{% endif %}
-      <ol class="paradas">
-        {% for p in paradas %}
-          <li>
-            <a href="{{ url_for('publico.detalle_comunidad', slug=p.slug) }}">{{ p.nombre }}</a>
-            <span class="texto-suave">· {{ p.idioma_originario | idioma }}
-              {% if p.es_pernocte %}· <strong>{{ t('noche con una familia') }}</strong>{% else %}· {{ p.minutos_estadia }} min{% endif %}</span>
-          </li>
-        {% endfor %}
-      </ol>
+    <section aria-label="{{ t('Mapa esquemático de la bahía de Puno y sus comunidades') }}">
       {% if mapa.recorrido %}
         {{ mapa_lago(mapa, id='mapa-salida', descripcion=t('Las paradas numeradas son el orden de visita. Las demás rutas se ven tenues.'), mostrar_recorrido=False) }}
       {% endif %}

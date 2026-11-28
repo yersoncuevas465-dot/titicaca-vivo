@@ -564,7 +564,11 @@ EN = {
     "Sin dato del cielo": "No sky data",
 
     # --- Portada con foto, buscador y servicios (v2.3) ---
-    "Puno · Lago Titicaca · 3 812 m": "Puno · Lake Titicaca · 3,812 m",
+    "Puno · Lago Titicaca · {altura} m": "Puno · Lake Titicaca · {altura} m",
+    "Ver": "View",
+    "Zarpar": "Set sail",
+    "Explorar": "Explore",
+    "Menú": "Menu",
     "Busca tu salida": "Find your trip",
     "¿Qué día?": "Which day?",
     "Buscar salidas": "Search trips",

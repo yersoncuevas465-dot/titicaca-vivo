@@ -37,9 +37,9 @@ FOTO_PORTADA = "uros"
 # None = sin foto: el formulario de reserva es la página más pesada (hasta 10 pasajeros) y ahí
 # el turista solo tiene que fijarse en sus datos.
 FONDO_POR_PAGINA = (
-    ("publico.inicio", "luquina-chico"),       # v2.7: arriba ya va la foto grande de los Uros
+    ("publico.inicio", None),                  # v2.12: la portada lleva su escena del lago en SVG
     ("publico.salidas", "uros"),
-    ("publico.detalle_salida", "uros"),
+    ("publico.detalle_salida", None),          # v2.12: la pista oscura del recorrido es el fondo
     ("reservas.reservar", None),
     ("publico.galeria", "amantani"),
     ("publico.contacto", "llachon"),

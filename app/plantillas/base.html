@@ -11,9 +11,13 @@
   <link rel="apple-touch-icon" href="{{ estatico('img/apple-touch-icon.png') }}">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="{{ estatico('css/estilos.css') }}">
-  {% if request.blueprint == 'publico' %}<link rel="stylesheet" href="{{ estatico('css/animaciones.css') }}">{% endif %}
   {% block estilos %}{% endblock %}
   <script src="{{ estatico('js/app.js') }}" defer></script>
+  {# v2.12: el movimiento de las páginas públicas. intro.js va sin defer (es mínimo): decide antes
+     de dibujar la página si toca el preloader de la primera visita. #}
+  {% if request.blueprint == 'publico' %}<link rel="stylesheet" href="{{ estatico('css/animaciones.css') }}">
+  <script src="{{ estatico('js/intro.js') }}"></script>
+  <script src="{{ estatico('js/animaciones.js') }}" defer></script>{% endif %}
 </head>
 <body>
   {# Foto de la sección como marca de agua (D-109): muy tenue, detrás de todo y solo en pantallas

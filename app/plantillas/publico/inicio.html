@@ -4,23 +4,47 @@
 {% block titulo %}{{ t('Salidas en lancha por el lago Titicaca') }}{% endblock %}
 
 {% block contenido %}
-{# Portada a lo ancho (frente nuevo, v2.11): la foto de fondo de esta página (960 px) ocupa
-   todo el bloque, con el título encima y su crédito. Es la misma foto de la
-   marca de agua: ya se descargaba, así que no suma peso. Al bajar, la foto va más lenta que la
-   página (css/animaciones.css). Montado sobre su borde, el buscador de salidas. #}
-{% set foto_portada = fondo_de_pagina() %}
-<section class="portada portada--inmersiva" aria-labelledby="titulo-portada">
-  {% if foto_portada %}
-    <img class="portada__fondo" src="{{ estatico(foto_portada.ruta) }}" alt="" width="960" height="600" fetchpriority="high" decoding="async">
-  {% endif %}
+{# Portada (v2.12): una escena del lago en capas, en SVG propio (sin fotos ni librerías): el cielo,
+   el Inti, la Cordillera Real con nieve, el lago con olas y una balsa de totora. Cada capa se
+   mueve distinto con el mouse y la luz pasa de amanecer a noche al bajar (css y js/animaciones).
+   Es decorativa (aria-hidden): el texto dice lo que importa. Pesa menos que una foto. #}
+<section class="portada portada--inmersiva portada--escena" aria-labelledby="titulo-portada">
+  <svg class="escena" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="escena-cielo" x2="0" y2="1"><stop class="escena__cielo-1" offset="0"/><stop class="escena__cielo-2" offset="1"/></linearGradient>
+      <linearGradient id="escena-agua" x2="0" y2="1"><stop class="escena__agua-1" offset="0"/><stop class="escena__agua-2" offset="1"/></linearGradient>
+      <pattern id="escena-ola" width="120" height="20" patternUnits="userSpaceOnUse"><path d="M0 10q30-9 60 0t60 0" fill="none" stroke="#FEF9F3" stroke-opacity=".3" stroke-width="2"/></pattern>
+    </defs>
+    <rect width="1200" height="700" fill="url(#escena-cielo)"/>
+    <g class="escena__estrellas"><circle cx="140" cy="90" r="2"/><circle cx="310" cy="160" r="1.5"/><circle cx="470" cy="70" r="2"/><circle cx="620" cy="130" r="1.5"/><circle cx="960" cy="80" r="2"/><circle cx="1090" cy="170" r="1.5"/><circle cx="760" cy="40" r="1.5"/></g>
+    <g class="escena__capa escena__capa--sol"><circle class="escena__halo" cx="820" cy="300" r="150"/><circle class="escena__inti" cx="820" cy="300" r="72"/></g>
+    <g class="escena__capa escena__capa--lejos">
+      <path class="escena__cordillera escena__cordillera--lejos" d="M-40 470L60 380 130 420 220 310 280 360 360 240 430 330 490 270 580 350 680 220 760 320 830 270 920 340 1000 280 1090 340 1170 300 1240 330V700H-40Z"/>
+      <path class="escena__nieve" d="M360 240 330 285 345 280 356 290 370 279 384 287 395 285ZM680 220 638 275 652 270 664 281 680 268 695 280 710 271 724 275ZM220 310 191 345 203 340 212 348 222 339 233 346 262 345ZM1000 280 960 310 972 306 982 314 994 305 1008 313 1045 310Z"/>
+    </g>
+    <g class="escena__capa escena__capa--cerca"><path class="escena__cordillera escena__cordillera--cerca" d="M-40 470C80 430 160 440 260 455S460 420 560 440 760 470 860 450 1060 430 1240 455V700H-40Z"/></g>
+    <rect y="465" width="1200" height="235" fill="url(#escena-agua)"/>
+    <g class="escena__brillo"><ellipse cx="820" cy="490" rx="70" ry="4"/><ellipse cx="812" cy="515" rx="46" ry="3"/><ellipse cx="826" cy="545" rx="26" ry="3"/></g>
+    <g class="escena__olas"><rect class="escena__ola" y="500" width="2400" height="20" fill="url(#escena-ola)"/><rect class="escena__ola escena__ola--2" y="585" width="2400" height="20" fill="url(#escena-ola)"/><rect class="escena__ola escena__ola--3" y="660" width="2400" height="20" fill="url(#escena-ola)"/></g>
+    <g class="escena__capa escena__capa--balsa" transform="translate(680 585)">
+      <g class="escena__balsa">
+        <ellipse class="escena__sombra" cy="26" rx="120" ry="9"/>
+        <path class="escena__techo" d="M-40-10V-44L4-68 46-44V-10Z"/>
+        <path class="escena__totora" d="M-110 0C-80 26 70 26 110 0 124-10 128-30 118-44 114-26 104-16 92-12 40 4-50 4-96-10-108-14-120-26-124-40-130-24-124-8-110 0Z"/>
+        <path class="escena__amarre" d="M-96-4C-40 10 40 10 96-6M-60 4V18M0 8V22M60 4V18"/>
+      </g>
+    </g>
+  </svg>
   <div class="portada__contenido">
-    <p class="portada__antetitulo">{{ t('Puno · Lago Titicaca · 3 812 m') }}</p>
-    <h1 id="titulo-portada">{{ t('Vive el lago con las comunidades que lo habitan') }}</h1>
+    <p class="portada__antetitulo">{{ t('Puno · Lago Titicaca · {altura} m', altura=contador(3812)) }}</p>
+    {# Una palabra del título va seguida de una píldora con la foto de la portada. El título se
+       parte después de traducirlo: en inglés la píldora cae en el mismo lugar («the lake»). #}
+    {% set palabras = t('Vive el lago con las comunidades que lo habitan').split(' ') %}
+    <h1 id="titulo-portada">{{ palabras[:3] | join(' ') }} {% if portada %}<span class="pildora"><img src="{{ estatico(foto_comunidad(portada.slug)) }}" alt="" width="640" height="400" decoding="async"></span>{% endif %} {{ palabras[3:] | join(' ') }}</h1>
     <p class="portada__texto">{{ t('Elige tu salida en lancha, reserva tu lugar y duerme en casa de una familia anfitriona.') }}</p>
     <p class="portada__acciones"><a class="boton boton--claro" href="{{ url_for('publico.salidas') }}">{{ t('Ver todas las salidas') }}</a>
       <a class="boton boton--contorno" href="#titulo-rutas">{{ t('El lago y sus rutas') }}</a></p>
   </div>
-  {% if foto_portada %}<p class="portada__credito">{{ foto_portada.credito }}</p>{% endif %}
 </section>
 
 <form class="tarjeta buscador" method="get" action="{{ url_for('publico.salidas') }}" aria-labelledby="titulo-buscador">
@@ -87,7 +111,7 @@
     <a class="boton boton--secundario" href="{{ url_for('publico.experiencias') }}">{{ t('Ver experiencias') }}</a></p>
 </section>
 
-<section class="bloque" aria-labelledby="titulo-como">
+<section class="bloque bloque--oscuro" aria-labelledby="titulo-como">
   <h2 id="titulo-como">{{ t('Cómo reservar') }}</h2>
   <ol class="lista-limpia pasos">
     <li class="paso">
@@ -121,7 +145,7 @@
 <section class="bloque" aria-labelledby="titulo-hoy">
   <h2 id="titulo-hoy">{{ t('Salidas de hoy') }} <span class="texto-suave">· {{ hoy | fecha_larga }}</span></h2>
   {% if salidas %}
-    <ul class="lista-limpia salidas">
+    <ul class="lista-limpia salidas" data-cursor="{{ t('Zarpar') }}">
       {% for s in salidas %}{{ tarjeta_salida(s) }}{% endfor %}
     </ul>
   {% else %}
@@ -137,7 +161,7 @@
   <h2 id="titulo-rutas">{{ t('El lago y sus rutas') }}</h2>
   {% filter compacto %}<ul class="lista-limpia rutas-tarjetas">
     {% for r in rutas %}
-      <li class="ruta-tarjeta">
+      <li class="ruta-tarjeta" data-cursor="{{ t('Zarpar') }}">
         {% if r.foto %}{{ imagen_comunidad(r.foto, 'foto--tarjeta') }}{% endif %}
         <div class="ruta-tarjeta__cuerpo">
           <h3 class="ruta-tarjeta__nombre"><a class="enlace-tarjeta" href="{{ url_for('publico.salidas', ruta=r.codigo) }}">{{ r.nombre }}</a></h3>
@@ -157,14 +181,20 @@
   {{ mapa_lago(mapa) }}
 </section>
 
-<section class="bloque" aria-labelledby="titulo-comunidades">
+{# Comunidades (v2.12): nombres grandes sobre fondo oscuro. Con mouse, al pasar sobre una aparece
+   su foto flotando junto al cursor, algo inclinada (js/animaciones.js); en el celular, solo los
+   nombres (la foto ni se descarga: loading="lazy" y oculta). #}
+<section class="bloque bloque--oscuro" aria-labelledby="titulo-comunidades">
   <h2 id="titulo-comunidades">{{ t('Comunidades') }}</h2>
-  {% filter compacto %}<ul class="lista-limpia comunidades">
+  {% filter compacto %}<ul class="lista-limpia comunidades-lista">
     {% for c in comunidades %}
-      <li class="comunidad-tarjeta">
-        {{ imagen_comunidad(c, 'foto--tarjeta') }}
-        <h3><a class="enlace-tarjeta" href="{{ url_for('publico.detalle_comunidad', slug=c.slug) }}">{{ c.nombre }}</a></h3>
-        <p class="texto-suave">{{ c.idioma_originario | idioma }} · {{ c.senal | senal }}{% if c.familias %} · {{ t('{n} familias anfitrionas', n=c.familias) }}{% endif %}</p>
+      <li class="comunidad-fila" data-cursor="{{ t('Explorar') }}">
+        <a class="comunidad-fila__enlace" href="{{ url_for('publico.detalle_comunidad', slug=c.slug) }}">
+          <span class="comunidad-fila__nombre">{{ c.nombre }}</span>
+          <span class="comunidad-fila__dato">{{ c.idioma_originario | idioma }} · {{ c.senal | senal }}{% if c.familias %} · {{ t('{n} familias anfitrionas', n=contador(c.familias)) }}{% endif %}</span>
+        </a>
+        {% set foto = foto_comunidad(c.slug) %}
+        {% if foto %}<figure class="comunidad-fila__foto" aria-hidden="true"><img src="{{ estatico(foto) }}" alt="" width="640" height="400" loading="lazy" decoding="async">{% if c.foto_credito %}<figcaption>{{ c.foto_credito }}</figcaption>{% endif %}</figure>{% endif %}
       </li>
     {% endfor %}
   </ul>{% endfilter %}
@@ -175,7 +205,7 @@
 <section class="bloque" aria-labelledby="titulo-productos">
   <h2 id="titulo-productos">{{ t('Artesanías y productos de las islas') }}</h2>
   <p class="texto-suave">{{ t('Los publican las familias de cada comunidad y la agencia: con su precio y dónde encontrarlos.') }}</p>
-  <ul class="lista-limpia productos">
+  <ul class="lista-limpia productos" data-cursor="{{ t('Ver') }}">
     {% for p in productos %}{{ tarjeta_producto(p, breve=true, nivel=3) }}{% endfor %}
   </ul>
   <p><a href="{{ url_for('publico.productos') }}">{{ t('Ver todos los productos →') }}</a></p>

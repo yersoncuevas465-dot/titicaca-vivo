@@ -1,6 +1,9 @@
-{# Menú de las páginas públicas (en el panel lo reemplaza la subnavegación del panel) #}
+{# Menú de las páginas públicas (en el panel lo reemplaza la subnavegación del panel).
+   v2.12: en el celular, js/animaciones.js muestra el botón «Menú» y el menú se abre a pantalla
+   completa. Sin JavaScript el botón sigue oculto (hidden) y el menú queda como siempre. #}
 {% set actual = request.endpoint %}
-<nav class="subnav" aria-label="{{ t('Principal') }}">
+<nav class="subnav" id="menu-publico" aria-label="{{ t('Principal') }}">
+  <button class="menu-boton" type="button" aria-expanded="false" aria-controls="menu-publico" data-cerrar="{{ t('Cerrar') }}" hidden>{{ t('Menú') }}</button>
   <div class="contenedor subnav__fila">
     <a href="{{ url_for('publico.inicio') }}" {% if actual == 'publico.inicio' %}aria-current="page"{% endif %}>{{ t('Inicio') }}</a>
     {# Reservar es el último paso de una salida: el menú marca «Salidas», no «Mi reserva» #}

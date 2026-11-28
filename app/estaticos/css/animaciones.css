@@ -1,37 +1,163 @@
-/* Páginas públicas (v2.11): la portada a lo ancho y el movimiento al bajar, solo CSS.
-   Sin soporte o con «reducir movimiento», la página queda quieta. */
-.portada--inmersiva { display: grid; align-items: end; min-height: min(80vh, 34rem); padding: 4rem 1.25rem 5rem; text-align: left; color: #fff; background: #2A1220; border: 0; }
-.portada--inmersiva::before { top: 0; height: auto; opacity: 1; background: linear-gradient(#1E0A161A, #1E0A168C 50%, #1E0A16E6); }
-.portada--inmersiva::after { display: none; }
-.portada__fondo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.portada__antetitulo { margin: 0 0 .4rem; font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #FFD9B8; }
-.portada--inmersiva h1 { margin: 0 0 .6rem; max-width: 16ch; font-size: clamp(2rem, 7vw, 3.2rem); line-height: 1.08; color: #fff; text-shadow: 0 2px 16px #0005; }
-.portada--inmersiva .portada__texto { margin: 0 0 1.25rem; max-width: 34rem; color: #FFF3E8; }
-.portada__acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
-.boton--claro { background: #fff; border-color: #fff; color: var(--ciruela); }
-.boton--contorno { background: none; border-color: #fff; color: #fff; }
-.boton--claro:hover, .boton--contorno:hover { background: var(--crema); border-color: var(--crema); color: var(--tinta); }
-.portada__credito { position: absolute; top: .6rem; right: .8rem; margin: 0; font-size: .72rem; color: #FFFD; }
-@media (min-width: 48em) { .portada--inmersiva { padding: 5rem 3rem 6rem; } }
-body:has(.portada--inmersiva) .fondo-foto { display: none; }
-.foto--tarjeta { overflow: hidden; }
-.foto--tarjeta .foto__credito { position: relative; background: #FFFDF9; }
+/* Páginas públicas (v2.12): escena del lago, botones, cursor, menú del celular, secciones oscuras
+   y comunidades. Lo que se mueve va al final, en «prefers-reduced-motion: no-preference». */
+
+/* Colores de la escena registrados: la luz pasa del amanecer a la noche al bajar */
+@property --c1{syntax:"<color>";inherits:true;initial-value:#3B2B5E}
+@property --c2{syntax:"<color>";inherits:true;initial-value:#F2A37B}
+@property --sol{syntax:"<color>";inherits:true;initial-value:#FFD27A}
+@property --lej{syntax:"<color>";inherits:true;initial-value:#7A5A86}
+@property --cer{syntax:"<color>";inherits:true;initial-value:#4A2E4A}
+@property --nie{syntax:"<color>";inherits:true;initial-value:#F7EDE6}
+@property --a1{syntax:"<color>";inherits:true;initial-value:#8F6E8E}
+@property --a2{syntax:"<color>";inherits:true;initial-value:#2E2546}
+@property --sy{syntax:"<length>";inherits:true;initial-value:0px}
+@property --est{syntax:"<number>";inherits:true;initial-value:0}
+@property --cuenta{syntax:"<integer>";inherits:false;initial-value:0}
+@property --giro-sello{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+/* Portada: el velo oscurece abajo en el celular y a la izquierda en pantallas anchas (donde va el texto) */
+.portada--inmersiva{display:grid;align-items:end;min-height:min(88vh,40rem);padding:4rem 1.25rem 4.5rem;color:#fff;background:#2A1220}
+.portada--inmersiva::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#1E0A1600 15%,#1E0A16A6 55%,#1E0A16E6)}
+.portada__antetitulo{width:fit-content;margin:0 0 .75rem;padding:.3rem .8rem;border-radius:99px;background:#1E0A16B3;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFD9B8}
+.portada--inmersiva h1{margin:0 0 .75rem;max-width:15ch;font-size:clamp(2.3rem,8vw,4.6rem);line-height:1.04;color:#fff;text-shadow:0 2px 18px #0006}
+.portada--inmersiva .portada__texto{margin:0 0 1.25rem;max-width:34rem;color:#FFF3E8}
+.portada__acciones{display:flex;flex-wrap:wrap;gap:.75rem;margin:0}
+.portada--escena{--c1:#3B2B5E;--c2:#F2A37B;--sol:#FFD27A;--lej:#7A5A86;--cer:#4A2E4A;--nie:#F7EDE6;--a1:#8F6E8E;--a2:#2E2546;--mx:0;--my:0}
+.escena{position:absolute;inset:0;z-index:-2;width:100%;height:100%}
+.escena__cielo-1{stop-color:var(--c1)}.escena__cielo-2{stop-color:var(--c2)}.escena__agua-1{stop-color:var(--a1)}.escena__agua-2{stop-color:var(--a2)}
+.escena__inti,.escena__halo,.escena__brillo{fill:var(--sol)}.escena__halo{opacity:.25}.escena__brillo{opacity:.55}
+.escena__cordillera--lejos{fill:var(--lej)}.escena__cordillera--cerca{fill:var(--cer)}.escena__nieve{fill:var(--nie)}
+.escena__estrellas{fill:#FEF9F3;opacity:var(--est)}
+.escena__sombra{fill:#1E0A1666}.escena__techo{fill:#B8874A}.escena__totora{fill:#D9A55B}.escena__amarre{fill:none;stroke:#7A4E2A;stroke-width:3}
+/* Paralaje: js/animaciones.js pone --mx y --my (-1 a 1) según el mouse; lo cercano se mueve más */
+.escena__capa--sol{translate:calc(var(--mx)*-8px) calc(var(--my)*-6px + var(--sy))}
+.escena__capa--lejos{translate:calc(var(--mx)*-14px) calc(var(--my)*-6px)}
+.escena__capa--cerca{translate:calc(var(--mx)*-24px) calc(var(--my)*-8px)}
+.escena__capa--balsa{translate:calc(var(--mx)*-40px) calc(var(--my)*-10px)}
+.escena__balsa{transform-box:fill-box;transform-origin:50% 80%}
+.pildora{display:inline-block;width:1.9em;height:.82em;vertical-align:-.04em;border:.06em solid var(--terracota);border-radius:99px;overflow:hidden}
+.pildora img{display:block;width:100%;height:100%;object-fit:cover}
+.cifra{font-variant-numeric:tabular-nums}
+@media (min-width:48em){.portada--inmersiva{padding:5rem 3rem 5.5rem}.portada--inmersiva::before{background:linear-gradient(90deg,#1E0A16D9,#1E0A1673 42%,#1E0A1600 68%)}}
+/* Títulos partidos en palabras (js/animaciones.js) */
+.palabra{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.palabra>span{display:inline-block}
+
+/* Botones píldora que se llenan de abajo hacia arriba; con mouse siguen un poco al puntero */
+.boton,.boton:hover{background:linear-gradient(var(--relleno) 0 0) 50% 100%/100% var(--lleno,0%) no-repeat var(--fondo)}
+.boton{--fondo:var(--ciruela);--relleno:var(--tinta);border-radius:99px;translate:var(--imx,0) var(--imy,0)}
+.boton:hover,.boton:focus-visible{--lleno:100%;color:var(--crema)}
+.boton--secundario{--fondo:#0000;--relleno:var(--ciruela)}
+.boton--claro{--fondo:#fff;--relleno:var(--tinta);border-color:#fff;color:var(--ciruela)}
+.boton--contorno{--fondo:#0000;--relleno:#fff;border-color:#fff;color:#fff}
+.boton--contorno:hover,.boton--contorno:focus-visible{border-color:#fff;color:var(--ciruela)}
+
+/* Cursor propio (solo con mouse): crece sobre data-cursor y dice la palabra */
+.cursor{display:none}
+.con-mouse .cursor{position:fixed;left:0;top:0;z-index:90;display:grid;place-items:center;width:5.5rem;height:5.5rem;margin:-2.75rem;border-radius:50%;background:var(--terracota);color:var(--tinta);font-size:.8rem;font-weight:700;pointer-events:none;scale:.16}
+.con-mouse .cursor--enlace{scale:.32}.con-mouse .cursor--grande{scale:1}.con-mouse .cursor--oculto{opacity:0}
+.cursor__texto{opacity:0}.cursor--grande .cursor__texto{opacity:1}
+
+/* Menú del celular a pantalla completa (el botón «Menú» solo aparece con JavaScript) */
+.menu-boton{display:none}
+@media (max-width:47.99em){
+.menu-plegable .menu-boton{display:flex;align-items:center;gap:.6rem;width:fit-content;min-height:3rem;margin:0 .5rem 0 auto;padding:.5rem .75rem;border:0;background:none;color:var(--crema);font:inherit;font-weight:700}
+.menu-boton::before{content:"";width:1.1rem;height:2px;background:currentColor;box-shadow:0 -6px,0 6px}
+.menu-plegable .subnav__fila{display:none}
+.subnav--abierto .subnav__fila{position:fixed;inset:0;z-index:80;display:flex;flex-flow:column;justify-content:center;padding:4.5rem 1.5rem 2rem;overflow-y:auto;background:var(--ciruela)}
+.subnav--abierto .subnav__fila a{font:2rem/1.15 var(--serif);padding:.35rem 0;white-space:normal}
+.subnav--abierto a[aria-current="page"]{box-shadow:none;color:#FFD9B8}
+.subnav--abierto .menu-boton{position:fixed;top:.75rem;right:.75rem;z-index:81;margin:0}
+.subnav--abierto .menu-boton::before{display:none}
+.menu-abierto{overflow:hidden}
+}
+
+/* Secciones oscuras a todo lo ancho, con una luz terracota arriba */
+.bloque--oscuro{margin-top:3rem;padding:3rem 0;color:var(--crema);background:radial-gradient(50% 75% at 50% 0,#C27A5247,#0000) var(--tinta);box-shadow:0 0 0 100vmax var(--tinta);clip-path:inset(0 -100vmax)}
+.bloque--oscuro+*{margin-top:3rem}
+.bloque--oscuro :is(h2,h3){color:var(--crema)}
+.bloque--oscuro>h2{font-size:clamp(1.75rem,4.5vw,2.6rem);margin-bottom:1.25rem}
+.bloque--oscuro a{color:#FFD9B8}
+.bloque--oscuro :is(.texto-suave,.paso p){color:#E8D5C8}
+.bloque--oscuro .paso{background:#FEF9F30F;border-color:#FEF9F326;box-shadow:none}
+.bloque--oscuro .paso__numero{background:var(--terracota);color:var(--tinta)}
+
+/* Comunidades en lista grande; con mouse su foto flota junto al cursor (--fx, --fy, --giro) */
+.comunidades-lista{position:relative;margin:0 0 1.5rem;border-top:1px solid #FEF9F333}
+.comunidad-fila{border-bottom:1px solid #FEF9F333}
+.comunidad-fila__enlace{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1.5rem;padding:1.1rem 0;text-decoration:none}
+.comunidad-fila__nombre{font-family:var(--serif);font-size:clamp(1.9rem,6.5vw,3.75rem);line-height:1.05;color:var(--crema)}
+.comunidad-fila__dato{color:#E8D5C8;font-size:.95rem}
+.comunidad-fila:hover .comunidad-fila__nombre,.comunidad-fila__enlace:focus-visible .comunidad-fila__nombre{color:var(--terracota)}
+.comunidad-fila__foto{display:none}
+.con-mouse .comunidad-fila__foto{position:absolute;left:0;top:0;z-index:2;display:block;width:16rem;margin:0;overflow:hidden;border-radius:var(--radio);box-shadow:0 18px 40px #0008;pointer-events:none;opacity:0;scale:.85;translate:var(--fx,0) var(--fy,0);rotate:var(--giro,0deg)}
+.con-mouse .activa .comunidad-fila__foto{opacity:1;scale:1}
+.comunidad-fila__foto img{display:block;width:100%;height:auto}
+.comunidad-fila__foto figcaption{position:absolute;inset:auto 0 0;padding:.2rem .5rem;background:#2A1220B3;font-size:.7rem}
+.foto--tarjeta{overflow:hidden}
+.foto--tarjeta .foto__credito{position:relative;background:#FFFDF9}
+
+/* ---------- Lo que se mueve ---------- */
 @media (prefers-reduced-motion: no-preference) {
-.portada__fondo { animation: acercar 20s ease-in-out infinite alternate; }
-.portada__contenido > * { animation: entrar .9s cubic-bezier(.2,.7,.2,1) both; }
-.portada__contenido > :nth-child(n+2) { animation-delay: .15s; }
-.portada__contenido > :nth-child(n+4) { animation-delay: .3s; }
-.foto--tarjeta img { transition: scale .6s ease; }
-.ruta-tarjeta:hover img, .comunidad-tarjeta:hover img { scale: 1.08; }
-@keyframes acercar { from { scale: 1.02; } to { scale: 1.1; } }
-@keyframes entrar { from { opacity: 0; translate: 0 1.25rem; } }
+html{scroll-behavior:smooth}
+/* Cambio de página con una cortina ciruela (View Transitions; sin soporte, cambio normal) */
+@view-transition{navigation:auto}
+::view-transition{background:var(--ciruela)}
+::view-transition-old(root){animation:cortina-sube .5s cubic-bezier(.7,0,.2,1) both}
+::view-transition-new(root){animation:cortina-baja .6s .1s cubic-bezier(.7,0,.2,1) both}
+@keyframes cortina-sube{to{clip-path:inset(0 0 100%)}}
+@keyframes cortina-baja{from{clip-path:inset(100% 0 0)}}
+
+.boton{transition:background-size .5s cubic-bezier(.7,0,.2,1),color .3s,border-color .3s,translate .35s cubic-bezier(.2,.7,.2,1),transform .15s}
+.foto--tarjeta img{transition:scale .6s}
+.ruta-tarjeta:hover img{scale:1.08}
+.con-mouse .cursor{transition:scale .35s cubic-bezier(.2,.7,.2,1),opacity .25s}
+.cursor__texto{transition:opacity .2s}
+.comunidad-fila__nombre{transition:color .3s,translate .45s cubic-bezier(.2,.7,.2,1)}
+.comunidad-fila:hover .comunidad-fila__nombre{translate:.75rem 0}
+.con-mouse .comunidad-fila__foto{transition:opacity .3s,scale .45s,translate .6s cubic-bezier(.2,.7,.2,1),rotate .6s}
+.partido .palabra>span{translate:0 110%;transition:translate .9s cubic-bezier(.2,.7,.2,1) calc(var(--i)*45ms)}
+.partido.visible .palabra>span{translate:none}
+.subnav--abierto .subnav__fila{animation:cortina-sube .5s cubic-bezier(.7,0,.2,1) reverse both}
+.subnav--abierto .subnav__fila a{animation:entrar .6s calc(.15s + var(--n)*45ms) cubic-bezier(.2,.7,.2,1) both}
+
+/* La escena: olas que corren, balsa que se mece, brillo del Inti en el agua; las capas suben al entrar */
+.escena__ola{animation:ola 9s linear infinite}
+.escena__ola--2{animation-duration:14s;animation-direction:reverse}
+.escena__ola--3{animation-duration:6s}
+.escena__balsa{animation:mecer 6s ease-in-out infinite}
+.escena__brillo{animation:brillar 2.5s ease-in-out infinite alternate}
+.escena__capa:not(.escena__capa--sol){animation:subir 1.6s cubic-bezier(.2,.7,.2,1) backwards}
+.escena__capa--balsa{animation-delay:.2s}
+.portada__contenido>:not(h1){animation:entrar .9s .35s cubic-bezier(.2,.7,.2,1) both}
+.pildora{animation:abrir 1.1s .55s cubic-bezier(.7,0,.2,1) both}
+@keyframes ola{to{translate:-120px}}
+@keyframes mecer{50%{translate:0 5px;rotate:1.5deg}}
+@keyframes brillar{to{opacity:.2}}
+@keyframes subir{from{translate:0 60px}}
+@keyframes entrar{from{opacity:0;translate:0 1.25rem}}
+@keyframes abrir{from{width:0;border-width:0}}
+
+/* Preloader de la primera visita (js/intro.js): el sello se dibuja y la cifra cuenta hasta 100.
+   Si el script fallara, se va solo a los 3 s. La portada espera a que termine. */
+html.intro::before,html.intro::after{position:fixed;pointer-events:none;transition:opacity .5s}
+html.intro::before{content:counter(cuenta) "%";counter-reset:cuenta var(--cuenta);inset:0;z-index:100;display:grid;place-items:center;background:var(--ciruela);color:var(--crema);font:700 2rem var(--serif);animation:contar 1.1s cubic-bezier(.6,0,.2,1) both,irse .4s 2.8s forwards}
+html.intro::after{content:"";left:50%;top:50%;z-index:101;width:9rem;height:9rem;margin:-4.5rem;border-radius:50%;background:conic-gradient(var(--terracota) var(--giro-sello),#FEF9F31F 0);mask:radial-gradient(closest-side,#0000 95%,#000 96%);animation:sello 1.1s cubic-bezier(.6,0,.2,1) both,irse .4s 2.8s forwards}
+html.intro--fin::before,html.intro--fin::after{opacity:0}
+html.intro:not(.intro--fin) :is(.portada__contenido>*,.pildora,.escena__capa){animation-play-state:paused}
+html.intro:not(.intro--fin) .partido.visible .palabra>span{translate:0 110%}
+@keyframes contar{to{--cuenta:100}}
+@keyframes sello{to{--giro-sello:360deg}}
+@keyframes irse{to{opacity:0;visibility:hidden}}
+
+/* Con animaciones ligadas al scroll: la luz pasa de amanecer a tarde y a noche, y las secciones suben */
 @supports (animation-timeline: view()) {
-.portada__fondo { animation: acercar 20s ease-in-out infinite alternate, bajar linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 90vh; }
-.bloque > h2, .servicio, .paso, .salidas > li, .ruta-tarjeta, .comunidad-tarjeta, .productos > li, .llamado { animation: aparecer linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
-.foto--tarjeta img { scale: 1.12; animation: deslizar linear both; animation-timeline: view(); }
-.ruta-tarjeta:hover .foto--tarjeta img, .comunidad-tarjeta:hover .foto--tarjeta img { scale: 1.2; }
-@keyframes bajar { to { translate: 0 18%; } }
-@keyframes aparecer { from { opacity: 0; translate: 0 2.5rem; } }
-@keyframes deslizar { from { translate: 0 -5%; } to { translate: 0 5%; } }
+.portada--escena{animation:luz linear both;animation-timeline:scroll(root);animation-range:0% 85vh}
+@keyframes luz{50%{--c1:#5A2E4E;--c2:#F4B26A;--sol:#FFB347;--lej:#8A4E5E;--cer:#572B44;--nie:#FFE3CC;--a1:#C27A52;--a2:#3A1D30;--sy:40px;--est:0}to{--c1:#0E0A1F;--c2:#2A1A40;--sol:#F3D9B1;--lej:#2B2140;--cer:#1A1228;--nie:#8C86A8;--a1:#2A2244;--a2:#0B0814;--sy:150px;--est:1}}
+:is(.bloque>h2:not(.partido),.servicio,.paso,.salidas>li,.ruta-tarjeta,.productos>li,.llamado,.comunidad-fila__enlace){animation:aparecer linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
+.foto--tarjeta img{scale:1.12;animation:deslizar linear both;animation-timeline:view()}
+.ruta-tarjeta:hover .foto--tarjeta img{scale:1.2}
+@keyframes aparecer{from{opacity:0;translate:0 2.5rem}}
+@keyframes deslizar{from{translate:0 -5%}to{translate:0 5%}}
 }
 }

@@ -242,23 +242,10 @@ main:focus { outline: none; }
 .bitacora-dato { display: inline-block; margin-right: 0.6rem; }
 .paginacion { display: flex; gap: 0.75rem; margin-top: 1rem; }
 
-/* --- Portada provisional y páginas de error --- */
-/* Portada (D-106): amanecer sobre el lago, con 2 capas de olas que se mueven despacio. */
-.portada {
-  position: relative; overflow: hidden; isolation: isolate;
-  text-align: center; padding: 2.5rem 1.25rem 4.5rem; margin-top: 0.25rem;
-  border: 1px solid var(--arena); border-radius: calc(var(--radio) * 1.5); box-shadow: var(--sombra);
-  background:
-    url("../img/portada-paisaje.svg") center bottom / cover no-repeat,
-    linear-gradient(180deg, #FFF8EF 0%, #FBEBDC 60%, #F4DCC8 100%);
-}
-.portada::before, .portada::after {
-  content: ""; position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none;
-  background: url("../img/olas.svg") repeat-x 0 100% / 120px 100%;
-}
-.portada::before { bottom: 0.6rem; height: 1.6rem; opacity: 0.10; animation: olas 22s linear infinite reverse; }
-.portada::after { bottom: 0; height: 1.4rem; opacity: 0.18; animation: olas 14s linear infinite; }
-@keyframes olas { to { background-position-x: 120px; } }
+/* --- Portada y páginas de error --- */
+/* La portada es la escena del lago en capas (v2.12): su estilo está en css/animaciones.css, que
+   solo cargan las páginas públicas. Aquí queda la caja. */
+.portada { position: relative; overflow: hidden; isolation: isolate; margin-top: 0.25rem; border-radius: calc(var(--radio) * 1.5); }
 .portada__texto { font-size: 1.15rem; max-width: 32rem; margin: 0 auto 1rem; }
 .error-pagina { text-align: center; }
 .error-pagina__codigo { font-weight: 700; color: #5E4654; margin-bottom: 0.25rem; }
@@ -268,7 +255,6 @@ main:focus { outline: none; }
 .pie p { margin: 0; }
 
 /* --- Páginas públicas (F3) --- */
-.portada h1 { font-size: 1.9rem; }
 .miga { margin: 0 0 0.75rem; font-size: 0.95rem; }
 .dos-columnas { display: grid; gap: 1.25rem; align-items: start; }
 
@@ -630,7 +616,6 @@ main:focus { outline: none; }
   .pago__rechazo { grid-template-columns: 1fr auto; }
   .pago__rechazo .campo__etiqueta { grid-column: 1 / -1; }
   .boleto__cuerpo { grid-template-columns: 1fr auto; align-items: center; }
-  .portada h1 { font-size: 2.5rem; }
   .dos-columnas { grid-template-columns: 3fr 2fr; }
   h1 { font-size: 2.1rem; }
   .marca img { width: auto; height: 60px; }
@@ -642,7 +627,6 @@ main:focus { outline: none; }
   .salidas { grid-template-columns: repeat(2, 1fr); }
   .tarjeta { padding: 2rem; }
   .pasos { grid-template-columns: repeat(3, 1fr); }
-  .portada { padding: 3.5rem 2rem 5.5rem; }
 }
 
 @media (min-width: 64em) {
@@ -662,11 +646,8 @@ main:focus { outline: none; }
   .tabla--impresion th, .tabla--impresion td { border: 1px solid #000; padding: 0.3rem 0.4rem; }
   .impresion { font-size: 11pt; }
   body { background: #fff; }
-  .portada { background: none; box-shadow: none; }
-  .portada::before, .portada::after, .pie::before { display: none; }
+  .portada::before, .pie::before { display: none; }
 }
-
-/* La portada a lo ancho (v2.11) está en css/animaciones.css: solo la cargan las páginas públicas. */
 
 .buscador { position: relative; z-index: 1; margin: -3rem 0.75rem 1.75rem; padding: 1rem 1.1rem; }
 .buscador__titulo { font-size: 1.1rem; margin: 0 0 0.6rem; }

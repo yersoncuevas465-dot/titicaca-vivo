@@ -39,6 +39,14 @@ def fuerte(valor):
     return Markup("<strong>{}</strong>").format(valor)
 
 
+def contador(numero):
+    """v2.12: una cifra que cuenta desde 0 al aparecer (js/animaciones.js). Va dentro de t() sin
+    romper la traducción; sin JavaScript queda el número, con su separador: 3 812 o 3,812."""
+    separador = "," if idioma() == "en" else " "
+    return Markup('<span class="cifra" data-contador="{}">{}</span>').format(
+        int(numero), f"{int(numero):,}".replace(",", separador))
+
+
 def mensaje(texto):
     """Traduce un mensaje del modelo (texto fijo o con partes variables)."""
     if idioma() != "en" or not texto:

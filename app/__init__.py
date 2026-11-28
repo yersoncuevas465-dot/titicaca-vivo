@@ -42,7 +42,7 @@ def crear_app(config_clase=Config):
         publico_productos,  # noqa: F401 (registra sus rutas en publico)
         reservas,
     )
-    from app.servicios import formato, fotos, imagenes, qr_cobro, textos, whatsapp
+    from app.servicios import estaticos, formato, fotos, imagenes, qr_cobro, textos, whatsapp
 
     registro.configurar(app)
     bd.init_app(app)
@@ -50,6 +50,7 @@ def crear_app(config_clase=Config):
     comandos.registrar(app)
     errores.registrar(app)
     formato.registrar(app)
+    estaticos.registrar(app)
 
     app.register_blueprint(publico.bp)
     app.register_blueprint(autenticacion.bp)
@@ -84,7 +85,8 @@ def crear_app(config_clase=Config):
                                  foto_producto=foto_producto,
                                  fondo_de_pagina=imagenes.fondo_de_pagina,
                                  estado_visible=formato.estado_visible,
-                                 t=textos.t, fuerte=textos.fuerte, idioma_actual=textos.idioma,
+                                 t=textos.t, fuerte=textos.fuerte, contador=textos.contador,
+                                 idioma_actual=textos.idioma,
                                  anio_actual=anio_actual, whatsapp_agencia=whatsapp_agencia,
                                  hay_qr=qr_cobro.hay)
 

@@ -1,0 +1,18 @@
+/* Pista del recorrido de una salida (v2.12): las paradas como tarjetas numeradas en fila. En el
+   celular se deslizan con el dedo; en pantallas anchas js/animaciones.js la deja fija
+   (.pista--fija) y la corre de costado al bajar. Solo la carga publico/salida.html. */
+.pista__marco{overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:.25rem 0 .75rem}
+.pista__lista{display:flex;gap:1rem;margin:0;padding:0;list-style:none;counter-reset:parada;background:linear-gradient(90deg,var(--terracota) 50%,#0000 0) 0 50%/16px 2px repeat-x}
+.pista__parada{position:relative;flex:0 0 min(80%,17rem);display:grid;align-content:space-between;gap:.75rem;min-height:12rem;padding:1.25rem;border-radius:calc(var(--radio)*1.5);background:var(--tinta);color:#E8D5C8;scroll-snap-align:start;counter-increment:parada}
+.pista__parada::before{content:counter(parada,decimal-leading-zero);font:700 3rem/1 var(--serif);color:var(--terracota)}
+.pista__parada a{font:1.6rem/1.1 var(--serif);color:var(--crema);text-decoration:none}
+.pista__parada a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.pista__parada:hover a{text-decoration:underline}
+.pista__parada:focus-within{outline:3px solid var(--terracota);outline-offset:3px}
+.pista__parada .texto-suave{color:#E8D5C8}.pista__parada strong{color:#FFD9B8}
+@media (min-width:48em){
+.pista__parada{flex-basis:26rem;min-height:17rem}.pista__parada a{font-size:2.2rem}
+.pista--fija{height:calc(min(100vh,44rem) + var(--extra))}
+.pista--fija .pista__pegada{position:sticky;top:calc(50vh - min(50vh,22rem));display:flex;flex-direction:column;justify-content:center;height:min(100vh,44rem);overflow:hidden}
+.pista--fija .pista__marco{overflow:visible}
+}
