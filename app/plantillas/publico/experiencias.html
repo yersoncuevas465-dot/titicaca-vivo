@@ -34,7 +34,7 @@
           {% if comidas_aqui %}<li>{{ t('Comida casera') }}: {{ comidas_aqui | join(',') | servicios | join(', ') | lower }}</li>{% endif %}
           {% if 'taller_textil' in c.servicios %}<li>{{ t('Taller textil') }}</li>{% endif %}
           {% if 'vestimenta' in c.servicios %}<li>{{ t('Vestimenta típica') }}</li>{% endif %}
-          {% if c.familias %}<li>{{ t('{n} familias anfitrionas', n=c.familias) }}</li>{% endif %}
+          {% if c.familias == 1 %}<li>{{ t('1 familia anfitriona') }}</li>{% elif c.familias %}<li>{{ t('{n} familias anfitrionas', n=c.familias) }}</li>{% endif %}
         </ul>
       </div>
     </li>

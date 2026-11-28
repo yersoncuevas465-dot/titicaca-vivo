@@ -191,7 +191,7 @@
       <li class="comunidad-fila" data-cursor="{{ t('Explorar') }}">
         <a class="comunidad-fila__enlace" href="{{ url_for('publico.detalle_comunidad', slug=c.slug) }}">
           <span class="comunidad-fila__nombre">{{ c.nombre }}</span>
-          <span class="comunidad-fila__dato">{{ c.idioma_originario | idioma }} · {{ c.senal | senal }}{% if c.familias %} · {{ t('{n} familias anfitrionas', n=contador(c.familias)) }}{% endif %}</span>
+          <span class="comunidad-fila__dato">{{ c.idioma_originario | idioma }} · {{ c.senal | senal }}{% if c.familias == 1 %} · {{ t('1 familia anfitriona') }}{% elif c.familias %} · {{ t('{n} familias anfitrionas', n=contador(c.familias)) }}{% endif %}</span>
         </a>
         {% set foto = foto_comunidad(c.slug) %}
         {% if foto %}<figure class="comunidad-fila__foto" aria-hidden="true"><img src="{{ estatico(foto) }}" alt="" width="640" height="400" loading="lazy" decoding="async">{% if c.foto_credito %}<figcaption>{{ c.foto_credito }}</figcaption>{% endif %}</figure>{% endif %}
