@@ -91,6 +91,15 @@ def test_fr09_las_cifras_cuentan_y_sin_javascript_queda_el_numero(cliente):
     assert '<span class="cifra" data-contador="3812">3,812</span> m' in cliente.get("/").get_data(True)
 
 
+def test_fr11_una_sola_familia_anfitriona_va_en_singular(cliente):
+    """La lista grande de la portada decía «1 familias anfitrionas» (y experiencias también)."""
+    for idioma, singular, mal in (("es", "1 familia anfitriona", "1 familias"), ("en", "1 host family", "1 host families")):
+        cliente.get(f"/idioma/{idioma}")
+        for url in ("/", "/experiencias"):
+            html = cliente.get(url).get_data(True)
+            assert singular in html and mal not in html and f">1</span> {mal.split()[1]}" not in html, (idioma, url)
+
+
 def test_fr10_el_css_y_el_js_bajan_sin_comentarios_y_los_archivos_los_conservan(cliente):
     """Como un minificador: el navegador no necesita los comentarios, el equipo sí."""
     for archivo in ("css/estilos.css", "css/animaciones.css", "js/animaciones.js", "js/intro.js"):
