@@ -40,6 +40,9 @@ de `CLAVE_DEMO`, que tiene el equipo (no va escrita en ningún archivo).
 4. Abran Render y Railway en dos pestañas (Render tarda cerca de un minuto en despertar).
 5. Dos ventanas del navegador: una normal (el turista) y una de incógnito con Ctrl+Shift+N (el personal).
 6. Si van a leer el QR, el celular a mano.
+7. En la PC todavía no hay QR de cobro: como admin, **Más → Cobro (Yape y Plin)** → suban la captura
+   del QR de la agencia, para que la reserva lo muestre al pagar. `flask bd reiniciar` no lo borra.
+   En Railway el de Yape ya está; en Render se borra en cada arranque.
 
 ## Recorrido (12 a 15 minutos)
 
