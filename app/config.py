@@ -18,7 +18,7 @@ ENTORNO = os.getenv("ENTORNO", "desarrollo")
 
 
 class Config:
-    VERSION = "2.16.0"             # también sirve para que el navegador renueve CSS e imágenes
+    VERSION = "2.17.0"             # también sirve para que el navegador renueve CSS e imágenes
     ENTORNO = ENTORNO
     SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -41,8 +41,11 @@ class Config:
     PLIN_NUMERO = os.getenv("PLIN_NUMERO", "")
     TITULAR_COBRO = os.getenv("TITULAR_COBRO", "")
     # URL base que va dentro del QR del boleto (la que abre el celular del guía).
-    # Vacía = la del servidor que atiende la petición.
+    # Vacía = la del servidor que atiende la petición (o https://DOMINIO_PRINCIPAL, si lo hay).
     URL_PUBLICA = os.getenv("URL_PUBLICA", "")
+    # v2.17 (D-129): el dominio propio en la nube (Railway). Toda visita por otra dirección se
+    # manda a este dominio (servicios/dominio.py). Vacío (la PC, Render): no se redirige nada.
+    DOMINIO_PRINCIPAL = os.getenv("DOMINIO_PRINCIPAL", "")
 
     # Registro (logs/app.log), en hora de Lima. None = no escribir archivo.
     LOG_ARCHIVO = RAIZ_PROYECTO / "logs" / "app.log"
@@ -90,6 +93,12 @@ class Config:
     # Gmail muestra la "contraseña de aplicación" con espacios: se quitan.
     SMTP_CONTRASENA = os.getenv("SMTP_CONTRASENA", "").replace(" ", "")
     SMTP_REMITENTE = os.getenv("SMTP_REMITENTE", "")
+    # v2.17 (D-130): Render y Railway no dejan salir el correo por SMTP en sus planes baratos.
+    # Con CORREO_API=resend o brevo (y su clave) el correo sale por HTTPS. Vacío: SMTP.
+    CORREO_API = os.getenv("CORREO_API", "").strip().lower()
+    CORREO_API_CLAVE = os.getenv("CORREO_API_CLAVE", "").strip()
+    # Quién manda el correo: «Titicaca Vivo <reservas@tu-dominio.com>» (verificado en la API).
+    CORREO_REMITENTE = os.getenv("CORREO_REMITENTE", "")
 
     # D-116: respaldos de la base en la carpeta respaldos/ (fuera del ZIP de entrega y de git).
     RESPALDOS_CARPETA = Path(os.getenv("RESPALDOS_CARPETA") or RAIZ_PROYECTO / "respaldos")
@@ -143,6 +152,7 @@ class ConfigPruebas(Config):
     LOG_ARCHIVO = None
     SESSION_COOKIE_SECURE = False
     CORREO_SIMULAR = True                    # las pruebas nunca mandan correos de verdad
+    DOMINIO_PRINCIPAL = ""                   # ni redirigen a otro dominio
     APIS_EXTERNAS = False                    # ni salen a internet (test_apis.py las simula)
     # Los datos de la agencia no salen del .env de quien corre las pruebas: así dan lo mismo
     # en cualquier PC (cada prueba que los necesita los pone ella misma).

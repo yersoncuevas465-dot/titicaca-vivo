@@ -233,13 +233,14 @@ def correo_probar(destino):
     mensajes = {
         correo.SIMULADO: "Modo simulación (CORREO_SIMULAR=1): el correo se mostró arriba y no "
                          "salió a internet. Para enviarlo de verdad, pon CORREO_SIMULAR=0 y los "
-                         "datos SMTP en el .env.",
+                         "datos SMTP en el .env (o, en la nube, CORREO_API y su clave).",
         correo.ENVIADO: f"Correo enviado a {destino}. Revisa la bandeja (y la carpeta de spam).",
     }
     if resultado == correo.FALLO:
         raise click.ClickException("No se pudo enviar. Revisa SMTP_HOST, SMTP_PUERTO, "
-                                   "SMTP_USUARIO y SMTP_CONTRASENA en el .env (el detalle está "
-                                   "en logs/app.log).")
+                                   "SMTP_USUARIO y SMTP_CONTRASENA en el .env, o CORREO_API, "
+                                   "CORREO_API_CLAVE y CORREO_REMITENTE si usas una API (el "
+                                   "detalle está en logs/app.log).")
     click.echo(mensajes[resultado])
 
 

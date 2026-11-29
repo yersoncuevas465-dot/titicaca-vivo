@@ -907,8 +907,10 @@ EN = {
         "We verified your payment: your booking {codigo} is paid.",
     "Tu noche en la comunidad: te recibe la {familia}.":
         "Your night in the community: you will stay with the {familia}.",
-    "Tu boleto con QR, para mostrarlo al subir a la lancha (te pedirá el documento del titular):":
-        "Your QR ticket, to show when boarding (it will ask for the lead traveller's document):",
+    "Te adjuntamos tu boleto en PDF: muéstralo al subir a la lancha.":
+        "Your ticket is attached as a PDF: show it when boarding.",
+    "También lo ves aquí (te pedirá el documento del titular):":
+        "You can also see it here (it will ask for the lead traveller's document):",
     "Guarda tu código: {codigo}.": "Keep your code: {codigo}.",
     "Titicaca Vivo · Puno, lago Titicaca": "Titicaca Vivo · Puno, Lake Titicaca",
     "Mi reserva en Titicaca Vivo: {codigo} · {ruta} · {fecha}, zarpe {hora} · {muelle}":

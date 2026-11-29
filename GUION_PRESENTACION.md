@@ -9,6 +9,7 @@ de `CLAVE_DEMO`, que tiene el equipo (no va escrita en ningún archivo).
 | Dónde | Dirección | Para qué sirve el martes |
 |---|---|---|
 | La PC (XAMPP) | http://127.0.0.1:8080 | El recorrido completo, con los casos de la semilla en las fechas de hoy (TV-GPJN suspendida, TV-RQCP por verificar...). No depende de internet. |
+| Railway con dominio propio (v2.17) | https://tu-dominio (la dirección de Railway pasa sola a él) | La dirección oficial para el ingeniero: en línea siempre, guarda lo que se crea y, con `CORREO_API`, manda los correos de verdad con el boleto en PDF. |
 | Render | https://titicaca-vivo.onrender.com | En línea. Al despertar vuelve a cargar la semilla con las fechas de ese día. Duerme tras 15 minutos sin visitas: ábranlo 2 minutos antes. |
 | Railway | https://titicaca-vivo-production.up.railway.app | En línea siempre y guarda lo que se crea (cuentas, reservas). Tiene salidas programadas para los próximos 14 días. No tiene clientes de ejemplo: su base es anterior a la v2.14, así que se crea una cuenta en vivo. |
 
@@ -30,6 +31,9 @@ de `CLAVE_DEMO`, que tiene el equipo (no va escrita en ningún archivo).
    ```
 
 5. Ensayen una vez en la PC los pasos 1 a 9 de `USUARIOS_DEMO.txt`.
+6. **El dominio** (README, «Con dominio propio»): abre con el candado, la dirección de Railway pasa
+   sola a él y la prueba de humo contra el dominio da 12 de 12. Si configuraron `CORREO_API`,
+   reserven con un correo propio: tiene que llegar el correo, y al verificar el pago, el boleto en PDF.
 
 ## El martes, 15 minutos antes
 
@@ -80,7 +84,7 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
   TV-GPJN reprograma, el abordaje con QR y el zarpe.
 - Admin: **Bitácora** (quién hizo qué, cuándo y desde qué IP; las acciones de los clientes salen con
   nombre), **Indicadores** y **Respaldos**.
-- Calidad: `pytest` (926 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
+- Calidad: `pytest` (936 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
   `ruff check .` y la prueba mutante (`pytest -v -s tests/test_mutante.py`).
 - La nube: `/salud` en Render y en Railway, y el panel del operador en Railway con las salidas de la semana.
 
@@ -103,6 +107,8 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
 - **¿Cómo evitan vender dos veces el mismo asiento?** El lugar se cuenta dentro de una transacción con
   `FOR UPDATE`, y además un trigger de la base frena el pasajero que pasa el cupo (RN-02). La prueba
   mutante quita el `FOR UPDATE` y muestra que sin él sí hay sobreventa.
+- **¿Dónde está publicado?** En Railway, con su dominio propio (D-129). Render queda como copia de
+  demostración que vuelve a la semilla.
 - **¿Por qué dos nubes?** Render gratis sirve para la demostración pero no guarda datos (vuelve a la
   semilla). Railway tiene un volumen en `/data`: las reservas y las cuentas se quedan.
 - **¿De dónde salen las salidas de la nube?** Del comando `flask salidas programar` (D-126), que corre

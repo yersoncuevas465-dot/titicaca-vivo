@@ -18,8 +18,10 @@ import threading
 from flask import current_app, request, url_for
 
 from app.modelos import reserva as modelo_reserva
-from app.servicios import correo, formato, qr_cobro
+from app.servicios import correo, formato, pdf, qr, qr_cobro
 from app.servicios.textos import en_idioma, texto_plano
+
+CON_BOLETO = ("confirmada", "pagada", "abordada")       # como en la página de la reserva
 
 
 def enlace_publico(endpoint, **valores):
@@ -45,10 +47,15 @@ def reserva_registrada(codigo):
         elif saldo > 0:
             lineas += [texto_plano("Pagas {monto} en el muelle, antes de subir a la lancha.",
                                    monto=formato.soles(saldo)), ""]
+        adjuntos = []
+        if datos["estado"] in CON_BOLETO:        # v2.17: pagará en el muelle, ya tiene boleto
+            adjuntos.append(_boleto(datos))
+            lineas += [texto_plano("Te adjuntamos tu boleto en PDF: muéstralo al subir a la "
+                                   "lancha."), ""]
         lineas += [texto_plano("Para ver tu reserva, pagar o descargar tu boleto (te pedirá el "
                                "documento del titular):"),
                    enlace_publico("reservas.mi_reserva", codigo=codigo), "", *_firma(codigo)]
-    return _enviar(datos["correo"], asunto, "\n".join(lineas))
+    return _enviar(datos["correo"], asunto, "\n".join(lineas), adjuntos)
 
 
 def pago_verificado(codigo, familia=None):
@@ -65,10 +72,21 @@ def pago_verificado(codigo, familia=None):
         if familia:
             lineas.append(texto_plano("Tu noche en la comunidad: te recibe la {familia}.",
                                       familia=familia))
-        lineas += ["", texto_plano("Tu boleto con QR, para mostrarlo al subir a la lancha (te "
-                                   "pedirá el documento del titular):"),
+        lineas += ["", texto_plano("Te adjuntamos tu boleto en PDF: muéstralo al subir a la "
+                                   "lancha."),
+                   texto_plano("También lo ves aquí (te pedirá el documento del titular):"),
                    enlace_publico("reservas.boleto", codigo=codigo), "", *_firma(codigo)]
-    return _enviar(datos["correo"], asunto, "\n".join(lineas))
+        adjuntos = [_boleto(datos)]
+    return _enviar(datos["correo"], asunto, "\n".join(lineas), adjuntos)
+
+
+def _boleto(datos):
+    """v2.17: el boleto en PDF, el mismo de la página (con el QR que lee el guía), en el idioma
+    del correo. Los documentos van ocultos salvo sus 3 últimos dígitos, como en la página."""
+    datos_pdf = {**datos, "estado_texto": formato.estado_reserva(datos["estado"])}
+    contenido = pdf.boleto(datos_pdf, modelo_reserva.pasajeros(datos["id"]),
+                           qr.png(qr.url_de_abordaje(datos["codigo"])))
+    return (f"boleto-{datos['codigo']}.pdf", contenido, "application/pdf")
 
 
 def _viaje(datos):
@@ -108,19 +126,19 @@ def _firma(codigo):
             texto_plano("Titicaca Vivo · Puno, lago Titicaca")]
 
 
-def _enviar(destino, asunto, texto):
+def _enviar(destino, asunto, texto, adjuntos=()):
     """Simulado: al instante. De verdad: en otro hilo, para que la página no espere al servidor
     de correo. Devuelve ese hilo (o None)."""
     app = current_app._get_current_object()
     if app.config["CORREO_SIMULAR"]:
-        correo.enviar(destino, asunto, texto)
+        correo.enviar(destino, asunto, texto, adjuntos)
         return None
-    hilo = threading.Thread(target=_enviar_en_hilo, args=(app, destino, asunto, texto),
+    hilo = threading.Thread(target=_enviar_en_hilo, args=(app, destino, asunto, texto, adjuntos),
                             daemon=True, name="correo-al-turista")
     hilo.start()
     return hilo
 
 
-def _enviar_en_hilo(app, destino, asunto, texto):
+def _enviar_en_hilo(app, destino, asunto, texto, adjuntos):
     with app.app_context():
-        correo.enviar(destino, asunto, texto)
+        correo.enviar(destino, asunto, texto, adjuntos)

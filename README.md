@@ -122,6 +122,7 @@ Detalle en D-128 de [docs/decisiones.md](docs/decisiones.md).
 
 - **Un correo al reservar** (si dejó su correo): el código, el viaje, cuánto pagar y cómo (con Yape o Plin: el número, el QR y hasta cuándo se guarda el lugar) y el enlace a «Mi reserva».
 - **Otro correo cuando la agencia verifica su pago**: el enlace a su boleto con QR y, si la ruta tiene noche, la familia que lo recibe.
+- **El boleto en PDF va adjunto** (v2.17) cuando la reserva queda confirmada (paga en el muelle) o pagada: el mismo de la página, con el QR y los documentos ocultos salvo sus 3 últimos dígitos.
 - Los dos salen en el **idioma en que reservó** y **sin el documento ni el teléfono**: el enlace pide el documento del titular, como «Mi reserva».
 - **«Enviar por WhatsApp»** en su reserva: se la manda a sí mismo o a su grupo (código, viaje y enlace). Es un enlace `wa.me`, sin la API de WhatsApp Business.
 - **El QR de Yape o Plin se ve apenas reserva**, dentro de «Falta tu pago» (antes, solo en «Reportar mi pago»). Lo sube el admin en Más → Cobro (Yape y Plin).
@@ -162,7 +163,7 @@ flask bd restaurar respaldo_20261030_120000.sql     # BORRA la base y deja la de
 ## Pruebas y calidad
 
 ```powershell
-pytest                    # 926 pruebas (29/11/2026): primero las 30 unitarias y después las que usan
+pytest                    # 936 pruebas (29/11/2026): primero las 30 unitarias y después las que usan
                           # SOLO la base titicaca_vivo_pruebas (la borra y la crea al empezar)
 pytest tests/unitarias    # solo las unitarias: no necesitan MariaDB, corren en cualquier PC
 ruff check .      # estilo y seguridad
@@ -231,6 +232,29 @@ No borra ni cambia nada de lo que ya está. `SALIDAS_DEMO=0` lo apaga. En la PC 
 flask salidas programar             # las que falten en los próximos 14 días (--dias de 1 a 60)
 ```
 
+**Con dominio propio (v2.17, D-129).** El servicio de Railway responde también en un dominio comprado
+(por ejemplo `titicacavivo.com`):
+
+1. Comprar el dominio (Namecheap, Porkbun o Cloudflare; un `.com` cuesta unos 10 a 15 USD el año).
+2. En Railway: el servicio → **Settings** → **Networking** → **Custom Domain** → el dominio. Railway da
+   un registro CNAME y uno TXT, que se crean en el DNS del dominio (lo mismo para `www`). El plan
+   Hobby acepta 2 dominios por servicio y pone el certificado HTTPS solo.
+3. Cuando el dominio ya abre con el candado, en las variables de Railway:
+   `DOMINIO_PRINCIPAL=titicacavivo.com`. Desde ahí, quien entra por la dirección de Railway (o por
+   `www.`) pasa al dominio, a la misma página (302, solo GET y nunca `/salud`), y el QR del boleto,
+   los correos y el WhatsApp llevan el dominio (`URL_PUBLICA` sale de él si no se puso otra).
+
+**Correo de verdad en la nube (v2.17, D-130).** Render gratis y Railway Hobby bloquean los puertos
+SMTP: el correo sale por la API HTTPS de Resend o de Brevo, con el boleto en PDF adjunto.
+
+1. Crear la cuenta (Resend: 3 000 correos al mes gratis; Brevo: 300 al día) y verificar el dominio:
+   la cuenta da unos registros DNS que se agregan donde se compró el dominio.
+2. Crear una clave API.
+3. En las variables de Railway: `CORREO_SIMULAR=0`, `CORREO_API=resend` (o `brevo`),
+   `CORREO_API_CLAVE` con la clave y `CORREO_REMITENTE=Titicaca Vivo <reservas@titicacavivo.com>`.
+4. Probar reservando con un correo propio. Si no llega, el motivo queda en los registros de Railway
+   («No se pudo enviar el correo ... por resend: ...»); la reserva funciona igual.
+
 ---
 
 ## Producción con HTTPS
@@ -251,7 +275,7 @@ En el `.env` de producción van `ENTORNO=produccion` y `URL_PUBLICA=https://<tu 
 python scripts/empaquetar.py
 ```
 
-Esto arma `..\entrega\titicaca_vivo-2.16.0.zip`, fuera de la carpeta del proyecto. El ZIP:
+Esto arma `..\entrega\titicaca_vivo-2.17.0.zip`, fuera de la carpeta del proyecto. El ZIP:
 
 - no lleva `.env`, entornos virtuales, cachés, `logs/` ni `.coverage`;
 - **no se arma** si algún archivo contiene la `SECRET_KEY` o la `BD_CONTRASENA` del `.env`.

@@ -46,8 +46,20 @@ def crear_app(config_clase=Config):
         publico_recorrido,  # noqa: F401 (registra sus rutas en publico)
         reservas,
     )
-    from app.servicios import estaticos, formato, fotos, imagenes, qr_cobro, textos, whatsapp
+    from app.servicios import (
+        dominio,
+        estaticos,
+        formato,
+        fotos,
+        imagenes,
+        qr_cobro,
+        textos,
+        whatsapp,
+    )
 
+    # v2.17 (D-129): con dominio propio, las otras direcciones mandan a él. Va primero: así una
+    # visita por la dirección vieja no llega a tocar la base ni el freno de intentos.
+    dominio.configurar(app)
     registro.configurar(app)
     bd.init_app(app)
     seguridad.init_app(app)
