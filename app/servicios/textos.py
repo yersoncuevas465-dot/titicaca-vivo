@@ -11,6 +11,8 @@ comunidades, descripciones) quedan como están: no tienen columna en inglés (D-
   (números, códigos), lo reconoce con un patrón.
 """
 
+from contextlib import contextmanager
+
 from flask import g, has_app_context
 from markupsafe import Markup, escape
 
@@ -32,6 +34,28 @@ def t(texto, **valores):
         # Seguro: el texto se escapa primero y format() escapa cada valor que no sea Markup.
         return Markup(escape(traducido)).format(**valores)  # noqa: S704
     return traducido
+
+
+def texto_plano(texto, **valores):
+    """v2.16: como t(), pero para un correo o un mensaje de WhatsApp: texto plano, sin HTML.
+    (t() escapa los valores: un apellido como O'Brien saldría O&#39;Brien en el correo.)"""
+    traducido = EN.get(texto, texto) if idioma() == "en" else texto
+    return traducido.format(**valores) if valores else traducido
+
+
+@contextmanager
+def en_idioma(codigo):
+    """v2.16: por un momento, los textos y las fechas en el idioma `codigo` ('es' o 'en'). Así un
+    correo sale en el idioma en que el turista reservó, aunque lo dispare el operador."""
+    anterior = g.get("idioma")
+    g.idioma = codigo if codigo in IDIOMAS else "es"
+    try:
+        yield
+    finally:
+        if anterior is None:
+            g.pop("idioma", None)
+        else:
+            g.idioma = anterior
 
 
 def fuerte(valor):

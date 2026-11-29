@@ -35,8 +35,8 @@ from app.modelos import reprogramacion as modelo_reprogramacion
 from app.modelos import resena as modelo_resena
 from app.modelos import reserva as modelo_reserva
 from app.seguridad import cliente_actual, ip_cliente, limitador
-from app.servicios import formato, paises, pdf, qr, reniec, textos, tipo_cambio
-from app.servicios.textos import mensaje, t, traducir_formulario
+from app.servicios import avisos, formato, paises, pdf, qr, reniec, textos, tipo_cambio, whatsapp
+from app.servicios.textos import mensaje, t, texto_plano, traducir_formulario
 
 bp = Blueprint("reservas", __name__)
 
@@ -192,6 +192,8 @@ def reservar(salida_id):
                     errores_sueltos.append(mensaje(error.mensaje))
                 codigo_http = 422
             else:
+                if nueva:                    # v2.16: el titular recibe su reserva por correo
+                    avisos.reserva_registrada(codigo)
                 if venta:                    # el operador sigue en el panel, en la ficha
                     if nueva:
                         flash(f"Listo: la reserva {codigo} quedó registrada "
@@ -237,7 +239,20 @@ def ver(codigo):
         con_boleto=datos["estado"] in ESTADOS_CON_BOLETO,
         puede_reprogramar=modelo_reprogramacion.puede(datos),
         puede_resenar=modelo_resena.por_que_no(para_resena) is None,
+        enlace_whatsapp=_whatsapp_del_turista(datos),
     )
+
+
+def _whatsapp_del_turista(datos):
+    """v2.16: el turista se manda su reserva por WhatsApp (a sí mismo o a su grupo): el código, el
+    viaje y el enlace, en el idioma de la página. Sin documento ni teléfono (D-73)."""
+    zarpe = datos["fecha_hora_zarpe"]
+    texto = texto_plano("Mi reserva en Titicaca Vivo: {codigo} · {ruta} · {fecha}, zarpe {hora} · "
+                        "{muelle}", codigo=datos["codigo"], ruta=datos["ruta_nombre"],
+                        fecha=formato.fecha_larga(zarpe), hora=formato.hora(zarpe),
+                        muelle=datos["muelle_salida"])
+    enlace = avisos.enlace_publico("reservas.ver", codigo=datos["codigo"])
+    return whatsapp.enlace(f"{texto}\n{enlace}")
 
 
 def _acceso_fallido(respuesta):

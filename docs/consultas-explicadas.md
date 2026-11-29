@@ -461,7 +461,7 @@ Las 2 filas llevan el mismo promedio (4.5) y el mismo total (2).
 ### 7. Mi reserva: ¿el documento es del titular?
 
 - **Pantalla:** `/mi-reserva`: el turista escribe su código y su documento.
-- **Dónde está:** `reserva.validar_acceso(codigo, numero_documento)`, en [app/modelos/reserva.py:522](../app/modelos/reserva.py#L522).
+- **Dónde está:** `reserva.validar_acceso(codigo, numero_documento)`, en [app/modelos/reserva.py:524](../app/modelos/reserva.py#L524).
 - **Qué hay que saber explicar:** JOIN, parámetros `%s` (sin inyección SQL).
 
 ```sql

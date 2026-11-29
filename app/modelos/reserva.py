@@ -457,6 +457,7 @@ def buscar_por_codigo(codigo):
                ru.nombre AS ruta_nombre, ru.muelle_salida, ru.incluye_pernocte,
                e.nombre AS embarcacion_nombre,
                t.nombres, t.apellidos, t.tipo_documento, t.numero_documento, t.telefono, t.correo,
+               t.idioma,
                COALESCE((SELECT SUM(p.monto) FROM pago p
                          WHERE p.reserva_id = r.id AND p.estado = 'verificado'), 0) AS pagado,
                COALESCE((SELECT SUM(p.monto) FROM pago p

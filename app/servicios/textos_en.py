@@ -883,6 +883,37 @@ EN = {
     "La foto pesa demasiado": "The photo is too large",
     "La foto puede pesar hasta 8 MB. Elige otra o tómala con menos resolución.":
         "The photo can be up to 8 MB. Choose another one or take it at a lower resolution.",
+    # --- v2.16: la reserva por correo y por WhatsApp (servicios/avisos.py) ---
+    "Titicaca Vivo · Tu reserva {codigo}": "Titicaca Vivo · Your booking {codigo}",
+    "Titicaca Vivo · Tu reserva {codigo} está pagada": "Titicaca Vivo · Your booking {codigo} is paid",
+    "Hola, {nombres}:": "Hello {nombres},",
+    "Tu reserva {codigo} quedó registrada.": "Your booking {codigo} is registered.",
+    "Viaje: {ruta}": "Trip: {ruta}",
+    "Zarpe: {fecha}, a las {hora}, desde {muelle}": "Departure: {fecha}, at {hora}, from {muelle}",
+    "Pasajeros: {cantidad} · Total: {total}": "Passengers: {cantidad} · Total: {total}",
+    "Falta tu pago: {monto} por {medio}.": "Your payment is pending: {monto} by {medio}.",
+    "Número de {medio}: {numero}": "{medio} number: {numero}",
+    "En tu reserva está el QR de {medio} para pagar escaneándolo.":
+        "Your booking page shows the {medio} QR code: pay by scanning it.",
+    "Guardamos tu lugar hasta el {plazo}. Paga y reporta el número de operación en tu reserva antes de esa hora; si no, el lugar se libera.":
+        "We hold your seat until {plazo}. Pay and report the operation number in your booking "
+        "before then; otherwise the seat is released.",
+    "Pagas {monto} en el muelle, antes de subir a la lancha.":
+        "You pay {monto} at the pier, before boarding the boat.",
+    "Para ver tu reserva, pagar o descargar tu boleto (te pedirá el documento del titular):":
+        "To see your booking, pay or download your ticket (it will ask for the lead traveller's "
+        "document):",
+    "Verificamos tu pago: tu reserva {codigo} quedó pagada.":
+        "We verified your payment: your booking {codigo} is paid.",
+    "Tu noche en la comunidad: te recibe la {familia}.":
+        "Your night in the community: you will stay with the {familia}.",
+    "Tu boleto con QR, para mostrarlo al subir a la lancha (te pedirá el documento del titular):":
+        "Your QR ticket, to show when boarding (it will ask for the lead traveller's document):",
+    "Guarda tu código: {codigo}.": "Keep your code: {codigo}.",
+    "Titicaca Vivo · Puno, lago Titicaca": "Titicaca Vivo · Puno, Lake Titicaca",
+    "Mi reserva en Titicaca Vivo: {codigo} · {ruta} · {fecha}, zarpe {hora} · {muelle}":
+        "My booking with Titicaca Vivo: {codigo} · {ruta} · {fecha}, departure {hora} · {muelle}",
+    "Enviar por WhatsApp": "Send via WhatsApp",
 }
 
 # Mensajes con partes variables (números, códigos): se reconocen con un patrón.

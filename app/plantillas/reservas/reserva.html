@@ -42,6 +42,16 @@
         {% if r.metodo_pago_elegido == 'plin' and config.PLIN_NUMERO %}{{ t('al') }} <strong>{{ config.PLIN_NUMERO }}</strong>{% endif %}
         {% if config.TITULAR_COBRO %}({{ config.TITULAR_COBRO }}){% endif %}
         {{ t('y luego repórtalo aquí.') }}</p>
+      {# v2.16: el QR de la agencia, a la vista apenas reserva (antes, solo en «Reportar mi pago») #}
+      {% set medio = r.metodo_pago_elegido %}
+      {% if medio in ('yape', 'plin') and hay_qr(medio) %}
+      <div class="cobro-qr">
+        <figure class="cobro-qr__item">
+          <img src="{{ url_for('publico.qr_cobro_imagen', medio=medio) }}" alt="{{ t('Código QR de {medio} para pagar', medio=medio | metodo_pago) }}" width="200" height="200">
+          <figcaption>{{ t('Escanéalo con {medio}', medio=medio | metodo_pago) }}</figcaption>
+        </figure>
+      </div>
+      {% endif %}
       {% if acceso %}<p><a class="boton" href="{{ url_for('reservas.pago', codigo=r.codigo) }}">{{ t('Reportar mi pago') }}</a></p>{% endif %}
     </section>
   {% else %}
@@ -122,6 +132,9 @@
 <p class="acciones">
   {% if con_boleto %}
     <a class="boton" href="{{ url_for('reservas.boleto', codigo=r.codigo) }}">{{ t('Ver mi boleto con QR') }}</a>
+  {% endif %}
+  {% if acceso %}{# v2.16: a sí mismo o a su grupo, con el código, el viaje y el enlace #}
+    <a class="boton boton--secundario" href="{{ enlace_whatsapp }}" rel="noopener noreferrer" target="_blank">{{ t('Enviar por WhatsApp') }}</a>
   {% endif %}
   <a class="boton boton--secundario" href="{{ url_for('publico.salidas') }}">{{ t('Ver otras salidas') }}</a>
 </p>

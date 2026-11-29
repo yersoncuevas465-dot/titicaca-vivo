@@ -81,6 +81,9 @@ el acceso a su reserva cuando el operador inicia sesion.
     -> Sale el codigo TV-XXXX, "Pendiente de pago" y S/ 140,00.
        El lugar se guarda 2 horas (RN-05).
     Prueba extra: doble clic en "Confirmar reserva" -> se crea UNA sola.
+    (v2.16) Pongan tambien un correo (por ejemplo rosa@correo.example): en la
+    ventana de INICIAR.bat aparece el correo que le llega ([CORREO SIMULADO]).
+    En su reserva ya se ve el QR de Yape y el boton "Enviar por WhatsApp".
 
  2. REPORTAR EL PAGO (turista)
     En la reserva: "Reportar mi pago" -> Yape, 140.00, operacion 11223344.
@@ -91,6 +94,8 @@ el acceso a su reserva cuando el operador inicia sesion.
     Entrar como operador -> Pagos por verificar -> en su codigo: Verificar.
     -> "La reserva TV-XXXX quedo PAGADA". En la ventana del turista:
        "Ver mi boleto con QR" (pase de abordar; tambien en PDF).
+       (v2.16) Y en la ventana de INICIAR.bat, el segundo correo: el enlace
+       a su boleto.
 
  4. ALERTA DEL LAGO EN UN SOLO PASO (operador)
     Mas -> Alertas -> Registrar alerta: "Vientos fuertes en todo el lago",

@@ -62,7 +62,7 @@ from app.modelos import salida as modelo_salida
 from app.modelos import usuario as modelo_usuario
 from app.rutas.publico import hoy_en_lima
 from app.seguridad import ip_cliente, requiere_rol
-from app.servicios import clima, feriados, formato, hoja_de_calculo, pdf, whatsapp
+from app.servicios import avisos, clima, feriados, formato, hoja_de_calculo, pdf, whatsapp
 
 bp = Blueprint("panel", __name__, url_prefix="/panel")
 
@@ -581,6 +581,8 @@ def pago_verificar(pago_id):
         resultado = modelo_pago.verificar(current_user, pago_id, ip_cliente())
     except ErrorNegocio as error:
         return _pagina_pagos({pago_id: error.mensaje}, 422)
+    if resultado["pagada"]:                  # v2.16: el turista recibe el enlace a su boleto
+        avisos.pago_verificado(resultado["codigo"], resultado["familia"])
     flash(_mensaje_pago(resultado, "Pago verificado."), "exito")
     return redirect(url_for("panel.pagos"), code=303)
 

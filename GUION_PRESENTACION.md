@@ -58,6 +58,11 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
 
 - Pasos 1 a 3 de `USUARIOS_DEMO.txt`: reservar con Yape, reportar el pago, el operador lo verifica y
   sale el boleto con QR (también en PDF).
+- **Lo que recibe el turista** (v2.16): pongan un correo al reservar. En la ventana de INICIAR.bat
+  aparece el correo que le llega (`[CORREO SIMULADO]`) y, al verificar el pago, el segundo con el
+  enlace al boleto. En su reserva ya se ve el QR de Yape para pagar escaneándolo, y «Enviar por
+  WhatsApp» le manda la reserva a quien elija. En la nube el correo queda en los registros hasta
+  configurar `SMTP_*`.
 - **Cuenta de cliente** (v2.14): «Entrar» → «Crear cuenta». Con la cuenta abierta, el formulario de
   reserva ya trae sus datos y la reserva queda en «Mis reservas».
   - En la PC, el enlace para confirmar el correo se muestra en la página (el correo es simulado).
@@ -72,7 +77,7 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
   TV-GPJN reprograma, el abordaje con QR y el zarpe.
 - Admin: **Bitácora** (quién hizo qué, cuándo y desde qué IP; las acciones de los clientes salen con
   nombre), **Indicadores** y **Respaldos**.
-- Calidad: `pytest` (919 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
+- Calidad: `pytest` (926 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
   `ruff check .` y la prueba mutante (`pytest -v -s tests/test_mutante.py`).
 - La nube: `/salud` en Render y en Railway, y el panel del operador en Railway con las salidas de la semana.
 
@@ -103,5 +108,12 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
 - **¿Cómo cuidan las contraseñas?** Solo se guarda el hash bcrypt. Hay límite de intentos por IP,
   token CSRF en cada formulario y una política de contenido (CSP) que no deja correr código de afuera.
   Cambiar la contraseña cierra las otras sesiones.
+- **¿Le llega algo al turista?** Un correo al reservar (código, viaje, cómo pagar y el enlace) y
+  otro cuando la agencia verifica el pago (el enlace al boleto), en su idioma y sin su documento.
+  Además puede mandarse la reserva por WhatsApp. El sistema no manda el WhatsApp solo: eso necesita
+  la API de WhatsApp Business, de pago.
+- **¿Y si reserva y no paga?** Con Yape o Plin el lugar se guarda 120 minutos y después se libera
+  solo. El riesgo está en «pagar en el muelle», que confirma sin cobrar: cómo cubrirlo (un adelanto,
+  solo el mismo día) lo decide la agencia.
 - **¿Y los datos personales?** Política de privacidad según la Ley 29733: cada rol ve solo lo suyo, el
   turista puede corregir o borrar su cuenta, y el reporte general sale sin documentos ni teléfonos.

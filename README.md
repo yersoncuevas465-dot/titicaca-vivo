@@ -116,6 +116,19 @@ El turista puede crear su cuenta en `/cuenta/crear` (opcional: sin cuenta se res
 
 ---
 
+## Lo que recibe el turista (v2.16)
+
+Detalle en D-128 de [docs/decisiones.md](docs/decisiones.md).
+
+- **Un correo al reservar** (si dejó su correo): el código, el viaje, cuánto pagar y cómo (con Yape o Plin: el número, el QR y hasta cuándo se guarda el lugar) y el enlace a «Mi reserva».
+- **Otro correo cuando la agencia verifica su pago**: el enlace a su boleto con QR y, si la ruta tiene noche, la familia que lo recibe.
+- Los dos salen en el **idioma en que reservó** y **sin el documento ni el teléfono**: el enlace pide el documento del titular, como «Mi reserva».
+- **«Enviar por WhatsApp»** en su reserva: se la manda a sí mismo o a su grupo (código, viaje y enlace). Es un enlace `wa.me`, sin la API de WhatsApp Business.
+- **El QR de Yape o Plin se ve apenas reserva**, dentro de «Falta tu pago» (antes, solo en «Reportar mi pago»). Lo sube el admin en Más → Cobro (Yape y Plin).
+- Con `CORREO_SIMULAR=1` (el valor de siempre) el correo aparece en la ventana del servidor como `[CORREO SIMULADO]`. Para que llegue de verdad: `CORREO_SIMULAR=0` y los datos `SMTP_*` (en la PC, en el `.env`; en Railway, en sus variables). Con correo de verdad se envía en otro hilo: si el servidor de correo tarda, la reserva no espera.
+
+---
+
 ## Cuenta del personal (F9)
 
 El detalle está en [docs/fase-9-cuenta-y-marca.md](docs/fase-9-cuenta-y-marca.md).
@@ -149,7 +162,7 @@ flask bd restaurar respaldo_20261030_120000.sql     # BORRA la base y deja la de
 ## Pruebas y calidad
 
 ```powershell
-pytest                    # 919 pruebas (28/11/2026): primero las 30 unitarias y después las que usan
+pytest                    # 926 pruebas (29/11/2026): primero las 30 unitarias y después las que usan
                           # SOLO la base titicaca_vivo_pruebas (la borra y la crea al empezar)
 pytest tests/unitarias    # solo las unitarias: no necesitan MariaDB, corren en cualquier PC
 ruff check .      # estilo y seguridad
@@ -238,7 +251,7 @@ En el `.env` de producción van `ENTORNO=produccion` y `URL_PUBLICA=https://<tu 
 python scripts/empaquetar.py
 ```
 
-Esto arma `..\entrega\titicaca_vivo-2.15.0.zip`, fuera de la carpeta del proyecto. El ZIP:
+Esto arma `..\entrega\titicaca_vivo-2.16.0.zip`, fuera de la carpeta del proyecto. El ZIP:
 
 - no lleva `.env`, entornos virtuales, cachés, `logs/` ni `.coverage`;
 - **no se arma** si algún archivo contiene la `SECRET_KEY` o la `BD_CONTRASENA` del `.env`.
