@@ -60,6 +60,8 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
   Luquina Chico, Taquile, Amantaní, Ticonata y Llachón), con el agua y su reflejo. Es WebGL propio, sin
   librerías, y la página pesa menos de 100 KB.
 - **English**, arriba a la derecha: la portada, una salida y el formulario de reserva pasan al inglés.
+- **Modo oscuro** (v2.19): el botón de la luna, junto a English, pasa la página al modo oscuro y el
+  del sol la devuelve; el navegador lo recuerda. El boleto y el mapa se ven igual en los dos modos.
 
 ### 2. Reservar, pagar y la cuenta de cliente (Kemelly)
 
@@ -90,7 +92,7 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
   correo llegando. Lo mismo al rechazar un pago: le llega el motivo.
 - Admin: **Bitácora** (quién hizo qué, cuándo y desde qué IP; las acciones de los clientes salen con
   nombre), **Indicadores** y **Respaldos**.
-- Calidad: `pytest` (941 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
+- Calidad: `pytest` (951 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
   `ruff check .` y la prueba mutante (`pytest -v -s tests/test_mutante.py`).
 - En internet: https://titicacavivo.com con su candado, `/salud`, y el panel del operador con las
   salidas de las próximas dos semanas.
@@ -141,5 +143,9 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
 - **¿Y si reserva y no paga?** Con Yape o Plin el lugar se guarda 120 minutos y después se libera
   solo. El riesgo está en «pagar en el muelle», que confirma sin cobrar: cómo cubrirlo (un adelanto,
   solo el mismo día) lo decide la agencia.
+- **¿El modo oscuro se lee bien?** Cada texto cumple el contraste AA de la WCAG en los dos modos, y
+  una prueba automática lo calcula (D-132). Va el normal por defecto, aunque el equipo esté en modo
+  oscuro. Para que siga en 100 KB por página, el CSS se manda compacto, sin los espacios que no
+  cambian nada.
 - **¿Y los datos personales?** Política de privacidad según la Ley 29733: cada rol ve solo lo suyo, el
   turista puede corregir o borrar su cuenta, y el reporte general sale sin documentos ni teléfonos.

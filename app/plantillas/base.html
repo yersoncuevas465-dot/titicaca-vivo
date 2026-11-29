@@ -16,6 +16,8 @@
   <link rel="icon" href="{{ estatico('img/favicon-32.png') }}" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="{{ estatico('img/apple-touch-icon.png') }}">
   <link rel="manifest" href="/manifest.webmanifest">
+  {# v2.19 (D-132): sin defer, antes del CSS: pone el modo oscuro (si se eligió) antes de dibujar #}
+  <script src="{{ estatico('js/tema.js') }}"></script>
   <link rel="stylesheet" href="{{ estatico('css/estilos.css') }}">
   {% block estilos %}{% endblock %}
   <script src="{{ estatico('js/app.js') }}" defer></script>
@@ -46,6 +48,12 @@
       </a>
 
       <div class="cabecera__acciones">
+        {# v2.19 (D-132): modo normal u oscuro. Sin JavaScript no aparece (js/tema.js lo muestra). #}
+        <button class="tema-boton" type="button" data-tema-boton aria-pressed="false" title="{{ t('Modo oscuro') }}" hidden>
+          <svg class="tema-boton__luna" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="tema-boton__sol" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5V4M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+          <span class="visualmente-oculto">{{ t('Modo oscuro') }}</span>
+        </button>
         {% set del_turista = request.blueprint in ('publico', 'reservas', 'cuenta') %}
         {% if not sin_menu and del_turista %}
           {# Cambio de idioma: solo en las páginas del turista (el panel queda en español) #}

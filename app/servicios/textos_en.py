@@ -935,6 +935,8 @@ EN = {
         "You can move your booking to another departure on the same route or, if you already paid, "
         "ask for a refund. Do it from your booking (it will ask for the lead traveller's document):",
     "¿Dudas? Responde este correo y te ayudamos.": "Questions? Reply to this email and we will help you.",
+    # --- v2.19: modo oscuro ---
+    "Modo oscuro": "Dark mode",
 }
 
 # Mensajes con partes variables (números, códigos): se reconocen con un patrón.

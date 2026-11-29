@@ -3,7 +3,7 @@
 .subnav__fila { position: relative; }
 .subnav__mas > summary {
   display: flex; align-items: center; gap: 0.4rem; min-height: 3rem; padding: 0.8rem 0.6rem;
-  color: var(--crema); cursor: pointer; list-style: none; white-space: nowrap;
+  color: var(--sobre-barra); cursor: pointer; list-style: none; white-space: nowrap;
 }
 .subnav__mas > summary::-webkit-details-marker { display: none; }
 .subnav__mas > summary::after {
@@ -12,12 +12,12 @@
 }
 .subnav__mas[open] > summary::after { margin-top: 0.25em; transform: rotate(-135deg); }
 .subnav__mas > summary:hover { background: rgb(254 249 243 / 0.12); }
-.subnav__mas > summary:focus-visible { outline-color: var(--crema); }
+.subnav__mas > summary:focus-visible { outline-color: var(--sobre-barra); }
 .subnav__mas-actual { box-shadow: inset 0 -4px 0 var(--terracota); font-weight: 700; }
 .subnav__menu {
   position: absolute; z-index: 15; top: 100%; left: 0; right: 0;
   display: flex; flex-direction: column; padding: 0.3rem 0;
-  background: var(--ciruela); box-shadow: 0 10px 24px rgb(42 18 32 / 0.3);
+  background: var(--barra); box-shadow: 0 10px 24px rgb(42 18 32 / 0.3);
 }
 .subnav__menu a { padding: 0.7rem 1rem; }
 .subnav__menu a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--terracota); }

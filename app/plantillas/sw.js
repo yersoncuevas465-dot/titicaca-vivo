@@ -12,6 +12,7 @@ const AL_INSTALAR = [
   "/sin-conexion",
   "{{ estatico('css/estilos.css') }}",
   "{{ estatico('js/app.js') }}",
+  "{{ estatico('js/tema.js') }}",                 // v2.19: el modo elegido, también sin red
   "{{ estatico('css/animaciones.css') }}",        // v2.12: el movimiento de las páginas públicas
   "{{ estatico('js/animaciones.js') }}",
   "{{ estatico('js/intro.js') }}",

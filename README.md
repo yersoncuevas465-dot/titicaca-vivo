@@ -134,6 +134,18 @@ Detalle en D-128 de [docs/decisiones.md](docs/decisiones.md).
 
 ---
 
+## Modo normal y modo oscuro (v2.19)
+
+Detalle en D-132 de [docs/decisiones.md](docs/decisiones.md).
+
+- **El botón de la luna**, arriba a la derecha en todas las páginas (también en el panel), pasa al modo oscuro; el del sol vuelve al normal. El navegador recuerda la elección.
+- **El normal va por defecto**, aunque la computadora o el celular estén en modo oscuro.
+- La portada, las secciones oscuras, el lago 3D, el mapa y **el boleto se ven igual en los dos modos**. Al imprimir (el boleto, la lista de pasajeros) siempre sale el normal.
+- Cada texto mantiene el contraste AA en los dos modos: `tests/test_tema.py` lo calcula.
+- Sin JavaScript el botón no aparece y la página queda en el modo normal.
+
+---
+
 ## Cuenta del personal (F9)
 
 El detalle está en [docs/fase-9-cuenta-y-marca.md](docs/fase-9-cuenta-y-marca.md).
@@ -167,7 +179,7 @@ flask bd restaurar respaldo_20261030_120000.sql     # BORRA la base y deja la de
 ## Pruebas y calidad
 
 ```powershell
-pytest                    # 941 pruebas (29/11/2026): primero las 30 unitarias y después las que usan
+pytest                    # 951 pruebas (29/11/2026): primero las 30 unitarias y después las que usan
                           # SOLO la base titicaca_vivo_pruebas (la borra y la crea al empezar)
 pytest tests/unitarias    # solo las unitarias: no necesitan MariaDB, corren en cualquier PC
 ruff check .      # estilo y seguridad
