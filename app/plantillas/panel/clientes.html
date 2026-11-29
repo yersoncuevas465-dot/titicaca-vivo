@@ -1,0 +1,51 @@
+{% extends "panel/base_panel.html" %}
+{% from "panel/_macros.html" import como_funciona %}
+{% block titulo %}Clientes{% endblock %}
+
+{% block contenido %}
+<div class="cabeza-pagina">
+  <h1>Cuentas de clientes</h1>
+</div>
+<p class="texto-suave">Los turistas que crearon su cuenta en la página. Con ella ven sus reservas y reservan con sus
+  datos ya escritos. Nunca ves su contraseña: se guarda solo como hash bcrypt.</p>
+
+{% call como_funciona() %}
+  <li>El turista crea su cuenta solo, en <strong>Crear cuenta</strong>: el personal no la crea por él ni la usa para reservar.</li>
+  <li><strong>Correo confirmado</strong>: con el correo confirmado, en «Mis reservas» ve también las que hizo antes con ese correo. Sin confirmar, solo las que hizo con la cuenta abierta.</li>
+  <li><strong>Desactivar</strong> deja la cuenta sin acceso al instante (pierde la sesión en su siguiente clic); <strong>Activar</strong> se lo devuelve. Sus reservas siguen en pie: el viaje no depende de la cuenta.</li>
+  <li>El turista puede borrar su cuenta cuando quiera (Ley 29733). Cada activación o desactivación queda en la <strong>Bitácora</strong>.</li>
+{% endcall %}
+
+<div class="tabla-desplazable" role="region" aria-labelledby="titulo-clientes" tabindex="0">
+  <table class="tabla">
+    <caption id="titulo-clientes">{{ clientes | length }} cuenta(s)</caption>
+    <thead>
+      <tr><th scope="col">Cliente</th><th scope="col">Contacto</th><th scope="col">País · idioma</th>
+          <th scope="col">Correo</th><th scope="col">Reservas</th><th scope="col">Estado</th>
+          <th scope="col">Último acceso</th><th scope="col">Acciones</th></tr>
+    </thead>
+    <tbody>
+      {% for c in clientes %}
+        <tr>
+          <td>{{ c.nombres }} {{ c.apellidos }}<br><span class="texto-suave">Creada el {{ c.creado_en | fecha_corta }}</span></td>
+          <td>{{ c.correo }}{% if c.telefono %}<br><span class="texto-suave">{{ c.telefono }}</span>{% endif %}</td>
+          <td>{{ c.nacionalidad | pais if c.nacionalidad else '—' }} · {{ 'inglés' if c.idioma == 'en' else 'español' }}</td>
+          <td>{% if c.correo_confirmado_en %}<span class="insignia insignia--verde">Confirmado</span>{% else %}<span class="insignia insignia--amarillo">Sin confirmar</span>{% endif %}</td>
+          <td>{{ c.reservas }}</td>
+          <td>{% if c.activo %}<span class="insignia insignia--verde">Activa</span>{% else %}<span class="insignia insignia--rojo">Desactivada</span>{% endif %}</td>
+          <td>{{ c.ultimo_acceso | fecha_hora or '—' }}</td>
+          <td class="acciones-fila">
+            {% set cambio = 'desactivar' if c.activo else 'activar' %}
+            <form method="post" action="{{ url_for('panel.cliente_estado', cliente_id=c.id, accion=cambio) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="boton-enlace" type="submit">{{ cambio | capitalize }}<span class="visualmente-oculto"> la cuenta de {{ c.correo }}</span></button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8">Todavía nadie creó una cuenta.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -32,6 +32,7 @@ def crear_app(config_clase=Config):
         cobro,  # noqa: F401 (registra sus rutas en el panel y en publico)
         cuenta_cliente,
         panel,
+        panel_clientes,  # noqa: F401 (registra sus rutas en el panel)
         panel_libro,  # noqa: F401 (registra sus rutas en el panel)
         panel_productos,  # noqa: F401 (registra sus rutas en el panel)
         panel_reservas,  # noqa: F401 (registra sus rutas en el panel)

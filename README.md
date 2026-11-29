@@ -112,6 +112,7 @@ El turista puede crear su cuenta en `/cuenta/crear` (opcional: sin cuenta se res
 - Es **otra sesión** que la del personal: una cuenta de cliente nunca entra al panel.
 - **Sin correo de verdad** (`CORREO_SIMULAR=1`) y fuera de producción, el enlace se muestra en la página para la demostración. En la nube hace falta configurar `SMTP_*` para que los enlaces lleguen.
 - En **Render** la base vuelve a la semilla en cada arranque: las cuentas nuevas se borran (la página lo avisa). En **Railway**, con su volumen, duran.
+- **El admin las ve** en el panel, Más → **Clientes** (v2.15, D-127): contacto, si confirmó el correo, cuántas reservas hizo con la cuenta y su último acceso; nunca la contraseña. **Desactivar** una cuenta la deja sin acceso al instante (pierde la sesión en su siguiente clic); sus reservas siguen en pie.
 
 ---
 
@@ -124,7 +125,7 @@ El detalle está en [docs/fase-9-cuenta-y-marca.md](docs/fase-9-cuenta-y-marca.m
 - **Mi cuenta** (en el menú del panel; el operador y el admin la tienen en «Más»): tus datos, lo que hace y no hace tu rol, cambiar tu contraseña, tu correo y tu celular, y tus últimos movimientos.
 - Se entra con el **usuario o con el correo**. La sesión se cierra sola tras **30 minutos sin actividad** (`SESION_INACTIVA_MIN`), con aviso 2 minutos antes. Si cambias tu contraseña, tus otras sesiones se cierran solas.
 - Una contraseña nueva necesita 10 caracteres o más, letras y números, sin espacios y sin el nombre de usuario.
-- El admin activa o desactiva cuentas con un clic (Usuarios) y descarga la bitácora en CSV (Bitácora).
+- El admin activa o desactiva cuentas con un clic (Usuarios; las de los turistas, en Clientes) y descarga la bitácora en CSV (Bitácora).
 - Si el admin olvidó su contraseña y no tiene correo:
 
   ```powershell
@@ -148,7 +149,7 @@ flask bd restaurar respaldo_20261030_120000.sql     # BORRA la base y deja la de
 ## Pruebas y calidad
 
 ```powershell
-pytest                    # 911 pruebas (28/11/2026): primero las 30 unitarias y después las que usan
+pytest                    # 919 pruebas (28/11/2026): primero las 30 unitarias y después las que usan
                           # SOLO la base titicaca_vivo_pruebas (la borra y la crea al empezar)
 pytest tests/unitarias    # solo las unitarias: no necesitan MariaDB, corren en cualquier PC
 ruff check .      # estilo y seguridad
@@ -188,7 +189,7 @@ turista detrás del proxy de Render), `RESPALDO_AUTOMATICO=0` y `CORREO_SIMULAR=
 `RENDER_EXTERNAL_URL` los pone Render.
 
 ```powershell
-pytest tests/test_nube.py                                  # PN-01 a PN-08: lo que pide la nube
+pytest tests/test_nube.py                                  # PN-01 a PN-09: lo que pide la nube
 python scripts/humo.py https://titicaca-vivo.onrender.com  # prueba de humo contra la dirección
 ```
 
@@ -203,6 +204,19 @@ MySQL administrada que dure (es de pago).
 siguientes dice «La base ya tiene sus datos: no se vuelve a cargar» y las reservas, los usuarios nuevos,
 las fotos subidas y los respaldos se quedan. Railway no duerme el servicio (cuesta 5 USD al mes como
 mínimo después de la prueba). Render gratis sigue como demostración que se reinicia.
+
+**Siempre hay salidas para reservar (v2.15, D-126).** La semilla trae salidas hasta 3 días después de
+cargarla; en Railway la base dura, así que a los pocos días ya no quedaban salidas por venir. Por eso
+cada arranque en la nube corre `flask salidas programar --dias 14`: cada ruta activa repite la hora y
+el cupo de su última salida en los días en que no tiene ninguna. Eligen primero las rutas que llevan
+más tiempo sin salir (así también salen las de noche en la comunidad), zarpa como mucho una con noche
+por día, y si la lancha o la tripulación de la salida modelo están ocupadas se toman otras libres.
+Cada salida pasa por las mismas reglas del panel (RN-07) y queda en la bitácora con la IP «consola».
+No borra ni cambia nada de lo que ya está. `SALIDAS_DEMO=0` lo apaga. En la PC también se puede correr:
+
+```powershell
+flask salidas programar             # las que falten en los próximos 14 días (--dias de 1 a 60)
+```
 
 ---
 
@@ -224,7 +238,7 @@ En el `.env` de producción van `ENTORNO=produccion` y `URL_PUBLICA=https://<tu 
 python scripts/empaquetar.py
 ```
 
-Esto arma `..\entrega\titicaca_vivo-2.14.0.zip`, fuera de la carpeta del proyecto. El ZIP:
+Esto arma `..\entrega\titicaca_vivo-2.15.0.zip`, fuera de la carpeta del proyecto. El ZIP:
 
 - no lleva `.env`, entornos virtuales, cachés, `logs/` ni `.coverage`;
 - **no se arma** si algún archivo contiene la `SECRET_KEY` o la `BD_CONTRASENA` del `.env`.

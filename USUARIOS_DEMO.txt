@@ -34,6 +34,8 @@ camille.durand@correo.example     Cliente-Titicaca26  correo confirmado: ve sus 
 michael.bennett@correo.example    Cliente-Titicaca26  correo confirmado (en ingles)
 patricia.flores@correo.example    Cliente-Titicaca26  correo confirmado
 valentina.rojas@correo.example    Cliente-Titicaca26  correo SIN confirmar: aun no ve las de antes
+(v2.15) El admin ve estas cuentas en el panel: Mas -> Clientes. Ahi puede
+desactivar una (pierde la sesion al instante) y volver a activarla.
 (En internet todas usan la clave de CLAVE_DEMO, igual que el personal.)
 
 Que hace cada uno (al entrar, "Tu trabajo de hoy" lo dice con sus botones):
@@ -112,6 +114,10 @@ el acceso a su reserva cuando el operador inicia sesion.
     Salidas de hoy -> Nueva salida: Islas flotantes de los Uros, HOY, hora =
     ahora + 30 min, lancha Mama Qota (es la que esta libre todo el dia),
     capitan Teodoro, guia Elena, cupo 10 -> Guardar salida.
+    OJO (de dia): hoy Teodoro va de 8:00 a 11:00 y de 14:00 a 17:00, y Fermin
+    y Elena de 7:00 a 16:30. Si el formulario dice que el capitan ya va en
+    otra salida, antes creen como admin un capitan nuevo (Usuarios -> Nuevo
+    usuario, rol Capitan, con licencia) y usen ese, sin guia.
     Turista: reservar esa salida pagando "En el muelle" (Lucia Condori
     Apaza, DNI 72345678) -> queda "Confirmada (pagas en el muelle)".
     Operador: Abordaje -> escribir el codigo (o leer el QR con el celular)
@@ -138,7 +144,7 @@ ANTES DE PRESENTAR
 ----------------------------------------------------------
 1. XAMPP: Start en MySQL (y Apache, si van a mostrar phpMyAdmin).
 2. flask bd reiniciar --si
-   Deja la base como nueva, con las fechas de HOY (21 tablas, 283 filas).
+   Deja la base como nueva, con las fechas de HOY (22 tablas, 289 filas).
    Ojo: borra las reservas que hayan hecho de prueba.
 3. Doble clic en INICIAR.bat: todo debe salir [ok].
 

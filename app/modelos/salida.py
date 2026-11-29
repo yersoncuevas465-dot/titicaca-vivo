@@ -6,6 +6,7 @@ la lista de pasajeros (manifiesto). Los permisos se revisan otra vez aquí (exig
 
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+from itertools import product
 
 import pymysql
 
@@ -401,6 +402,108 @@ def crear(actor, datos, ip=None):
         bitacora.anotar(cur, actor.id, "creacion", "salida", salida_id,
                         {"ruta_id": datos.ruta_id, "zarpe": zarpe, "cupo": datos.cupo}, ip)
     return salida_id
+
+
+def programar_proximas(actor, dias=14, ip=None):
+    """v2.15: que la copia de demostración siempre tenga salidas en los próximos `dias` días.
+
+    Cada ruta activa repite la hora y el cupo de su última salida no cancelada en los días en
+    que no tiene ninguna. Cada día eligen primero las rutas que llevan más tiempo sin salir: así
+    las de noche en la comunidad también tienen su turno. Va la misma lancha, capitán y guía si
+    están libres; si no, otros que lo estén (la semilla tiene dos capitanes). Zarpa como mucho
+    una salida con noche por día: así a la mañana siguiente queda tripulación para otra. Cada
+    salida pasa por crear(), con las mismas reglas (RN-07) que cuando el operador la programa a
+    mano. No borra ni cambia nada de lo que ya está. Devuelve cuántas salidas creó."""
+    exigir_rol(actor, "operador")
+    # Devuelve, por cada ruta activa, su última salida no cancelada (la que se repite) y su día.
+    modelos = bd.consultar(
+        """
+        SELECT s.ruta_id, s.embarcacion_id, s.capitan_id, s.guia_id, s.cupo,
+               TIME(s.fecha_hora_zarpe) AS hora, DATE(s.fecha_hora_zarpe) AS ultima,
+               r.incluye_pernocte AS con_noche, CURDATE() AS hoy
+        FROM salida s
+        JOIN ruta r ON r.id = s.ruta_id AND r.activa = 1
+        WHERE s.id = (SELECT s2.id FROM salida s2
+                      WHERE s2.ruta_id = s.ruta_id AND s2.estado <> 'cancelada'
+                      ORDER BY s2.fecha_hora_zarpe DESC LIMIT 1)
+        ORDER BY s.ruta_id
+        """
+    )
+    if not modelos:
+        return 0
+    opciones = opciones_formulario()
+    ultima = {m["ruta_id"]: m["ultima"] for m in modelos}
+    creadas = 0
+    for dia in (modelos[0]["hoy"] + timedelta(days=n) for n in range(dias + 1)):
+        noche = _zarpa_con_noche(dia)
+        for modelo in sorted(modelos, key=lambda m: (ultima[m["ruta_id"]], m["ruta_id"])):
+            if (modelo["con_noche"] and noche) or _sale_ese_dia(modelo["ruta_id"], dia):
+                continue
+            if _crear_copia(actor, modelo, dia, opciones, ip):
+                ultima[modelo["ruta_id"]] = max(ultima[modelo["ruta_id"]], dia)
+                noche = noche or bool(modelo["con_noche"])
+                creadas += 1
+    return creadas
+
+
+def _zarpa_con_noche(dia):
+    # Devuelve si ese día ya zarpa una salida con noche en la comunidad (no cancelada ni
+    # suspendida).
+    fila = bd.consultar_uno(
+        """
+        SELECT 1 AS si FROM salida s
+        JOIN ruta r ON r.id = s.ruta_id
+        WHERE r.incluye_pernocte = 1 AND s.estado NOT IN ('cancelada','suspendida')
+          AND s.fecha_hora_zarpe >= %s AND s.fecha_hora_zarpe < %s + INTERVAL 1 DAY
+        LIMIT 1
+        """,
+        (dia, dia),
+    )
+    return fila is not None
+
+
+def _sale_ese_dia(ruta_id, dia):
+    # Devuelve si la ruta ya tiene alguna salida ese día, en cualquier estado (si el operador
+    # canceló una, no se vuelve a programar).
+    fila = bd.consultar_uno(
+        """
+        SELECT 1 AS si FROM salida
+        WHERE ruta_id = %s AND fecha_hora_zarpe >= %s
+          AND fecha_hora_zarpe < %s + INTERVAL 1 DAY
+        LIMIT 1
+        """,
+        (ruta_id, dia, dia),
+    )
+    return fila is not None
+
+
+def _crear_copia(actor, modelo, dia, opciones, ip):
+    """Crea la salida de `modelo` en `dia` con la primera lancha y tripulación libres (las de la
+    salida modelo primero). Devuelve si pudo."""
+    hora = (datetime.min + modelo["hora"]).time()                  # TIME llega como timedelta
+    lanchas = _primero(modelo["embarcacion_id"], [e["id"] for e in opciones["lanchas"]
+                                                  if e["capacidad_maxima"] >= modelo["cupo"]])
+    capitanes = _primero(modelo["capitan_id"], [p["id"] for p in opciones["capitanes"]])
+    # Si la salida modelo iba con guía, la copia también (una noche en la comunidad sin guía no).
+    guias = (_primero(modelo["guia_id"], [p["id"] for p in opciones["guias"]])
+             if modelo["guia_id"] else [None])
+    for lancha, capitan, guia in product(lanchas, capitanes, guias):
+        datos = DatosSalida(modelo["ruta_id"], lancha, capitan, guia, dia, hora, modelo["cupo"])
+        try:
+            crear(actor, datos, ip)
+        except ErrorValidacion as error:
+            if {"hora", "fecha", "ruta_id"} & set(error.errores):
+                return False                     # ya pasó la hora: ninguna tripulación sirve
+            continue                             # esa lancha o esa persona está ocupada
+        except ErrorNegocio:                     # el trigger la frenó: se prueba la siguiente
+            continue
+        return True
+    return False
+
+
+def _primero(preferido, opciones):
+    """Las opciones con la preferida adelante, si sigue disponible."""
+    return sorted(opciones, key=lambda opcion: opcion != preferido)
 
 
 def _bloquear(cur, salida_id):

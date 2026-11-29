@@ -56,6 +56,22 @@ def buscar_por_id(usuario_id):
     return UsuarioSesion(fila) if fila else None
 
 
+def operador_activo():
+    """v2.15: un operador activo, para las tareas de consola que hacen lo que haría él
+    (programar las salidas de la demostración). None si no hay ninguno."""
+    # Devuelve el operador activo de id más bajo.
+    fila = bd.consultar_uno(
+        """
+        SELECT u.id FROM usuario u
+        JOIN rol r ON r.id = u.rol_id
+        WHERE r.codigo = 'operador' AND u.activo = 1
+        ORDER BY u.id
+        LIMIT 1
+        """
+    )
+    return buscar_por_id(fila["id"]) if fila else None
+
+
 def verificar_credenciales(nombre_usuario, contrasena):
     """Devuelve el UsuarioSesion si el usuario existe, está activo y la contraseña es correcta.
 

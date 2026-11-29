@@ -20,7 +20,7 @@ import bcrypt
 import pymysql
 
 from app import bd
-from app.modelos import ERROR_DUPLICADO, ErrorValidacion, cuenta
+from app.modelos import ERROR_DUPLICADO, ErrorNegocio, ErrorValidacion, bitacora, cuenta, exigir_rol
 from app.modelos import validacion as v
 from app.modelos.usuario import HASH_FICTICIO
 from app.modelos.validacion import indice_duplicado
@@ -310,3 +310,43 @@ def vincular_reserva(cliente_id, codigo):
         # Solo si todavía no es de otra cuenta.
         cur.execute("UPDATE reserva SET cliente_id = %s WHERE codigo = %s AND cliente_id IS NULL",
                     (cliente_id, codigo))
+
+
+# --- Para el administrador (v2.15) --------------------------------------------------------------
+
+def listar_para_admin(actor):
+    """Las cuentas de cliente para el administrador: contacto, si confirmó el correo, cuántas
+    reservas hizo con la cuenta y si está activa. Nunca la contraseña (ni su hash)."""
+    exigir_rol(actor, "admin")
+    # Devuelve cada cuenta con cuántas reservas se hicieron con ella, de la más nueva a la más
+    # antigua.
+    return bd.consultar(
+        """
+        SELECT c.id, c.correo, c.nombres, c.apellidos, c.telefono, c.nacionalidad, c.idioma,
+               c.correo_confirmado_en, c.activo, c.ultimo_acceso, c.creado_en,
+               (SELECT COUNT(*) FROM reserva r WHERE r.cliente_id = c.id) AS reservas
+        FROM cliente c
+        ORDER BY c.creado_en DESC, c.id DESC
+        """
+    )
+
+
+def cambiar_activo(actor, cliente_id, activo, ip):
+    """Activa o desactiva una cuenta de cliente con un clic (como D-114 con el personal).
+
+    Desactivada, no puede entrar y pierde la sesión en su siguiente clic (cliente_actual revisa
+    `activo`). Sus reservas siguen en pie: el viaje no depende de la cuenta. Devuelve el correo.
+    """
+    exigir_rol(actor, "admin")
+    activo = 1 if activo else 0
+    with bd.transaccion() as cur:
+        # Devuelve la cuenta y la BLOQUEA hasta el COMMIT.
+        cur.execute("SELECT correo, activo FROM cliente WHERE id = %s FOR UPDATE", (cliente_id,))
+        fila = cur.fetchone()
+        if fila is None:
+            raise ErrorNegocio("Esa cuenta ya no existe.")
+        if fila["activo"] != activo:
+            cur.execute("UPDATE cliente SET activo = %s WHERE id = %s", (activo, cliente_id))
+            bitacora.anotar(cur, actor.id, "cliente_activado" if activo else "cliente_desactivado",
+                            "cliente", cliente_id, {}, ip)
+    return fila["correo"]

@@ -1,6 +1,7 @@
 """Comandos de consola: `flask bd reiniciar`, `flask bd contar`, `flask bd respaldar`,
 `flask bd restaurar <archivo>`, `flask reservas vencer`, `flask usuarios listar`,
-`flask usuarios clave <usuario>` y `flask correo probar <correo>`."""
+`flask usuarios clave <usuario>`, `flask correo probar <correo>` y
+`flask salidas programar` (v2.15)."""
 
 import time
 from contextlib import contextmanager
@@ -17,6 +18,7 @@ grupo_bd = AppGroup("bd", help="Base de datos de Titicaca Vivo.")
 grupo_reservas = AppGroup("reservas", help="Tareas de las reservas.")
 grupo_usuarios = AppGroup("usuarios", help="Cuentas del personal.")
 grupo_correo = AppGroup("correo", help="Envío de correos.")
+grupo_salidas = AppGroup("salidas", help="Salidas en lancha.")
 
 
 @contextmanager
@@ -202,6 +204,24 @@ def usuarios_clave_demo():
     click.echo(f"Listo: {cuantas} cuentas usan la clave de CLAVE_DEMO.")
 
 
+@grupo_salidas.command("programar")
+@click.option("--dias", default=14, show_default=True, type=click.IntRange(1, 60),
+              help="Cuántos días hacia adelante.")
+def salidas_programar(dias):
+    """v2.15: programa las salidas que falten en los próximos días (copia de demostración).
+
+    Cada ruta activa repite su última salida (lancha, capitán, guía, cupo y hora) en los días
+    sin ninguna, con las mismas reglas que el panel. No cambia nada de lo que ya está."""
+    from app.modelos import salida, usuario
+
+    with _base_disponible():
+        operador = usuario.operador_activo()
+        if operador is None:
+            raise click.ClickException("No hay un operador activo: no se programó nada.")
+        creadas = salida.programar_proximas(operador, dias, ip="consola")
+    click.echo(f"Listo: {creadas} salidas nuevas en los próximos {dias} días.")
+
+
 @grupo_correo.command("probar")
 @click.argument("destino")
 def correo_probar(destino):
@@ -228,3 +248,4 @@ def registrar(app):
     app.cli.add_command(grupo_reservas)
     app.cli.add_command(grupo_usuarios)
     app.cli.add_command(grupo_correo)
+    app.cli.add_command(grupo_salidas)

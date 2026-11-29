@@ -52,6 +52,7 @@ Leyenda:
 | Indicadores | — | ✔ | ✔ | — | — | — | **F6 ✔** |
 | Usuarios y roles | — | ✔ | — | — | — | — | **F5 ✔** |
 | Activar o desactivar una cuenta con un clic (no la propia) | — | ✔ | — | — | — | — | **F9 ✔** |
+| Cuentas de cliente: verlas y activar o desactivar una (nunca la contraseña) | — | ✔ | — | — | — | — | **v2.15 ✔** |
 | Bitácora | — | ✔ | — | — | — | — | **F2 ✔** |
 | Bitácora por periodo y descarga en CSV | — | ✔ | — | — | — | — | **F9 ✔** |
 | Respaldos de la base: crear, descargar y reporte general (restaurar, solo desde la consola) | — | ✔ | — | — | — | — | **F9 ✔** |
@@ -75,6 +76,8 @@ En `tests/test_rutas_panel.py`:
 | `test_mi_cuenta_muestra_los_datos_y_lo_que_hace_cada_rol` (F9, `tests/test_cuenta.py`) | Mi cuenta para los 4 roles, cada uno con lo que hace y lo que no hace. |
 | `test_solo_el_admin_activa_o_desactiva`, `test_no_se_desactiva_a_si_mismo_ni_a_un_guia_con_salidas` | Activar o desactivar: solo el admin, nunca a sí mismo ni a quien tiene salidas por venir. |
 | `test_matriz_de_permisos` (F9) | Suma `/panel/mi-cuenta` (200 para los 4), `/panel/bitacora/exportar` y `/panel/respaldos` (solo el admin). |
+| `test_matriz_de_permisos` (v2.15), `test_cc11_el_admin_ve_las_cuentas_sin_la_contrasena_y_nadie_mas_del_personal` y `test_cc12_desactivar_una_cuenta_cierra_su_sesion_y_no_la_deja_entrar` (`tests/test_cuentas_cliente.py`) | `/panel/clientes`: solo el admin (403 para operador, guía y capitán, y otra vez en el modelo); desactivar pide el token CSRF y cierra la sesión del cliente. |
+| `test_programar_salidas_es_tarea_del_operador` (`tests/test_scripts_y_comandos.py`) | `flask salidas programar` actúa como el operador: el admin no programa salidas, ni desde el modelo. |
 | `test_el_residente_no_ve_nada_del_personal` y las demás de `tests/test_productos.py` (v2.9) | El residente: 403 en todo lo del personal; publica solo en su comunidad y solo edita lo suyo. El operador publica los de la agencia y oculta; el admin solo mira. |
 | `test_solo_el_admin_maneja_los_respaldos`, `test_solo_se_descargan_respaldos_que_existen` (`tests/test_respaldos.py`) | Operador, guía y capitán: 403 en la página, el reporte y crear; y nadie baja un archivo que no sea un respaldo. |
 

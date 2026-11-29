@@ -84,6 +84,18 @@ ACCIONES_BITACORA = {
     "reclamacion": "Hoja de reclamación registrada",
     "reclamacion_respondida": "Hoja de reclamación respondida",
     "cotizacion_grupo": "Cotización de grupo pedida",
+    # Cuentas de cliente (v2.14): las hace el turista; activar y desactivar, el admin (v2.15).
+    "cliente_registrado": "Cliente: creó su cuenta",
+    "cliente_correo_confirmado": "Cliente: confirmó su correo",
+    "cliente_ingreso": "Cliente: entró a su cuenta",
+    "cliente_salida": "Cliente: salió de su cuenta",
+    "cliente_datos": "Cliente: cambió sus datos",
+    "cliente_contrasena_cambiada": "Cliente: cambió su contraseña",
+    "cliente_pidio_clave": "Cliente: pidió recuperar la contraseña",
+    "cliente_contrasena_restablecida": "Cliente: restableció su contraseña",
+    "cliente_eliminado": "Cliente: borró su cuenta",
+    "cliente_activado": "Activó una cuenta de cliente",
+    "cliente_desactivado": "Desactivó una cuenta de cliente",
 }
 # En la tabla de la bitácora, de estas acciones solo se muestran estos datos: la hoja de
 # reclamación completa (con el DNI y el domicilio) está en el libro del panel y en la descarga.

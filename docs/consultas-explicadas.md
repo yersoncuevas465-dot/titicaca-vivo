@@ -64,7 +64,7 @@ La prueba `tests/test_documentacion.py` revisa que cada consulta de este documen
 ### 1. Salidas de un día y si una alerta las afecta
 
 - **Pantalla:** La portada (`/`, «Salidas de hoy») y `/salidas?fecha=…&ruta=…`.
-- **Dónde está:** `salida.listar_publicas(fecha, ruta_codigo=None)`, en [app/modelos/salida.py:34](../app/modelos/salida.py#L34).
+- **Dónde está:** `salida.listar_publicas(fecha, ruta_codigo=None)`, en [app/modelos/salida.py:36](../app/modelos/salida.py#L36).
 - **Qué hay que saber explicar:** Vista, `EXISTS` con subconsulta, filtro opcional.
 
 ```sql
@@ -289,7 +289,7 @@ El recargo es 0 porque el 21 de octubre no hay temporada. Si la salida fuera el 
 ### 4. Alertas que afectan a una salida (RN-11)
 
 - **Pantalla:** `/salidas/<id>` (el aviso de arriba del detalle) y el formulario de reserva.
-- **Dónde está:** `salida.alertas_que_la_afectan(salida_id)`, en [app/modelos/salida.py:96](../app/modelos/salida.py#L96).
+- **Dónde está:** `salida.alertas_que_la_afectan(salida_id)`, en [app/modelos/salida.py:98](../app/modelos/salida.py#L98).
 - **Qué hay que saber explicar:** JOIN por rango de horas, `LEFT JOIN`, orden de un ENUM.
 
 ```sql
@@ -714,7 +714,7 @@ Quispe Cruz y Pacompía Ccalla ya tienen huéspedes esa noche (el NOT EXISTS las
 ### 12. Iniciar sesión: el usuario, su rol y su hash
 
 - **Pantalla:** `/entrar` (personal de la agencia).
-- **Dónde está:** `usuario.verificar_credenciales(nombre_usuario, contrasena)`, en [app/modelos/usuario.py:66](../app/modelos/usuario.py#L66).
+- **Dónde está:** `usuario.verificar_credenciales(nombre_usuario, contrasena)`, en [app/modelos/usuario.py:83](../app/modelos/usuario.py#L83).
 - **Qué hay que saber explicar:** JOIN, búsqueda por UNIQUE, bcrypt fuera del SQL.
 
 ```sql
@@ -814,7 +814,7 @@ Hay un solo pago reportado: S/ 140 por Yape para TV-RQCP, que todavía está vig
 ### 14. Manifiesto: los pasajeros de una salida
 
 - **Pantalla:** `/panel/salidas/<id>/pasajeros`, el PDF del manifiesto y la lista para WhatsApp. El guía y el capitán solo ven sus salidas (◐).
-- **Dónde está:** `salida.pasajeros_de_salida(actor, salida_id)`, en [app/modelos/salida.py:555](../app/modelos/salida.py#L555).
+- **Dónde está:** `salida.pasajeros_de_salida(actor, salida_id)`, en [app/modelos/salida.py:659](../app/modelos/salida.py#L659).
 - **Qué hay que saber explicar:** `LEFT JOIN` (abordaje opcional), subconsulta agrupada, sin N+1.
 
 ```sql
@@ -943,7 +943,7 @@ Todo es `const`: `r` por `uk_reserva_codigo` y las demás por PRIMARY. Son 5 tab
 ### 16. ¿La lancha ya tiene otra salida en ese horario? (RN-07)
 
 - **Pantalla:** `/panel/salidas/nueva` y `/panel/salidas/<id>/editar` (operador).
-- **Dónde está:** `salida._validar_rn07` (la consulta del cruce), en [app/modelos/salida.py:323](../app/modelos/salida.py#L323).
+- **Dónde está:** `salida._validar_rn07` (la consulta del cruce), en [app/modelos/salida.py:325](../app/modelos/salida.py#L325).
 - **Qué hay que saber explicar:** Cruce de intervalos, `FOR UPDATE` de la lancha.
 
 ```sql

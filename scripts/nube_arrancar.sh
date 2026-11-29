@@ -66,6 +66,13 @@ else
   done
 fi
 
+# v2.15: la copia de demostración siempre tiene salidas en los próximos 14 días: cada ruta repite
+# su última salida en los días que no tienen ninguna, con las mismas reglas del panel. No cambia
+# nada de lo que ya está y, si falla, la app arranca igual. SALIDAS_DEMO=0 lo apaga.
+if [ "${SALIDAS_DEMO:-1}" != "0" ]; then
+  flask salidas programar --dias 14 || echo "AVISO: no se pudieron programar las salidas de la demo."
+fi
+
 export URL_PUBLICA="${URL_PUBLICA:-$RENDER_EXTERNAL_URL}"
 echo "Escuchando en 0.0.0.0:${PORT:-10000} · ${URL_PUBLICA}"
 exec gunicorn "app:crear_app()" --bind "0.0.0.0:${PORT:-10000}" --workers 1 --threads 8 \
