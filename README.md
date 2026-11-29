@@ -192,6 +192,9 @@ El paso a paso para otra PC de la red, lo que cambia en MySQL 8 y la evidencia (
 
 ## En internet (Práctica 14): Render
 
+**Dirección oficial: https://titicacavivo.com** (Railway con dominio propio y correo de verdad,
+D-129 y D-130). La dirección de Railway pasa sola al dominio. Render queda como copia de respaldo.
+
 La app corre en **Render, plan gratis**, con Docker: la app y su MariaDB 10.11 van en el mismo
 contenedor (`Dockerfile`). El arranque (`scripts/nube_arrancar.sh`) enciende MariaDB, carga los
 datos de ejemplo, pone la clave de `CLAVE_DEMO` a las cuentas demo y abre gunicorn en

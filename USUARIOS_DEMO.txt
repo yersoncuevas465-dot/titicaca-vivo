@@ -3,6 +3,7 @@ TITICACA VIVO - USUARIOS DE PRUEBA
 ==========================================================
 
 Donde entrar:  http://127.0.0.1:8080/entrar   (boton "Entrar", arriba a la derecha)
+En internet:   https://titicacavivo.com/entrar   (el personal usa la clave de CLAVE_DEMO)
 
 Base de datos que usa la app:  titicaca_vivo
   - titicaca_vivo_pruebas es SOLO para pytest: se borra y se crea de nuevo
@@ -36,7 +37,8 @@ patricia.flores@correo.example    Cliente-Titicaca26  correo confirmado
 valentina.rojas@correo.example    Cliente-Titicaca26  correo SIN confirmar: aun no ve las de antes
 (v2.15) El admin ve estas cuentas en el panel: Mas -> Clientes. Ahi puede
 desactivar una (pierde la sesion al instante) y volver a activarla.
-(En internet todas usan la clave de CLAVE_DEMO, igual que el personal.)
+(En Render usan la clave de CLAVE_DEMO, igual que el personal. En titicacavivo.com no hay
+clientes de ejemplo: se crea una cuenta en vivo y el correo para confirmarla llega de verdad.)
 
 Que hace cada uno (al entrar, "Tu trabajo de hoy" lo dice con sus botones):
   admin     Usuarios y roles, bitacora, catalogos e indicadores.
