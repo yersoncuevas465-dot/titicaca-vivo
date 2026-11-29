@@ -140,7 +140,7 @@ PANEL = {
                  "/panel/productos/nuevo", "/panel/productos/1/editar"],
     "admin": ["/panel/reservas", "/panel/reservas/TV-WWUQ", "/panel/reclamaciones", "/panel/bitacora", "/panel/bitacora?periodo=hoy", "/panel/usuarios",
               "/panel/usuarios/nuevo", "/panel/usuarios/3", "/panel/mi-cuenta", "/panel/respaldos",
-              "/panel/productos"],
+              "/panel/productos", "/panel/clientes"],
     "capitan.teodoro": ["/panel", "/panel/salidas/13/pasajeros", "/panel/mi-cuenta"],
     "residente.juana": ["/panel", "/panel/productos", "/panel/productos/nuevo", "/panel/productos/4/editar",
                         "/panel/mi-cuenta"],

@@ -106,3 +106,13 @@ def test_pn08_el_arranque_en_la_nube_escucha_en_0000_y_en_port():
     arranque = (RAIZ / "scripts" / "nube_arrancar.sh").read_text("utf-8")
     assert '--bind "0.0.0.0:${PORT' in arranque
     assert "gunicorn" in (RAIZ / "requirements.txt").read_text("utf-8")
+
+
+def test_pn09_en_la_nube_siempre_hay_salidas_en_los_proximos_dias():
+    # v2.15: después de cargar la base (o de pasar las migraciones) y antes de abrir gunicorn, el
+    # arranque programa las salidas de los próximos 14 días. Si falla, la app arranca igual
+    # (|| echo) y con SALIDAS_DEMO=0 no corre.
+    arranque = (RAIZ / "scripts" / "nube_arrancar.sh").read_text("utf-8")
+    programar = arranque.index("flask salidas programar --dias 14 || echo")
+    assert arranque.index("database/migraciones") < programar < arranque.index("exec gunicorn")
+    assert 'if [ "${SALIDAS_DEMO:-1}" != "0" ]; then' in arranque

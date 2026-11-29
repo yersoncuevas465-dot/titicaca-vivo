@@ -26,7 +26,8 @@ PANEL = {
                  "/panel/salidas/8/pasajeros?formato=whatsapp", "/panel/mi-cuenta",
                  "/panel/reservas", "/panel/reservas/TV-33VR", "/salidas/10/reservar",
                  "/panel/reclamaciones", "/panel/productos"],
-    "admin": ["/panel/bitacora", "/panel/usuarios", "/panel/usuarios/nuevo", "/panel/respaldos"],
+    "admin": ["/panel/bitacora", "/panel/usuarios", "/panel/usuarios/nuevo", "/panel/respaldos",
+              "/panel/clientes"],
     "residente.juana": ["/panel", "/panel/productos", "/panel/productos/nuevo"],
 }
 

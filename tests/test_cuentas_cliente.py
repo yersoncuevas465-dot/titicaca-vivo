@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from tests.conftest import consultar_valor, ejecutar_y_confirmar, iniciar_sesion, token_csrf
+from tests.conftest import actor, consultar_valor, ejecutar_y_confirmar, iniciar_sesion, token_csrf
 
 CLAVE = "Totora-2026x"
 CORREO = "ana.quispe@example.com"
@@ -210,3 +210,58 @@ def test_cc10_el_encabezado_lleva_a_la_cuenta_y_el_celular_no_guarda_sus_paginas
     assert 'href="/entrar"' in cliente.get("/cuenta/entrar").get_data(True)   # el del personal
     sw = cliente.get("/sw.js").get_data(True)
     assert '"/cuenta"' in sw.split("SOLO_RED", 1)[1].split("]", 1)[0]
+
+
+# --- En el panel: el administrador (v2.15) ------------------------------------------------------
+
+def test_cc11_el_admin_ve_las_cuentas_sin_la_contrasena_y_nadie_mas_del_personal(app, sin_cuentas):
+    from app.modelos import PermisoDenegado
+    from app.modelos import cliente as modelo_cliente
+
+    crear(app.test_client())                                         # la cuenta más nueva: Ana
+    admin = app.test_client()
+    iniciar_sesion(admin, "admin")
+    html = admin.get("/panel/clientes").get_data(True)
+    total = consultar_valor(app, "SELECT COUNT(*) FROM cliente")
+    assert f"{total} cuenta(s)" in html and total >= 6               # las 5 de la semilla y Ana
+    assert html.index(CORREO) < html.index("camille.durand@correo.example")   # la más nueva arriba
+    assert "Sin confirmar" in html and "Confirmado" in html and "Francia · inglés" in html
+    assert "$2b$" not in html                                        # ni el hash de la contraseña
+    assert 'href="/panel/clientes"' in admin.get("/panel").get_data(True)     # en el resumen y el menú
+    for usuario in ("operador", "guia.elena", "capitan.teodoro"):
+        personal = app.test_client()
+        iniciar_sesion(personal, usuario)
+        assert personal.get("/panel/clientes").status_code == 403
+    with app.app_context(), pytest.raises(PermisoDenegado):          # y otra vez en el modelo
+        modelo_cliente.listar_para_admin(actor(2))
+
+
+def test_cc12_desactivar_una_cuenta_cierra_su_sesion_y_no_la_deja_entrar(app, sin_cuentas):
+    turista = app.test_client()
+    crear(turista)
+    cliente_id = consultar_valor(app, "SELECT id FROM cliente WHERE correo = %s", (CORREO,))
+    url = f"/panel/clientes/{cliente_id}/desactivar"
+    admin = app.test_client()
+    iniciar_sesion(admin, "admin")
+    assert admin.post(url).status_code == 400                        # sin token CSRF
+    operador = app.test_client()
+    iniciar_sesion(operador, "operador")
+    token = token_csrf(operador.get("/panel/mi-cuenta"))
+    assert operador.post(url, data={"csrf_token": token}).status_code == 403
+
+    hecho = admin.post(url, data={"csrf_token": token_csrf(admin.get("/panel/clientes"))})
+    assert hecho.status_code == 303 and hecho.headers["Location"].endswith("/panel/clientes")
+    assert "quedó desactivada" in admin.get("/panel/clientes").get_data(True)
+    assert turista.get("/cuenta").status_code == 302                 # pierde la sesión al instante
+    rechazo = entrar(turista)                                        # y no entra: el mensaje de siempre
+    assert rechazo.status_code == 401 and "Correo o contraseña incorrectos." in rechazo.get_data(True)
+
+    admin.post(f"/panel/clientes/{cliente_id}/activar",
+               data={"csrf_token": token_csrf(admin.get("/panel/clientes"))})
+    assert entrar(turista).status_code == 303
+    acciones = consultar_valor(
+        app, "SELECT GROUP_CONCAT(accion ORDER BY id) FROM bitacora WHERE tabla_afectada = 'cliente' "
+             "AND registro_id = %s AND usuario_id = 1", (cliente_id,))
+    assert acciones == "cliente_desactivado,cliente_activado"        # a nombre del admin
+    bitacora = admin.get("/panel/bitacora").get_data(True)
+    assert "Desactivó una cuenta de cliente" in bitacora and "Cliente: creó su cuenta" in bitacora

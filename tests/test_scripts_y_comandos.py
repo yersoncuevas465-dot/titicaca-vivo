@@ -1,7 +1,14 @@
-"""El separador de sentencias SQL y los comandos `flask bd ...`."""
+"""El separador de sentencias SQL, los comandos `flask bd ...` y `flask salidas programar`."""
+
+import re
+from datetime import timedelta
+from itertools import combinations
+
+import pytest
 
 from app import bd, crear_app
 from app.config import Config, ConfigPruebas
+from tests.conftest import actor, consultar_valor, ejecutar_y_confirmar
 
 
 def test_separa_sentencias_simples():
@@ -77,6 +84,113 @@ def test_nombre_de_base_invalido_se_rechaza():
 
     with pytest.raises(ValueError):
         bd.reiniciar_base(ConfigPruebas.__dict__ | {"BD_NOMBRE": "x`; DROP DATABASE mysql; --"})
+
+
+# --- Salidas de la demostración (v2.15) ----------------------------------------------------------
+
+@pytest.fixture
+def ultima_salida_antes(app):
+    """El id de la última salida antes de la prueba. Al final se borran las que se programaron."""
+    ultima = consultar_valor(app, "SELECT COALESCE(MAX(id), 0) FROM salida")
+    yield ultima
+    ejecutar_y_confirmar(app, "DELETE FROM salida WHERE id > %s", (ultima,))
+
+
+def _salidas(app):
+    with app.app_context():
+        # Devuelve todas las salidas con su día, horario, tripulación, estado y si la ruta tiene
+        # noche en la comunidad.
+        return bd.consultar(
+            """
+            SELECT s.id, s.ruta_id, DATE(s.fecha_hora_zarpe) AS dia, s.fecha_hora_zarpe,
+                   s.fecha_hora_retorno, s.embarcacion_id, s.capitan_id, s.guia_id, s.cupo,
+                   s.estado, s.creada_por, r.incluye_pernocte
+            FROM salida s
+            JOIN ruta r ON r.id = s.ruta_id
+            ORDER BY s.id
+            """
+        )
+
+
+def _programar(app, dias):
+    resultado = app.test_cli_runner().invoke(args=["salidas", "programar", "--dias", str(dias)])
+    assert resultado.exit_code == 0, resultado.output
+    encontrado = re.search(rf"Listo: (\d+) salidas nuevas en los próximos {dias} días",
+                           resultado.output)
+    assert encontrado, resultado.output
+    return int(encontrado.group(1))
+
+
+def test_flask_salidas_programar_llena_los_proximos_dias_sin_tocar_lo_que_habia(
+        app, ultima_salida_antes):
+    # En Railway la base dura y la semilla solo trae salidas hasta 3 días después de cargarla:
+    # sin este comando, a la semana la demostración se quedaba sin salidas.
+    antes = _salidas(app)
+    creadas = _programar(app, 10)
+    despues = _salidas(app)
+    nuevas = [s for s in despues if s["id"] > ultima_salida_antes]
+    assert creadas == len(nuevas) > 0
+    assert despues[:len(antes)] == antes                            # lo que había no cambió
+    assert all(s["estado"] == "programada" and s["creada_por"] == 2 for s in nuevas)
+
+    hoy = consultar_valor(app, "SELECT CURDATE()")
+    vigentes = [s for s in despues if s["estado"] not in ("cancelada", "suspendida")
+                and hoy <= s["dia"] <= hoy + timedelta(days=10)]
+    # Desde mañana cada día tiene salida, y todas las rutas activas tienen su turno: también las
+    # de noche en la comunidad (con dos capitanes, copiar cada ruta tal cual las dejaba fuera).
+    assert {s["dia"] for s in vigentes} >= {hoy + timedelta(days=n) for n in range(1, 11)}
+    activas = consultar_valor(app, "SELECT GROUP_CONCAT(id ORDER BY id) FROM ruta WHERE activa = 1")
+    assert sorted({s["ruta_id"] for s in nuevas}) == [int(i) for i in activas.split(",")]
+    # Una ruta no sale dos veces el mismo día por el comando, y zarpa una noche por día como mucho.
+    for nueva in nuevas:
+        assert [s["id"] for s in despues
+                if (s["ruta_id"], s["dia"]) == (nueva["ruta_id"], nueva["dia"])] == [nueva["id"]]
+    for dia in {s["dia"] for s in vigentes}:
+        assert sum(s["incluye_pernocte"] for s in vigentes if s["dia"] == dia) <= 1, dia
+    # Las reglas del panel (RN-07): ni la lancha ni una persona van en dos salidas a la vez.
+    for a, b in combinations(vigentes, 2):
+        if a["fecha_hora_zarpe"] < b["fecha_hora_retorno"] and b["fecha_hora_zarpe"] < a["fecha_hora_retorno"]:
+            assert a["embarcacion_id"] != b["embarcacion_id"], (a["id"], b["id"])
+            personas = {a["capitan_id"], a["guia_id"]} - {None}
+            assert not personas & {b["capitan_id"], b["guia_id"]}, (a["id"], b["id"])
+    # Cada una queda en la bitácora, hecha desde la consola (RN-14).
+    assert consultar_valor(
+        app, "SELECT COUNT(*) FROM bitacora WHERE tabla_afectada = 'salida' AND accion = 'creacion' "
+             "AND registro_id > %s AND ip = 'consola'", (ultima_salida_antes,)) == creadas
+
+    assert _programar(app, 10) == 0                                 # la segunda vez no repite
+
+
+def test_flask_salidas_programar_no_vuelve_a_poner_una_salida_que_el_operador_cancelo(
+        app, ultima_salida_antes):
+    from app.modelos import salida
+
+    _programar(app, 6)
+    cancelada = [s for s in _salidas(app) if s["id"] > ultima_salida_antes][-1]
+    with app.app_context():
+        salida.cancelar(actor(2), cancelada["id"], "Prueba: el lago amaneció movido")
+    _programar(app, 6)
+    assert not [s for s in _salidas(app) if s["id"] > cancelada["id"]
+                and (s["ruta_id"], s["dia"]) == (cancelada["ruta_id"], cancelada["dia"])]
+
+
+def test_flask_salidas_programar_sin_operador_activo_avisa_y_no_crea_nada(app, monkeypatch):
+    from app.modelos import usuario
+
+    antes = consultar_valor(app, "SELECT COUNT(*) FROM salida")
+    monkeypatch.setattr(usuario, "operador_activo", lambda: None)
+    resultado = app.test_cli_runner().invoke(args=["salidas", "programar"])
+    assert resultado.exit_code != 0
+    assert "No hay un operador activo" in resultado.output
+    assert app.test_cli_runner().invoke(args=["salidas", "programar", "--dias", "0"]).exit_code == 2
+    assert consultar_valor(app, "SELECT COUNT(*) FROM salida") == antes
+
+
+def test_programar_salidas_es_tarea_del_operador(app):
+    from app.modelos import PermisoDenegado, salida
+
+    with app.app_context(), pytest.raises(PermisoDenegado):
+        salida.programar_proximas(actor(1))                         # el admin mira, no programa
 
 
 # --- ZIP de la entrega (F8) ----------------------------------------------------------------------

@@ -37,6 +37,7 @@ MATRIZ = [
     ("/panel/catalogos/familias/1", (200, 200, 403, 403)),
     ("/panel/usuarios", (200, 403, 403, 403)),
     ("/panel/usuarios/nuevo", (200, 403, 403, 403)),
+    ("/panel/clientes", (200, 403, 403, 403)),                     # v2.15: solo el admin
     ("/panel/bitacora/exportar", (200, 403, 403, 403)),            # D-115
     ("/panel/mi-cuenta", (200, 200, 200, 200)),                    # D-113: cada uno, la suya
     ("/panel/respaldos", (200, 403, 403, 403)),                    # D-116: solo el admin
