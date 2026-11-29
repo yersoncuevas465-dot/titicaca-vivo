@@ -741,3 +741,24 @@ def historial(actor, reserva_id):
     for fila in filas:
         fila["detalle"] = json.loads(fila["detalle"]) if fila["detalle"] else {}
     return filas
+
+
+def para_avisar_suspension(salida_id):
+    """v2.18 (D-131): las reservas de la salida que pueden reprogramar o pedir la devolución
+    (como reprogramacion.puede) y dejaron correo: a esas se les avisa que se suspendió."""
+    # Devuelve los códigos de las reservas activas de la salida (confirmadas, pagadas o
+    # pendientes de pago que todavía no vencen) cuyo titular dejó un correo.
+    filas = bd.consultar(
+        """
+        SELECT r.codigo
+        FROM reserva r
+        JOIN turista t ON t.id = r.turista_id
+        WHERE r.salida_id = %s
+          AND t.correo IS NOT NULL AND t.correo <> ''
+          AND (r.estado IN ('confirmada','pagada')
+               OR (r.estado = 'pendiente_pago' AND r.vence_en > NOW()))
+        ORDER BY r.id
+        """,
+        (salida_id,),
+    )
+    return [fila["codigo"] for fila in filas]

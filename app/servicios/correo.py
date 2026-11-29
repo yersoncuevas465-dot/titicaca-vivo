@@ -37,6 +37,14 @@ def oculto(correo):
     return f"{usuario[:1]}***@{dominio}" if dominio else "(sin correo)"
 
 
+def responder_a():
+    """v2.18 (D-131): a dónde llegan las respuestas del turista. El remitente (reservas@...) no
+    tiene buzón: sin esto, una respuesta rebotaría. CORREO_RESPONDER_A o, si está vacío, el
+    correo público de la agencia (AGENCIA_CORREO). Vacío: el correo sale sin «Responder a»."""
+    config = current_app.config
+    return config.get("CORREO_RESPONDER_A") or config.get("AGENCIA_CORREO") or ""
+
+
 def enviar(destino, asunto, texto, adjuntos=()):
     """Devuelve SIMULADO, ENVIADO o FALLO. Nunca lanza: un correo que falla no rompe la página.
 
@@ -57,6 +65,8 @@ def enviar(destino, asunto, texto, adjuntos=()):
     mensaje["Subject"] = asunto
     mensaje["From"] = config["SMTP_REMITENTE"] or config["SMTP_USUARIO"]
     mensaje["To"] = destino
+    if responder_a():
+        mensaje["Reply-To"] = responder_a()
     mensaje.set_content(texto)
     for nombre, contenido, tipo in adjuntos:
         principal, _, secundario = tipo.partition("/")
@@ -89,6 +99,8 @@ def _por_api(destino, asunto, texto, adjuntos):
         cuerpo = {"from": remitente, "to": [destino], "subject": asunto, "text": texto}
         if archivos:
             cuerpo["attachments"] = [{"filename": n, "content": c} for n, c in archivos]
+        if responder_a():
+            cuerpo["reply_to"] = [responder_a()]
         cabeceras = {"Authorization": f"Bearer {config['CORREO_API_CLAVE']}"}
     else:
         nombre, correo = parseaddr(remitente)
@@ -96,6 +108,8 @@ def _por_api(destino, asunto, texto, adjuntos):
                   "to": [{"email": destino}], "subject": asunto, "textContent": texto}
         if archivos:
             cuerpo["attachment"] = [{"name": n, "content": c} for n, c in archivos]
+        if responder_a():
+            cuerpo["replyTo"] = {"email": responder_a()}
         cabeceras = {"api-key": config["CORREO_API_CLAVE"]}
     pedido = urllib.request.Request(  # noqa: S310 (la URL sale de APIS: https fijo)
         APIS[api], data=json.dumps(cuerpo).encode("utf-8"), method="POST",

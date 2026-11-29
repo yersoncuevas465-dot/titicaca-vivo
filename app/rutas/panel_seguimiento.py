@@ -31,7 +31,7 @@ from app.modelos import reprogramacion as modelo_reprogramacion
 from app.rutas.panel import _pagina_pagos, bp, procesar
 from app.rutas.publico import hoy_en_lima
 from app.seguridad import ip_cliente, requiere_rol
-from app.servicios import mapa
+from app.servicios import avisos, mapa
 
 # --- Alertas (RN-11) -----------------------------------------------------------------------------
 
@@ -100,8 +100,10 @@ def alerta_suspender(alerta_id):
                                       data={**actual, "comunidad_id": actual["comunidad_id"] or 0})
         _opciones_alerta(formulario)
         return _pagina_alerta(formulario, actual, [error.mensaje], 422)
+    avisados = sum(avisos.salida_suspendida(salida_id) or 0 for salida_id in ids)   # v2.18
     flash(f"Listo: {len(ids)} salida(s) suspendidas en un solo paso. Cada turista verá el "
-          "motivo y podrá reprogramar o pedir la devolución.", "exito")
+          "motivo y podrá reprogramar o pedir la devolución."
+          + (f" Se avisó por correo a {avisados} reserva(s)." if avisados else ""), "exito")
     return redirect(url_for("panel.alerta_formulario", alerta_id=alerta_id), code=303)
 
 

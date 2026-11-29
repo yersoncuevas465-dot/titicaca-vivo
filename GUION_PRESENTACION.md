@@ -84,9 +84,13 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
 
 - En la PC, pasos 4 a 7 de `USUARIOS_DEMO.txt`: la alerta del lago suspende las salidas en un solo paso,
   TV-GPJN reprograma, el abordaje con QR y el zarpe.
+- **La alerta avisa por correo** (v2.18): al suspender, el panel dice a cuántas reservas se les escribió
+  y a cada turista le llega el motivo con el enlace para reprogramar o pedir la devolución. Si en
+  titicacavivo.com reservaron antes con su Gmail para una salida que la alerta toca, muestren ese
+  correo llegando. Lo mismo al rechazar un pago: le llega el motivo.
 - Admin: **Bitácora** (quién hizo qué, cuándo y desde qué IP; las acciones de los clientes salen con
   nombre), **Indicadores** y **Respaldos**.
-- Calidad: `pytest` (936 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
+- Calidad: `pytest` (941 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
   `ruff check .` y la prueba mutante (`pytest -v -s tests/test_mutante.py`).
 - En internet: https://titicacavivo.com con su candado, `/salud`, y el panel del operador con las
   salidas de las próximas dos semanas.
@@ -127,6 +131,8 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
   Cambiar la contraseña cierra las otras sesiones.
 - **¿Le llega algo al turista?** Sí, de verdad: un correo al reservar (código, viaje, cómo pagar y el
   enlace) y otro cuando la agencia verifica el pago, los dos con el boleto en PDF cuando ya lo tiene.
+  También si la agencia rechaza su pago (con el motivo) o si su salida se suspende (con el enlace
+  para reprogramar o pedir la devolución). Si responde el correo, la respuesta llega a la agencia.
   Llegan en su idioma y sin su documento. Además puede mandarse la reserva por WhatsApp. El sistema no
   manda el WhatsApp solo: eso necesita la API de WhatsApp Business, de pago.
 - **¿Cómo mandan los correos?** Por la API de Resend, por HTTPS (D-130): Railway no deja salir el correo

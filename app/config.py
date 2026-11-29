@@ -18,7 +18,7 @@ ENTORNO = os.getenv("ENTORNO", "desarrollo")
 
 
 class Config:
-    VERSION = "2.17.0"             # también sirve para que el navegador renueve CSS e imágenes
+    VERSION = "2.18.0"             # también sirve para que el navegador renueve CSS e imágenes
     ENTORNO = ENTORNO
     SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -99,6 +99,9 @@ class Config:
     CORREO_API_CLAVE = os.getenv("CORREO_API_CLAVE", "").strip()
     # Quién manda el correo: «Titicaca Vivo <reservas@tu-dominio.com>» (verificado en la API).
     CORREO_REMITENTE = os.getenv("CORREO_REMITENTE", "")
+    # v2.18 (D-131): a dónde llegan las respuestas del turista (el remitente no tiene buzón).
+    # Vacío: se usa AGENCIA_CORREO; si también está vacío, el correo sale sin «Responder a».
+    CORREO_RESPONDER_A = os.getenv("CORREO_RESPONDER_A", "")
 
     # D-116: respaldos de la base en la carpeta respaldos/ (fuera del ZIP de entrega y de git).
     RESPALDOS_CARPETA = Path(os.getenv("RESPALDOS_CARPETA") or RAIZ_PROYECTO / "respaldos")
@@ -153,6 +156,7 @@ class ConfigPruebas(Config):
     SESSION_COOKIE_SECURE = False
     CORREO_SIMULAR = True                    # las pruebas nunca mandan correos de verdad
     DOMINIO_PRINCIPAL = ""                   # ni redirigen a otro dominio
+    CORREO_RESPONDER_A = ""                  # ni toman un «Responder a» del .env
     APIS_EXTERNAS = False                    # ni salen a internet (test_apis.py las simula)
     # Los datos de la agencia no salen del .env de quien corre las pruebas: así dan lo mismo
     # en cualquier PC (cada prueba que los necesita los pone ella misma).

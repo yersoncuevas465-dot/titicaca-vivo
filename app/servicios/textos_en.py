@@ -916,6 +916,25 @@ EN = {
     "Mi reserva en Titicaca Vivo: {codigo} · {ruta} · {fecha}, zarpe {hora} · {muelle}":
         "My booking with Titicaca Vivo: {codigo} · {ruta} · {fecha}, departure {hora} · {muelle}",
     "Enviar por WhatsApp": "Send via WhatsApp",
+    # --- v2.18: pago rechazado y salida suspendida (servicios/avisos.py) ---
+    "Titicaca Vivo · Revisa el pago de tu reserva {codigo}":
+        "Titicaca Vivo · Please check the payment for your booking {codigo}",
+    "No pudimos verificar el pago que reportaste para tu reserva {codigo}.":
+        "We could not verify the payment you reported for your booking {codigo}.",
+    "Motivo: {motivo}": "Reason: {motivo}",
+    "Guardamos tu lugar hasta el {plazo}. Revisa el monto y el número de operación y repórtalo de nuevo desde tu reserva:":
+        "We hold your seat until {plazo}. Check the amount and the operation number and report it "
+        "again from your booking:",
+    "Puedes ver tu reserva aquí:": "You can see your booking here:",
+    "(Te pedirá el documento del titular.)": "(It will ask for the lead traveller's document.)",
+    "Titicaca Vivo · Tu salida del {fecha} está suspendida":
+        "Titicaca Vivo · Your departure on {fecha} is suspended",
+    "La salida de tu reserva {codigo} está suspendida.":
+        "The departure of your booking {codigo} is suspended.",
+    "Puedes pasar tu reserva a otra salida de la misma ruta o, si ya pagaste, pedir la devolución de tu dinero. Hazlo desde tu reserva (te pedirá el documento del titular):":
+        "You can move your booking to another departure on the same route or, if you already paid, "
+        "ask for a refund. Do it from your booking (it will ask for the lead traveller's document):",
+    "¿Dudas? Responde este correo y te ayudamos.": "Questions? Reply to this email and we will help you.",
 }
 
 # Mensajes con partes variables (números, códigos): se reconocen con un patrón.

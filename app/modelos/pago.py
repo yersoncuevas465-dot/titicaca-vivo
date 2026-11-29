@@ -204,7 +204,8 @@ def _validar_observacion(observacion):
 
 
 def rechazar(actor, pago_id, observacion, ip=None):
-    """Rechaza el pago. Si era el único por revisar, el turista vuelve a tener 2 h (D-09)."""
+    """Rechaza el pago. Si era el único por revisar, el turista vuelve a tener 2 h (D-09).
+    Devuelve el código de la reserva (v2.18: para avisarle al turista por correo)."""
     exigir_rol(actor, "operador")
     observacion = _validar_observacion(observacion)
     with bd.transaccion(lectura_actual=True) as cur:
@@ -234,6 +235,7 @@ def rechazar(actor, pago_id, observacion, ip=None):
                     "UPDATE reserva SET vence_en = NOW() + INTERVAL %s MINUTE WHERE id = %s",
                     (current_app.config["MINUTOS_VENCIMIENTO_PAGO"], reserva["id"]),
                 )
+    return reserva["codigo"]
 
 
 def registrar_cobro(actor, codigo, metodo, monto, numero_operacion, ip=None):

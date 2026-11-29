@@ -367,10 +367,21 @@ def salida_estado(salida_id, accion):
     formulario.enviar.label.text = "Suspender la salida" if accion == "suspender" else (
         "Cancelar la salida")
     funcion = modelo_salida.suspender if accion == "suspender" else modelo_salida.cancelar
+
+    def hacer():
+        funcion(current_user, salida_id, formulario.motivo.data, ip_cliente())
+        if accion == "suspender":      # v2.18 (D-131): cada reserva con correo recibe el aviso
+            return avisos.salida_suspendida(salida_id) or 0
+        return 0
+
+    def mensaje(avisados):
+        if accion == "cancelar":
+            return "Listo: la salida quedó cancelada."
+        return "Listo: la salida quedó suspendida." + (
+            f" Se avisó por correo a {avisados} reserva(s)." if avisados else "")
+
     respuesta, sueltos, codigo = procesar(
-        formulario,
-        lambda: funcion(current_user, salida_id, formulario.motivo.data, ip_cliente()),
-        "Listo: la salida quedó " + ("suspendida." if accion == "suspender" else "cancelada."),
+        formulario, hacer, mensaje,
         url_for("panel.salidas", fecha=actual["fecha_hora_zarpe"].date().isoformat()))
     return respuesta or (render_template("panel/salida_motivo.html", f=formulario, s=actual,
                                          accion=accion, sueltos=sueltos), codigo)
@@ -594,12 +605,16 @@ def pago_rechazar(pago_id):
     try:
         if not formulario.validate():
             raise ErrorValidacion({"observacion": formulario.observacion.errors[0]})
-        modelo_pago.rechazar(current_user, pago_id, formulario.observacion.data, ip_cliente())
+        codigo = modelo_pago.rechazar(current_user, pago_id, formulario.observacion.data,
+                                      ip_cliente())
     except ErrorValidacion as error:
         return _pagina_pagos({pago_id: next(iter(error.errores.values()))}, 422)
     except ErrorNegocio as error:
         return _pagina_pagos({pago_id: error.mensaje}, 422)
-    flash("Pago rechazado. El turista lo verá en su reserva con el motivo.", "exito")
+    # v2.18 (D-131): le llega el motivo, con los espacios en orden como lo guarda el modelo
+    avisos.pago_rechazado(codigo, " ".join((formulario.observacion.data or "").split()))
+    flash("Pago rechazado. El turista lo verá en su reserva con el motivo y, si dejó correo, le "
+          "llega un aviso.", "exito")
     return redirect(url_for("panel.pagos"), code=303)
 
 
