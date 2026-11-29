@@ -199,5 +199,5 @@ def test_el_auditor_si_encuentra_problemas():
 def test_el_atributo_hidden_siempre_oculta(cliente):
     """El JS esconde el selector de acompañantes con `hidden`; una clase con display:flex no
     puede volver a mostrarlo (error encontrado en la revisión de la F7)."""
-    css = cliente.get("/estaticos/css/estilos.css").get_data(True)
-    assert "[hidden] { display: none !important; }" in css
+    css = cliente.get("/estaticos/css/estilos.css").get_data(True)       # compacto desde la v2.19
+    assert "[hidden]{display:none !important}" in css

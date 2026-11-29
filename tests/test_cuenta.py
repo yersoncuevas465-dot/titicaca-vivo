@@ -448,12 +448,12 @@ def test_las_fotos_de_fondo_son_livianas_y_solo_para_pantallas_anchas(cliente):
         assert foto.stat().st_size <= 20 * 1024, foto.name
         with Image.open(foto) as imagen:
             assert imagen.size == (960, 600), foto.name
-    css = cliente.get("/estaticos/css/estilos.css").get_data(True)
-    assert ".fondo-foto { display: none; }" in css                   # en el celular no se ve
-    anchas = css.split("@media (min-width: 48em) {", 1)[1]
-    assert re.search(r"\.fondo-foto \{\s*display: block;", anchas)  # en pantallas anchas, sí
+    css = cliente.get("/estaticos/css/estilos.css").get_data(True)  # compacto desde la v2.19
+    assert ".fondo-foto{display:none}" in css                       # en el celular no se ve
+    anchas = css.split("@media (min-width:48em){", 1)[1]
+    assert re.search(r"\.fondo-foto\{display:block;", anchas)      # en pantallas anchas, sí
     # v2.2: más visible en los márgenes (24 %) y tenue detrás de la columna del texto
     # (máscara al 65 % ≈ 16 %), donde el texto suave sigue con contraste AA (D-06).
     foto = anchas.split(".pie .pie__credito", 1)[0]
-    assert "opacity: 0.24" in foto
-    assert "mask-image: linear-gradient(" in foto and foto.count("rgb(0 0 0 / 0.65)") == 4
+    assert "opacity:0.24" in foto
+    assert "mask-image:linear-gradient(" in foto and foto.count("rgb(0 0 0 / 0.65)") == 4

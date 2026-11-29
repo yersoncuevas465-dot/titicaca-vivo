@@ -28,10 +28,10 @@ def test_fr01_la_portada_es_una_escena_del_lago_en_capas(cliente):
 
 
 def test_fr02_el_movimiento_respeta_reducir_movimiento_y_navegadores_sin_soporte(cliente):
-    css = cliente.get("/estaticos/css/animaciones.css").get_data(True)
-    antes, movimiento = css.split("@media (prefers-reduced-motion: no-preference)", 1)
+    css = cliente.get("/estaticos/css/animaciones.css").get_data(True)   # compacto desde la v2.19
+    antes, movimiento = css.split("@media (prefers-reduced-motion:no-preference)", 1)
     assert "animation" not in antes and "transition" not in antes   # fuera de ese bloque, quieto
-    assert "@supports (animation-timeline: view())" in movimiento    # al bajar: solo donde existe
+    assert "@supports (animation-timeline:view())" in movimiento     # al bajar: solo donde existe
     assert "@view-transition" in movimiento                          # la cortina entre páginas
 
 
