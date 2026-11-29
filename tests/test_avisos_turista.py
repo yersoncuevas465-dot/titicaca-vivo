@@ -27,11 +27,18 @@ CORREO = "rosa.quispe@example.com"
 
 @pytest.fixture
 def correos(monkeypatch):
-    """Los correos que salen, en vez de escribirlos en la consola: [(destino, asunto, texto)]."""
-    enviados = []
+    """Los correos que salen, en vez de escribirlos en la consola: [(destino, asunto, texto)].
+    Los adjuntos de cada uno quedan en correos.adjuntos (v2.17: el boleto en PDF)."""
 
-    def guardar(destino, asunto, texto):
+    class Enviados(list):
+        pass
+
+    enviados = Enviados()
+    enviados.adjuntos = []
+
+    def guardar(destino, asunto, texto, adjuntos=()):
         enviados.append((destino, asunto, texto))
+        enviados.adjuntos.append(list(adjuntos))
         return correo.SIMULADO
 
     monkeypatch.setattr(correo, "enviar", guardar)
@@ -65,6 +72,7 @@ def test_av01_al_reservar_llega_un_correo_con_el_codigo_el_pago_y_el_enlace(clie
     assert "Falta tu pago:" in texto and "por Yape." in texto and "Guardamos tu lugar hasta el" in texto
     assert re.search(rf"^https?://\S+/mi-reserva\?codigo={codigo}$", texto, re.M)
     assert datos["titular_numero_documento"] not in texto and datos["telefono"] not in texto  # D-73
+    assert correos.adjuntos[0] == [] and "adjuntamos" not in texto   # sin pagar, aún sin boleto
     # El mismo envío otra vez (doble clic): ni otra reserva ni otro correo.
     otra_vez = cliente.post(f"/salidas/{salida_id}/reservar", data=datos)
     assert otra_vez.headers["Location"].endswith(f"/reservas/{codigo}") and len(correos) == 1
@@ -78,6 +86,11 @@ def test_av02_sin_correo_no_se_manda_nada_y_en_el_muelle_se_paga_al_subir(client
     texto = correos[0][2]
     assert "en el muelle, antes de subir a la lancha." in texto and "Falta tu pago" not in texto
     assert f"/mi-reserva?codigo={codigo}" in texto
+    # v2.17: queda confirmada, así que ya lleva su boleto en PDF.
+    assert "Te adjuntamos tu boleto en PDF" in texto
+    [(nombre, contenido, tipo)] = correos.adjuntos[0]
+    assert nombre == f"boleto-{codigo}.pdf" and tipo == "application/pdf"
+    assert contenido.startswith(b"%PDF")
 
 
 def test_av03_en_ingles_el_correo_sale_en_ingles(cliente, salida_prueba, correos):
@@ -110,6 +123,9 @@ def test_av04_al_verificar_el_pago_llega_el_boleto_en_el_idioma_del_turista(app,
     assert destino == CORREO and asunto == f"Titicaca Vivo · Your booking {codigo} is paid"
     assert "We verified your payment" in texto and "you will stay with the" in texto
     assert re.search(rf"^https?://\S+/reservas/{codigo}/boleto$", texto, re.M)
+    assert "Your ticket is attached as a PDF" in texto                 # v2.17: el boleto adjunto
+    [(nombre, contenido, _)] = correos.adjuntos[1]
+    assert nombre == f"boleto-{codigo}.pdf" and contenido.startswith(b"%PDF")
     assert "quedó PAGADA" in operador.get("/panel/pagos").get_data(True)   # el panel, en español
 
 
@@ -121,8 +137,8 @@ def test_av05_con_correo_de_verdad_el_envio_va_aparte_y_la_reserva_no_espera(app
     ejecutar_y_confirmar(app, "UPDATE turista t JOIN reserva r ON r.turista_id = t.id "
                               "SET t.correo = %s WHERE r.codigo = %s", (CORREO, codigo))
     hilos = []
-    monkeypatch.setattr(correo, "enviar",
-                        lambda destino, asunto, texto: hilos.append(threading.current_thread().name))
+    monkeypatch.setattr(correo, "enviar", lambda destino, asunto, texto, adjuntos=():
+                        hilos.append(threading.current_thread().name))
     monkeypatch.setitem(app.config, "CORREO_SIMULAR", False)
     with app.test_request_context():
         hilo = avisos.reserva_registrada(codigo)
