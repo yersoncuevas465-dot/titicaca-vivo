@@ -120,3 +120,23 @@ def test_ca05_por_smtp_en_la_pc_el_boleto_tambien_va_adjunto(app, monkeypatch):
     [adjunto] = list(mensaje.iter_attachments())
     assert adjunto.get_filename() == "boleto-TV-PRUE.pdf"
     assert adjunto.get_content() == b"%PDF-1.4 prueba"
+
+
+def test_ca06_las_respuestas_del_turista_llegan_a_la_agencia(app, pedidos, monkeypatch):
+    # v2.18 (D-131): el remitente (reservas@...) no tiene buzón; la respuesta va a la agencia.
+    monkeypatch.setitem(app.config, "CORREO_RESPONDER_A", "agencia@example.com")
+    for api, campo, esperado in (("resend", "reply_to", ["agencia@example.com"]),
+                                 ("brevo", "replyTo", {"email": "agencia@example.com"})):
+        monkeypatch.setitem(app.config, "CORREO_API", api)
+        with app.app_context():
+            correo.enviar("rosa@example.com", "Tu reserva", "Hola")
+        assert json.loads(pedidos[-1].data)[campo] == esperado
+    # Sin CORREO_RESPONDER_A vale el correo de la agencia; sin ninguno de los dos, no va.
+    monkeypatch.setitem(app.config, "CORREO_RESPONDER_A", "")
+    monkeypatch.setitem(app.config, "AGENCIA_CORREO", "contacto@example.com")
+    with app.app_context():
+        correo.enviar("rosa@example.com", "Tu reserva", "Hola")
+        assert json.loads(pedidos[-1].data)["replyTo"] == {"email": "contacto@example.com"}
+        monkeypatch.setitem(app.config, "AGENCIA_CORREO", "")
+        correo.enviar("rosa@example.com", "Tu reserva", "Hola")
+    assert "replyTo" not in json.loads(pedidos[-1].data)

@@ -4,7 +4,9 @@ Yape o Plin apenas reserva. Los dos correos salen en el idioma en que reservó y
 ni el teléfono (D-73).
 """
 
+import datetime as dt
 import html
+import logging
 import re
 import threading
 from urllib.parse import unquote
@@ -175,3 +177,97 @@ def test_av07_el_qr_de_yape_sale_apenas_reserva(app, salida_prueba, correos):
     finally:
         with app.app_context():
             qr_cobro.borrar("yape")
+
+
+# --- v2.18 (D-131): pago rechazado, salida suspendida y avisos que nunca rompen la página -------
+
+def test_av08_si_rechazan_el_pago_le_llega_el_motivo_y_hasta_cuando_reportarlo(app, salida_prueba,
+                                                                              correos, monkeypatch):
+    from app.modelos import reserva
+
+    monkeypatch.setitem(app.config, "CORREO_RESPONDER_A", "agencia@example.com")
+    codigo, _ = _reservar(app.test_client(), salida_prueba())
+    total = consultar_valor(app, "SELECT total FROM reserva WHERE codigo = %s", (codigo,))
+    with app.app_context():
+        reserva.reportar_pago(codigo, "yape", total, f"YAPE-AV08-{codigo[3:]}")
+    pago_id = consultar_valor(app, "SELECT p.id FROM pago p JOIN reserva r ON r.id = p.reserva_id "
+                                   "WHERE r.codigo = %s", (codigo,))
+    operador = app.test_client()
+    iniciar_sesion(operador, "operador")
+    csrf = token_csrf(operador.get("/panel/pagos"))
+    hecho = operador.post(f"/panel/pagos/{pago_id}/rechazar",
+                          data={"csrf_token": csrf, "observacion": "El monto  no coincide   con Yape"})
+    assert hecho.status_code == 303
+    destino, asunto, texto = correos[-1]
+    assert destino == CORREO and asunto == f"Titicaca Vivo · Revisa el pago de tu reserva {codigo}"
+    assert "Motivo: El monto no coincide con Yape" in texto           # sin los espacios de más
+    assert "Guardamos tu lugar hasta el" in texto and f"/mi-reserva?codigo={codigo}" in texto
+    assert "¿Dudas? Responde este correo y te ayudamos." in texto      # la respuesta llega
+    assert "si dejó correo, le llega un aviso" in operador.get("/panel/pagos").get_data(True)
+
+
+def test_av09_al_suspender_una_salida_se_avisa_a_cada_reserva_con_correo(app, salida_prueba,
+                                                                         correos):
+    salida_id = salida_prueba(dias=24)
+    codigo, _ = _reservar(app.test_client(), salida_id)
+    en_ingles = app.test_client()
+    en_ingles.get("/idioma/en")
+    codigo_en, _ = _reservar(en_ingles, salida_id, metodo="muelle", correo_titular="mike@example.com")
+    _reservar(app.test_client(), salida_id, correo_titular="")       # sin correo: no se le escribe
+    correos.clear()
+    operador = app.test_client()
+    iniciar_sesion(operador, "operador")
+    pagina = operador.get(f"/panel/salidas/{salida_id}/suspender")
+    hecho = operador.post(f"/panel/salidas/{salida_id}/suspender",
+                          data={"csrf_token": token_csrf(pagina), "motivo": "Viento fuerte en la bahía"})
+    assert hecho.status_code == 303
+    avisos = {destino: (asunto, texto) for destino, asunto, texto in correos}
+    assert sorted(avisos) == sorted([CORREO, "mike@example.com"])
+    asunto, texto = avisos[CORREO]
+    assert asunto.startswith("Titicaca Vivo · Tu salida del ") and asunto.endswith("está suspendida")
+    assert f"La salida de tu reserva {codigo} está suspendida." in texto
+    assert "Motivo: Viento fuerte en la bahía" in texto and f"/mi-reserva?codigo={codigo}" in texto
+    asunto_en, texto_en = avisos["mike@example.com"]
+    assert asunto_en.endswith("is suspended") and f"booking {codigo_en} is suspended" in texto_en
+    assert "Se avisó por correo a 2 reserva(s)." in operador.get(hecho.headers["Location"]).get_data(True)
+
+
+def test_av10_la_alerta_que_suspende_salidas_avisa_por_correo(app, salida_prueba, correos):
+    salida_id = salida_prueba(dias=34)
+    codigo, _ = _reservar(app.test_client(), salida_id)
+    correos.clear()
+    hoy = consultar_valor(app, "SELECT CURDATE()")
+    desde = dt.datetime.combine(hoy + dt.timedelta(days=34), dt.time(0, 0))
+    operador = app.test_client()
+    iniciar_sesion(operador, "operador")
+    csrf = token_csrf(operador.get("/panel/alertas/nueva"))
+    nueva = operador.post("/panel/alertas/nueva", data={
+        "csrf_token": csrf, "titulo": "Tormenta de prueba", "tipo": "tormenta", "nivel": "rojo",
+        "fuente": "Capitania", "comunidad_id": "0", "descripcion": "",
+        "vigente_desde": desde.strftime("%Y-%m-%dT%H:%M"),
+        "vigente_hasta": (desde + dt.timedelta(hours=20)).strftime("%Y-%m-%dT%H:%M")})
+    assert nueva.status_code == 303
+    alerta_id = int(nueva.headers["Location"].rsplit("/", 1)[1])
+    try:
+        hecho = operador.post(f"/panel/alertas/{alerta_id}/suspender", data={"csrf_token": csrf})
+        assert hecho.status_code == 303
+        [(destino, asunto, texto)] = correos
+        assert destino == CORREO and asunto.endswith("está suspendida")
+        assert f"La salida de tu reserva {codigo} está suspendida." in texto
+        assert "Motivo: Alerta rojo de tormenta: Tormenta de prueba (Capitania)" in texto
+        assert "Se avisó por correo a 1 reserva(s)." in operador.get(hecho.headers["Location"]).get_data(True)
+    finally:
+        ejecutar_y_confirmar(app, "DELETE FROM alerta_lago WHERE id = %s", (alerta_id,))
+
+
+def test_av11_si_el_aviso_falla_la_reserva_igual_queda_hecha(app, salida_prueba, monkeypatch, caplog):
+    from app.servicios import avisos
+
+    def pdf_roto(*_):
+        raise RuntimeError("PDF roto a propósito")
+
+    monkeypatch.setattr(avisos.pdf, "boleto", pdf_roto)
+    with caplog.at_level(logging.ERROR):
+        codigo, _ = _reservar(app.test_client(), salida_prueba(), metodo="muelle")   # con boleto
+    assert consultar_valor(app, "SELECT estado FROM reserva WHERE codigo = %s", (codigo,)) == "confirmada"
+    assert "No se pudo preparar el aviso reserva_registrada" in caplog.text
