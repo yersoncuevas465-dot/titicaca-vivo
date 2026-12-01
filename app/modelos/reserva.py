@@ -762,3 +762,21 @@ def para_avisar_suspension(salida_id):
         (salida_id,),
     )
     return [fila["codigo"] for fila in filas]
+
+
+# --- v2.20 (D-133): el titular se manda la reserva a su correo ----------------------------------
+
+def anotar_envio_por_correo(reserva_id, codigo, ip):
+    """Deja en la bitácora (RN-14) que el titular pidió su reserva por correo desde su página.
+    Si la bitácora falla, el correo ya salió: se anota en el registro y la página sigue."""
+    try:
+        with bd.transaccion() as cur:
+            cur.execute(
+                """
+                INSERT INTO bitacora (usuario_id, accion, tabla_afectada, registro_id, detalle, ip)
+                VALUES (NULL, 'reserva_por_correo', 'reserva', %s, %s, %s)
+                """,
+                (reserva_id, json.dumps({"reserva": codigo}), ip),
+            )
+    except pymysql.MySQLError:
+        current_app.logger.exception("No se pudo anotar el envío por correo de %s", codigo)

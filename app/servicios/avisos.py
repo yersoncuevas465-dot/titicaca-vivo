@@ -7,6 +7,8 @@
   nuevo.
 - v2.18 cuando su salida se suspende (a mano o por una alerta del lago): el motivo y el enlace
   para reprogramar o pedir la devolución (RN-11).
+- v2.20 (D-133) cuando él mismo lo pide desde su reserva («Enviar a mi correo»): la reserva con su
+  estado de ahora, solo al correo que ya tiene guardado.
 
 Sale en el idioma en que reservó (turista.idioma), aunque lo dispare el operador desde el panel.
 No lleva el número de documento ni el teléfono (como el mensaje de WhatsApp, D-73): el enlace pide
@@ -50,17 +52,20 @@ def enlace_publico(endpoint, **valores):
 
 
 @_nunca_rompe
-def reserva_registrada(codigo):
+def reserva_registrada(codigo, reenvio=False):
     """El correo al titular de la reserva recién hecha. Sin correo, no hace nada.
+    v2.20: con reenvio=True es la reserva que el titular pidió desde su página, con su estado de
+    ahora (por pagar, confirmada o pagada, con el boleto si ya lo tiene).
     Devuelve el hilo del envío, o None si no hubo hilo."""
     datos = modelo_reserva.buscar_por_codigo(codigo)
     if datos is None or not datos["correo"]:
         return None
     with en_idioma(datos["idioma"]):
         asunto = texto_plano("Titicaca Vivo · Tu reserva {codigo}", codigo=codigo)
-        lineas = [texto_plano("Hola, {nombres}:", nombres=datos["nombres"]), "",
-                  texto_plano("Tu reserva {codigo} quedó registrada.", codigo=codigo), "",
-                  *_viaje(datos), ""]
+        inicio = texto_plano("Te enviamos tu reserva {codigo}, como lo pediste." if reenvio
+                             else "Tu reserva {codigo} quedó registrada.", codigo=codigo)
+        lineas = [texto_plano("Hola, {nombres}:", nombres=datos["nombres"]), "", inicio, "",
+                  *_viaje(datos), *_noches(datos), ""]
         saldo = datos["total"] - datos["pagado"]
         if datos["estado"] == "pendiente_pago":
             lineas += [*_como_pagar(datos, saldo), ""]
@@ -173,6 +178,14 @@ def _viaje(datos):
                         muelle=datos["muelle_salida"]),
             texto_plano("Pasajeros: {cantidad} · Total: {total}", cantidad=pasajeros,
                         total=formato.soles(datos["total"]))]
+
+
+def _noches(datos):
+    """v2.20: la familia que lo recibe, si la reserva ya la tiene asignada (como en su página)."""
+    return [texto_plano("Noche del {fecha}: te recibe la {familia} en {comunidad}.",
+                        fecha=formato.fecha_larga(h["fecha_noche"]), familia=h["nombre_familia"],
+                        comunidad=h["comunidad"])
+            for h in modelo_reserva.hospedajes(datos["id"])]
 
 
 def _como_pagar(datos, saldo):

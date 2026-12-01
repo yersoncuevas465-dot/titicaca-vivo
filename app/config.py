@@ -18,7 +18,7 @@ ENTORNO = os.getenv("ENTORNO", "desarrollo")
 
 
 class Config:
-    VERSION = "2.19.0"             # también sirve para que el navegador renueve CSS e imágenes
+    VERSION = "2.20.0"             # también sirve para que el navegador renueve CSS e imágenes
     ENTORNO = ENTORNO
     SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -63,6 +63,9 @@ class Config:
     # probar los 100 000 DNI que faltan cuando la página dejaba ver sus últimos 3 dígitos;
     # ahora no muestra ninguno).
     LIMITE_INTENTOS_MI_RESERVA = "10 per 15 minutes"
+    # v2.20 (D-133): «Enviar a mi correo», por reserva (no por IP): la bandeja del titular no se
+    # llena aunque alguien con el código y el documento cambie de red.
+    LIMITE_CORREOS_RESERVA = "3 per hour"
     # D-110: la sesión del personal se cierra sola tras estos minutos sin actividad.
     SESION_INACTIVA_MIN = int(os.getenv("SESION_INACTIVA_MIN", "30"))
     # Práctica 14: cuántos proxies hay delante (Render: 1). Con 0 no se cree en X-Forwarded-For.

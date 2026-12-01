@@ -129,6 +129,8 @@ Detalle en D-128 de [docs/decisiones.md](docs/decisiones.md).
 - Un aviso que falla (la base, el PDF) **nunca rompe la página**: lo que hizo la persona ya quedó guardado y el error queda en el registro.
 - Los dos salen en el **idioma en que reservó** y **sin el documento ni el teléfono**: el enlace pide el documento del titular, como «Mi reserva».
 - **«Enviar por WhatsApp»** en su reserva: se la manda a sí mismo o a su grupo (código, viaje y enlace). Es un enlace `wa.me`, sin la API de WhatsApp Business.
+- **«Enviar a mi correo»** en su reserva (v2.20, D-133): se la vuelve a mandar con su estado de ahora (cómo pagar, o el boleto en PDF si ya lo tiene). Va solo al correo que la reserva ya tiene guardado, hasta 3 veces por hora, y queda en la bitácora.
+- **Los lugares de la lancha** (v2.20): en cada salida, al reservar y en la ficha del personal, la lancha se ve desde arriba como la sala de un cine, con los asientos libres y los ocupados. Los asientos no se eligen: al subir, cada uno se sienta donde quiere.
 - **El QR de Yape o Plin se ve apenas reserva**, dentro de «Falta tu pago» (antes, solo en «Reportar mi pago»). Lo sube el admin en Más → Cobro (Yape y Plin).
 - Con `CORREO_SIMULAR=1` (el valor de siempre) el correo aparece en la ventana del servidor como `[CORREO SIMULADO]`. Para que llegue de verdad: `CORREO_SIMULAR=0` y los datos `SMTP_*` (en la PC, en el `.env`; en Railway, en sus variables). Con correo de verdad se envía en otro hilo: si el servidor de correo tarda, la reserva no espera.
 
@@ -179,7 +181,7 @@ flask bd restaurar respaldo_20261030_120000.sql     # BORRA la base y deja la de
 ## Pruebas y calidad
 
 ```powershell
-pytest                    # 951 pruebas (29/11/2026): primero las 30 unitarias y después las que usan
+pytest                    # 962 pruebas (30/11/2026): primero las 30 unitarias y después las que usan
                           # SOLO la base titicaca_vivo_pruebas (la borra y la crea al empezar)
 pytest tests/unitarias    # solo las unitarias: no necesitan MariaDB, corren en cualquier PC
 ruff check .      # estilo y seguridad

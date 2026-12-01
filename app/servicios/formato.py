@@ -79,6 +79,7 @@ ACCIONES_BITACORA = {
     "suspension_por_alerta": "Suspensión por alerta",
     "reprogramacion": "Reprogramación",
     "devolucion_solicitada": "Devolución pedida",
+    "reserva_por_correo": "El titular pidió su reserva por correo",
     "devolucion_atendida": "Devolución atendida",
     "mensaje_contacto": "Mensaje de contacto recibido",
     "reclamacion": "Hoja de reclamación registrada",

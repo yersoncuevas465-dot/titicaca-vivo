@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import barra_cupos, clima_zarpe %}
+{% from "macros.html" import barra_cupos, clima_zarpe, mapa_asientos %}
 {% from "macros_publico.html" import tarjeta_alerta %}
 {% from "publico/_mapa.html" import mapa_lago %}
 {% block titulo %}{{ s.ruta_nombre }} · {{ s.fecha_hora_zarpe | fecha_corta }}{% endblock %}
@@ -54,6 +54,7 @@
     <section aria-labelledby="titulo-cupos">
       <h2 id="titulo-cupos">{{ t('Lugares') }}</h2>
       {{ barra_cupos(s) }}
+      {{ mapa_asientos(s) }}
       <dl class="datos">
         <div><dt>{{ t('Lancha') }}</dt><dd>{{ s.embarcacion_nombre }}</dd></div>
         <div><dt>{{ t('Sale de') }}</dt><dd>{{ s.muelle_salida }}</dd></div>

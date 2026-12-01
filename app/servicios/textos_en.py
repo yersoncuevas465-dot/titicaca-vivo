@@ -937,6 +937,19 @@ EN = {
     "¿Dudas? Responde este correo y te ayudamos.": "Questions? Reply to this email and we will help you.",
     # --- v2.19: modo oscuro ---
     "Modo oscuro": "Dark mode",
+    # --- v2.20: la reserva a su correo y los lugares de la lancha ---
+    "Enviar a mi correo": "Email it to me",
+    "Esta reserva no se puede enviar por correo.": "This booking can't be sent by email.",
+    "Te enviamos tu reserva a {correo}. Si no la ves, revisa también la carpeta de spam.":
+        "We sent your booking to {correo}. If you don't see it, check your spam folder too.",
+    "Te enviamos tu reserva {codigo}, como lo pediste.": "Here is your booking {codigo}, as you asked.",
+    "Lancha {lancha}: {ocupados} de {cupo} lugares ocupados, {libres} libres":
+        "Boat {lancha}: {ocupados} of {cupo} seats taken, {libres} free",
+    "Proa": "Bow",
+    "Ocupado": "Taken",
+    "Libre": "Free",
+    "Los asientos no van numerados: al subir eliges dónde sentarte.":
+        "Seats are not numbered: you choose where to sit when you board.",
 }
 
 # Mensajes con partes variables (números, códigos): se reconocen con un patrón.

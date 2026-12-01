@@ -1,6 +1,6 @@
 {% extends "panel/base_panel.html" %}
 {% from "panel/_macros.html" import datos_salida, como_funciona %}
-{% from "macros.html" import clima_zarpe %}
+{% from "macros.html" import clima_zarpe, mapa_asientos %}
 {% block titulo %}Pasajeros · {{ s.ruta_nombre }}{% endblock %}
 
 {% block contenido %}
@@ -16,6 +16,7 @@
 </div>
 {% if s.motivo_estado %}<p class="aviso aviso--info">Motivo: {{ s.motivo_estado }}</p>{% endif %}
 {{ datos_salida(s) }}
+{{ mapa_asientos(s) }}
 {% if clima %}{{ clima_zarpe(clima, para_personal=true) }}{% endif %}
 
 {# La guía muestra solo los pasos que puede hacer quien mira (los mismos permisos que los botones) #}

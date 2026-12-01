@@ -297,6 +297,22 @@ main:focus { outline: none; }
 .cupos meter:-moz-meter-sub-optimum::-moz-meter-bar { background: var(--amarillo-borde); }
 .cupos meter:-moz-meter-sub-sub-optimum::-moz-meter-bar { background: var(--error); }
 
+/* v2.20 (D-133): los lugares de la lancha, como en una sala de cine (macros.html). Van con las
+   variables de color: en el modo oscuro, la lancha y los asientos también se oscurecen. */
+.asientos { margin: 1rem 0 0; }
+.asientos__lancha { display: block; width: 100%; max-width: 22rem; height: auto; }
+.asientos__casco { fill: var(--arena); stroke: var(--borde); stroke-width: 1.5; }
+.asientos__pasillo { fill: none; stroke: var(--borde); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.asientos__proa { fill: var(--suave); font: 700 10px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.asiento { fill: var(--superficie); stroke: var(--campo-borde); stroke-width: 1.25; }
+.asiento--ocupado { fill: var(--ciruela); stroke: var(--ciruela); }
+.asientos__leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 0.5rem; font-size: 0.9rem; }
+.asientos__muestra {
+  display: inline-block; width: 0.95rem; height: 0.95rem; margin-right: 0.35rem; vertical-align: -0.15em;
+  border: 1.5px solid var(--campo-borde); border-radius: 0.25rem; background: var(--superficie);
+}
+.asientos__muestra--ocupado { border-color: var(--ciruela); background: var(--ciruela); }
+
 /* --- Tablas --- */
 .tabla-desplazable { overflow-x: auto; border: 1px solid var(--arena); border-radius: var(--radio); }
 .tabla { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--superficie); }
@@ -446,6 +462,7 @@ main:focus { outline: none; }
 .precios-detalle { margin: 0 0 1rem; }
 .precios-detalle summary { cursor: pointer; font-weight: 700; color: var(--ciruela); min-height: 3rem; display: flex; align-items: center; }
 .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.acciones form { margin: 0; }
 .pago-pendiente h2 { font-size: 1.15rem; margin-bottom: 0.3rem; }
 .insignia--reserva-confirmada, .insignia--reserva-pagada, .insignia--reserva-abordada { color: var(--exito); }
 .insignia--reserva-pendiente_pago { color: var(--amarillo); }

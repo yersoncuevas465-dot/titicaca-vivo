@@ -129,14 +129,20 @@
 </section>
 {% endif %}
 
-<p class="acciones">
+<div class="acciones">
   {% if con_boleto %}
     <a class="boton" href="{{ url_for('reservas.boleto', codigo=r.codigo) }}">{{ t('Ver mi boleto con QR') }}</a>
   {% endif %}
   {% if acceso %}{# v2.16: a sí mismo o a su grupo, con el código, el viaje y el enlace #}
     <a class="boton boton--secundario" href="{{ enlace_whatsapp }}" rel="noopener noreferrer" target="_blank">{{ t('Enviar por WhatsApp') }}</a>
   {% endif %}
+  {% if acceso and puede_mandar_correo %}{# v2.20: al correo que ya tiene guardado, nunca a otro #}
+    <form method="post" action="{{ url_for('reservas.mandar_correo', codigo=r.codigo) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="boton boton--secundario" type="submit">{{ t('Enviar a mi correo') }}</button>
+    </form>
+  {% endif %}
   <a class="boton boton--secundario" href="{{ url_for('publico.salidas') }}">{{ t('Ver otras salidas') }}</a>
-</p>
+</div>
 <p class="texto-suave">{{ t('Guarda tu código {codigo}: con él y el documento del titular puedes volver a ver esta reserva desde "Mi reserva".', codigo=fuerte(r.codigo)) }}</p>
 {% endblock %}

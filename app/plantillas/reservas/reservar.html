@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import campo, barra_cupos %}
+{% from "macros.html" import campo, barra_cupos, mapa_asientos %}
 {% from "reservas/_macros.html" import resumen, opciones, fila_pasajero %}
 {% block titulo %}{{ t('Reservar') }} · {{ s.ruta_nombre }}{% endblock %}
 
@@ -24,6 +24,7 @@
   <h2 id="titulo-salida" class="resumen-salida__ruta">{{ s.ruta_nombre }}</h2>
   <p>{{ s.fecha_hora_zarpe | fecha_larga | inicial_mayuscula }} · {{ t('zarpa a las {hora}', hora=fuerte(s.fecha_hora_zarpe | hora)) }} · {{ s.muelle_salida }}</p>
   {{ barra_cupos(s) }}
+  {{ mapa_asientos(s) }}
   {% if s.incluye_pernocte %}
     <p class="texto-suave">{{ t('Incluye una noche en casa de una familia anfitriona. La familia se asigna por turnos, para que todas reciban visitantes.') }}</p>
   {% endif %}

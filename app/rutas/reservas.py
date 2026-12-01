@@ -240,6 +240,7 @@ def ver(codigo):
         puede_reprogramar=modelo_reprogramacion.puede(datos),
         puede_resenar=modelo_resena.por_que_no(para_resena) is None,
         enlace_whatsapp=_whatsapp_del_turista(datos),
+        puede_mandar_correo=_se_puede_mandar_por_correo(datos),
     )
 
 
@@ -253,6 +254,42 @@ def _whatsapp_del_turista(datos):
                         muelle=datos["muelle_salida"])
     enlace = avisos.enlace_publico("reservas.ver", codigo=datos["codigo"])
     return whatsapp.enlace(f"{texto}\n{enlace}")
+
+
+# --- v2.20 (D-133): «Enviar a mi correo» -------------------------------------------------------
+
+def _se_puede_mandar_por_correo(datos):
+    """Con un correo guardado y una reserva que sigue en pie: por pagar (a tiempo), confirmada,
+    pagada o abordada, en una salida que no está suspendida ni cancelada."""
+    en_pie = datos["estado"] in ESTADOS_CON_BOLETO or (datos["estado"] == "pendiente_pago"
+                                                       and datos["vigente"])
+    return bool(datos["correo"]) and en_pie and datos["salida_estado"] not in ("suspendida",
+                                                                               "cancelada")
+
+
+def _clave_del_correo_de_la_reserva():
+    """El límite de envíos cuenta por reserva, no por IP: nadie llena de correos la bandeja del
+    titular, aunque cambie de red."""
+    return "correo:" + modelo_reserva.normalizar_codigo(request.view_args.get("codigo", ""))
+
+
+@bp.route("/reservas/<codigo>/correo", methods=["POST"])
+@limitador.limit(lambda: current_app.config["LIMITE_CORREOS_RESERVA"],
+                 key_func=_clave_del_correo_de_la_reserva)
+def mandar_correo(codigo):
+    """Manda la reserva al correo que ya tiene guardado, nunca a otro: el formulario no lleva
+    ningún correo, así la página no sirve para escribirle a cualquiera."""
+    datos = _reserva_o_404(codigo)
+    if not _tiene_acceso(datos["codigo"]):
+        return _pedir_acceso(datos)
+    if not _se_puede_mandar_por_correo(datos):
+        flash(t("Esta reserva no se puede enviar por correo."), "info")
+        return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
+    modelo_reserva.anotar_envio_por_correo(datos["id"], datos["codigo"], ip_cliente())
+    avisos.reserva_registrada(datos["codigo"], reenvio=True)
+    flash(t("Te enviamos tu reserva a {correo}. Si no la ves, revisa también la carpeta de spam.",
+            correo=datos["correo"]), "exito")
+    return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
 
 
 def _acceso_fallido(respuesta):

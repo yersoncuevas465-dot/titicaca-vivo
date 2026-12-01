@@ -43,6 +43,35 @@
   </label>
 {% endmacro %}
 
+{# v2.20 (D-133): los lugares de la lancha, como en una sala de cine: libres y ocupados. Vista
+   desde arriba, con la proa a la derecha y bancas de 4 con el pasillo al medio. Los asientos no
+   van numerados (al subir, cada uno elige dónde sentarse): se pintan tantos ocupados como lugares
+   vendidos, de la proa hacia atrás. Cada asiento es la misma silla (<symbol>) repetida con <use>,
+   así la página pesa poco. #}
+{% macro mapa_asientos(s, id='asientos') %}
+  {%- set cupo = s.cupo -%}
+  {%- set ocupados = [s.ocupados, cupo] | min -%}
+  {%- set columnas = (cupo + 3) // 4 -%}
+  {%- set fin = 24 + columnas * 32 -%}
+  {%- set ancho = fin + 56 -%}
+  <figure class="asientos">
+    <svg class="asientos__lancha" viewBox="0 0 {{ ancho }} 170" role="img" aria-label="{{ t('Lancha {lancha}: {ocupados} de {cupo} lugares ocupados, {libres} libres', lancha=s.embarcacion_nombre, ocupados=ocupados, cupo=cupo, libres=cupo - ocupados) }}">
+      <symbol id="{{ id }}-silla" viewBox="0 0 24 24"><rect x="1" y="1" width="6" height="22" rx="3"/><rect x="8" y="3" width="15" height="18" rx="4"/></symbol>
+      <path class="asientos__casco" d="M16 6H{{ fin }}C{{ fin + 28 }} 6 {{ ancho - 8 }} 57 {{ ancho - 6 }} 85C{{ ancho - 8 }} 113 {{ fin + 28 }} 164 {{ fin }} 164H16Q6 164 6 154V16Q6 6 16 6Z"/>
+      <path class="asientos__pasillo" d="M22 85H{{ fin - 10 }}"/>
+      <text class="asientos__proa" x="{{ fin + 20 }}" y="89" text-anchor="middle">{{ t('Proa') }}</text>
+      {%- for i in range(cupo) %}{% set c = columnas - 1 - i // 4 %}{% set r = i % 4 %}
+      <use href="#{{ id }}-silla" class="asiento{% if i < ocupados %} asiento--ocupado{% endif %}" x="{{ 22 + c * 32 }}" y="{{ 18 + r * 32 + (14 if r >= 2 else 0) }}" width="24" height="24"/>
+      {%- endfor %}
+    </svg>
+    <figcaption class="asientos__leyenda">
+      <span><span class="asientos__muestra asientos__muestra--ocupado" aria-hidden="true"></span>{{ t('Ocupado') }}</span>
+      <span><span class="asientos__muestra" aria-hidden="true"></span>{{ t('Libre') }}</span>
+      <span class="texto-suave">{{ t('Los asientos no van numerados: al subir eliges dónde sentarte.') }}</span>
+    </figcaption>
+  </figure>
+{% endmacro %}
+
 {# Clima a la hora del zarpe (Open-Meteo, servicios/clima.py). Es una referencia: lo que suspende
    una salida es la alerta oficial que registra el operador (RN-11). #}
 {% macro clima_zarpe(c, id='titulo-clima', para_personal=False) %}

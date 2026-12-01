@@ -31,6 +31,10 @@ en ningún archivo).
    En uno o dos minutos llega el correo de `reservas@titicacavivo.com` con el boleto en PDF. La primera
    vez revisen también Spam y Promociones. En **Resend → Emails** se ve cada envío y si se entregó.
 4. Ensayen una vez en la PC los pasos 1 a 9 de `USUARIOS_DEMO.txt`.
+5. (Opcional) Si quieren más salidas en un día de titicacavivo.com: como operador, **Salidas → Nueva
+   salida**. El sistema no deja poner la misma lancha, capitán o guía en dos salidas a la vez (RN-07):
+   para más salidas a la misma hora, antes el admin crea otro capitán (**Usuarios → Nuevo usuario**,
+   rol Capitán).
 
 ## El martes, 15 minutos antes
 
@@ -62,6 +66,9 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
 - **English**, arriba a la derecha: la portada, una salida y el formulario de reserva pasan al inglés.
 - **Modo oscuro** (v2.19): el botón de la luna, junto a English, pasa la página al modo oscuro y el
   del sol la devuelve; el navegador lo recuerda. El boleto y el mapa se ven igual en los dos modos.
+- **Los lugares de la lancha** (v2.20): en una salida, bajo «Lugares», la lancha vista desde arriba
+  como la sala de un cine, con los asientos ocupados y los libres. Si alguien pregunta: los asientos
+  no se eligen porque en las lanchas del lago cada uno se sienta donde quiere (D-133).
 
 ### 2. Reservar, pagar y la cuenta de cliente (Kemelly)
 
@@ -74,6 +81,8 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
     verificar el pago llega el segundo, con el boleto en PDF.
   - En su reserva ya se ve el QR de Yape para pagar escaneándolo, y «Enviar por WhatsApp» le manda la
     reserva a quien elija.
+  - **«Enviar a mi correo»** (v2.20), en la misma reserva: se la vuelve a mandar, con el boleto en PDF
+    si ya lo tiene. Solo va al correo que la reserva tiene guardado, hasta 3 veces por hora.
   - En la PC el mismo correo aparece en la ventana de INICIAR.bat (`[CORREO SIMULADO]`).
 - **Cuenta de cliente** (v2.14): «Entrar» → «Crear cuenta». Con la cuenta abierta, el formulario de
   reserva ya trae sus datos y la reserva queda en «Mis reservas».
@@ -92,7 +101,7 @@ Las mismas tres partes del video: cada una se sostiene sola, así que pueden cam
   correo llegando. Lo mismo al rechazar un pago: le llega el motivo.
 - Admin: **Bitácora** (quién hizo qué, cuándo y desde qué IP; las acciones de los clientes salen con
   nombre), **Indicadores** y **Respaldos**.
-- Calidad: `pytest` (951 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
+- Calidad: `pytest` (962 pruebas, 3 a 4 minutos: mejor mostrar el resultado ya corrido),
   `ruff check .` y la prueba mutante (`pytest -v -s tests/test_mutante.py`).
 - En internet: https://titicacavivo.com con su candado, `/salud`, y el panel del operador con las
   salidas de las próximas dos semanas.
