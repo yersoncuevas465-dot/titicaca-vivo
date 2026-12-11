@@ -208,3 +208,19 @@ def test_ob15_cada_traduccion_nueva_es_de_un_texto_que_existe_y_conserva_sus_mar
     for clave, traducido in diccionario.items():
         assert clave in textos_en.EN, clave
         assert set(re.findall(r"\{\w+\}", clave)) == set(re.findall(r"\{\w+\}", traducido)), clave
+
+
+@pytest.mark.parametrize(("diccionario", "patrones"),
+                         [(textos_fr.FR, textos_fr.PATRONES), (textos_pt.PT, textos_pt.PATRONES)],
+                         ids=["frances", "portugues"])
+def test_ob15_frances_y_portugues_estan_completos_con_las_marcas_del_ingles(diccionario, patrones):
+    """v2.22: el francés y el portugués tienen todas las frases del inglés, cada una con las mismas
+    {marcas}, y los mismos patrones con los mismos {0}, {1}: ya nada les sale en inglés."""
+    marcas = re.compile(r"\{\w*\}")
+    assert sorted(set(textos_en.EN) - set(diccionario)) == []
+    assert sorted(set(diccionario) - set(textos_en.EN)) == []
+    for clave, ingles in textos_en.EN.items():
+        assert set(marcas.findall(diccionario[clave])) == set(marcas.findall(ingles)), clave
+    assert [p.pattern for p, _ in patrones] == [p.pattern for p, _ in textos_en.PATRONES]
+    for (patron, plantilla), (_, ingles) in zip(patrones, textos_en.PATRONES, strict=True):
+        assert set(marcas.findall(plantilla)) == set(marcas.findall(ingles)), patron.pattern

@@ -59,7 +59,7 @@ def test_el_peso_cuenta_las_imagenes_de_fondo_del_css(cliente):
     assert peso_de(cliente, "/") > solo_html + sum(len(cliente.get(f).get_data()) for f in fondos)
 
 
-@pytest.mark.parametrize("idioma", ["es", "en"])
+@pytest.mark.parametrize("idioma", ["es", "en", "fr", "pt"])   # v2.22: los cuatro idiomas
 def test_paginas_del_turista_pesan_100_kb_o_menos(cliente, idioma, capsys):
     cliente.get(f"/idioma/{idioma}")
     pesos = {url: peso_de(cliente, url) for url in PUBLICAS}
