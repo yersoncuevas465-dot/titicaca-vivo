@@ -51,6 +51,8 @@ INSERT INTO comunidad (id, nombre, slug, distrito, provincia, idioma_originario,
 (6, 'Ticonata', 'ticonata', 'Capachica', 'Puno', 'quechua', 'sin_senal', NULL,
  'Pequeña isla frente a la península de Capachica con turismo vivencial a cargo de la comunidad.',
  'Foto: Titico · Dominio público · Wikimedia Commons', -15.648472, -69.787722, 1, 1);
+-- v2.21: los Uros hablan aimara, pero son el pueblo Uro (observación de una compañera).
+UPDATE comunidad SET pueblo = 'Uro' WHERE slug = 'uros';
 -- Fotos (D-49): miniaturas de Wikimedia Commons convertidas a WebP; créditos en docs/creditos-imagenes.md.
 -- Coordenadas (D-38): Amantaní, Taquile y Ticonata según Wikipedia; Uros cerca de Chullune;
 -- Llachón y Luquina Chico APROXIMADAS (por confirmar en OpenStreetMap). El mapa es esquemático.
@@ -113,6 +115,22 @@ INSERT INTO ruta (id, codigo, nombre, descripcion, duracion_horas, incluye_perno
 (4, 'LLA-VIV',     'Llachón vivencial',            '2 días y 1 noche en Llachón, con parada en los Uros.', 31.5, 1, 'Muelle de Puno', 1),
 (5, 'URO-LUQ',     'Uros y Luquina Chico',         'Día completo: Uros y la comunidad aimara de Luquina Chico.', 8.0, 0, 'Muelle de Puno', 1);
 
+-- v2.21: qué incluye el precio de cada ruta, una cosa por línea (por confirmar con la agencia;
+-- se cambia en el panel, Catálogos > Rutas).
+UPDATE ruta SET incluye = CONCAT_WS('\n', IF(incluye_pernocte, 'Transporte en lancha los dos días', 'Transporte en lancha, ida y vuelta'),
+                                    'Capitán con licencia y chaleco salvavidas'),
+                no_incluye = 'Paseo en balsa de totora (se paga en la isla)';
+UPDATE ruta SET incluye = CONCAT(incluye, '\nVisita a una isla flotante y a sus familias'),
+                no_incluye = CONCAT(no_incluye, '\nComidas, bebidas y artesanías') WHERE codigo = 'URO-MD';
+UPDATE ruta SET incluye = CONCAT(incluye, '\nVisita a los Uros y a Taquile\nAlmuerzo comunitario en Taquile'),
+                no_incluye = CONCAT(no_incluye, '\nBebidas y artesanías') WHERE codigo = 'URO-TAQ';
+UPDATE ruta SET incluye = CONCAT(incluye, '\nVisita a los Uros, Amantaní y Taquile\nUna noche en casa de una familia de Amantaní\nCena y desayuno con la familia'),
+                no_incluye = CONCAT(no_incluye, '\nAlmuerzos, bebidas y artesanías') WHERE codigo = 'URO-AMA-TAQ';
+UPDATE ruta SET incluye = CONCAT(incluye, '\nVisita a los Uros y a Llachón\nUna noche en casa de una familia de Llachón\nCena y desayuno con la familia'),
+                no_incluye = CONCAT(no_incluye, '\nAlmuerzos, bebidas y artesanías') WHERE codigo = 'LLA-VIV';
+UPDATE ruta SET incluye = CONCAT(incluye, '\nVisita a los Uros y a Luquina Chico'),
+                no_incluye = CONCAT(no_incluye, '\nAlmuerzo, bebidas y artesanías') WHERE codigo = 'URO-LUQ';
+
 -- ---------------------------------------------------------------------
 -- 7. ruta_parada (orden de visita; es_pernocte = dónde se duerme)
 -- ---------------------------------------------------------------------
@@ -143,7 +161,8 @@ INSERT INTO tipo_pasajero (id, codigo, nombre, edad_minima, edad_maxima) VALUES
 (2, 'adulto_extranjero', 'Adulto extranjero', 18, NULL),
 (3, 'estudiante',        'Estudiante (con carné)', 12, 30),
 (4, 'nino',              'Niño o niña',        3, 11),
-(5, 'adulto_mayor',      'Adulto mayor',      60, NULL);
+(5, 'adulto_mayor',      'Adulto mayor',      60, NULL),
+(6, 'infante',           'Menor de 3 años',    0, 2);      -- v2.21: viaja gratis con un adulto
 
 -- ---------------------------------------------------------------------
 -- 10. tarifa (soles; precios de ejemplo por confirmar con Giant Trip)
@@ -167,7 +186,10 @@ INSERT INTO tarifa (ruta_id, tipo_pasajero_id, precio_base, vigente_desde, vigen
 (4, 1, 140.00, '2025-07-01', NULL), (4, 2, 200.00, '2025-07-01', NULL), (4, 3, 110.00, '2025-07-01', NULL),
 (4, 4,  70.00, '2025-07-01', NULL), (4, 5, 110.00, '2025-07-01', NULL),
 (5, 1,  90.00, '2025-07-01', NULL), (5, 2, 130.00, '2025-07-01', NULL), (5, 3,  70.00, '2025-07-01', NULL),
-(5, 4,  45.00, '2025-07-01', NULL), (5, 5,  70.00, '2025-07-01', NULL);
+(5, 4,  45.00, '2025-07-01', NULL), (5, 5,  70.00, '2025-07-01', NULL),
+-- menores de 3 años: gratis en todas las rutas (v2.21)
+(1, 6, 0.00, '2025-01-01', NULL), (2, 6, 0.00, '2025-01-01', NULL), (3, 6, 0.00, '2025-07-01', NULL),
+(4, 6, 0.00, '2025-07-01', NULL), (5, 6, 0.00, '2025-07-01', NULL);
 
 -- ---------------------------------------------------------------------
 -- 11. salida · 14 salidas: 4 pasadas, 1 cancelada (ayer), 3 de HOY,

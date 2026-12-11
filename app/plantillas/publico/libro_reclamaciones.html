@@ -13,7 +13,7 @@
     <p class="texto-suave">{{ proveedor }}</p>
   </div>
 </div>
-{% if idioma_actual() == 'en' %}<p class="aviso aviso--info">{{ t('Este formulario está en español, como el libro de reclamaciones del Perú.') }}</p>{% endif %}
+{% if idioma_actual() != 'es' %}<p class="aviso aviso--info">{{ t('Este formulario está en español, como el libro de reclamaciones del Perú.') }}</p>{% endif %}
 
 <div lang="es">
   <p>Conforme al Código de Protección y Defensa del Consumidor (Ley N.º 29571), contamos con un Libro de

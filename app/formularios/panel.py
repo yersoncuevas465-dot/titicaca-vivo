@@ -103,6 +103,12 @@ class FormularioAlerta(FormularioBase):
     fuente = SelectField("Fuente", choices=[("SENAMHI", "SENAMHI"),
                                             ("Capitania", "Capitanía de Puerto"),
                                             ("Agencia", "Agencia"), ("Comunidad", "Comunidad")])
+    enlace = StringField("Enlace al aviso oficial (opcional)", filters=[_sin_espacios],
+                         validators=[Optional(), Length(max=300)],
+                         render_kw={"inputmode": "url", "placeholder": "https://www.senamhi.gob.pe/..."},
+                         description="La dirección del aviso en la página de SENAMHI o de la "
+                                     "Capitanía. Vacío: se enlaza la página de avisos de la "
+                                     "fuente.")
     comunidad_id = SelectField("Lugar", coerce=int, validate_choice=False)
     vigente_desde = DateTimeLocalField("Rige desde", format="%Y-%m-%dT%H:%M",
                                        validators=[InputRequired("Elige desde cuándo rige.")])

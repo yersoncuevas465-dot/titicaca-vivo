@@ -12,6 +12,7 @@
   <dl class="datos">
     {% if config.YAPE_NUMERO %}<div><dt>Yape</dt><dd>{{ config.YAPE_NUMERO }}</dd></div>{% endif %}
     {% if config.PLIN_NUMERO %}<div><dt>Plin</dt><dd>{{ config.PLIN_NUMERO }}</dd></div>{% endif %}
+    {% if config.BANCO_DATOS %}<div><dt>{{ t('Transferencia') }}</dt><dd>{{ config.BANCO_DATOS }}</dd></div>{% endif %}
     {% if config.TITULAR_COBRO %}<div><dt>{{ t('A nombre de') }}</dt><dd>{{ config.TITULAR_COBRO }}</dd></div>{% endif %}
   </dl>
   {% if hay_qr('yape') or hay_qr('plin') %}
@@ -31,7 +32,7 @@
     {{ f.csrf_token }}
     {{ opciones(f.metodo) }}
     {{ campo(f.monto) }}
-    {{ campo(f.numero_operacion, ayuda=t('Lo ves en el comprobante de Yape o Plin.')) }}
+    {{ campo(f.numero_operacion, ayuda=t('Lo ves en el comprobante de Yape, de Plin o de tu banco.')) }}
     {{ f.enviar(class_='boton boton--ancho') }}
   </form>
 </section>

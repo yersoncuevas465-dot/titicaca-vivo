@@ -3,7 +3,11 @@ devolución. Reprogramar actualiza la MISMA reserva (D-04, S-22): el código, lo
 precios y el boleto siguen valiendo. La devolución se registra; el reembolso es a mano (D-11).
 """
 
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
 import pymysql
+from flask import current_app
 
 from app import bd
 from app.modelos import (
@@ -20,11 +24,31 @@ from app.modelos.salida import contar_ocupados
 ESTADOS_QUE_REPROGRAMAN = ("pendiente_pago", "confirmada", "pagada")
 
 
+def plazo_para_pedir(fecha_hora_zarpe):
+    """v2.21: hasta cuándo se puede reprogramar o pedir la devolución de una salida suspendida
+    (DIAS_PEDIR_DEVOLUCION días después de la fecha del viaje, al final de ese día)."""
+    dias = current_app.config["DIAS_PEDIR_DEVOLUCION"]
+    return datetime.combine(fecha_hora_zarpe.date() + timedelta(days=dias), datetime.max.time())
+
+
+def plazo_para_devolver(pedida_en):
+    """v2.21: hasta cuándo tiene la agencia para devolver el dinero (DIAS_DEVOLVER días)."""
+    return pedida_en + timedelta(days=current_app.config["DIAS_DEVOLVER"])
+
+
+def _ahora():
+    return datetime.now(ZoneInfo(current_app.config["ZONA_HORARIA"])).replace(tzinfo=None)
+
+
 def puede(reserva):
-    """True si la reserva (de buscar_por_codigo) puede reprogramar o pedir la devolución."""
+    """True si la reserva (de buscar_por_codigo) puede reprogramar o pedir la devolución.
+    v2.21: hasta DIAS_PEDIR_DEVOLUCION días después de la fecha de su viaje."""
+    a_tiempo = (reserva.get("fecha_hora_zarpe") is None
+                or _ahora() <= plazo_para_pedir(reserva["fecha_hora_zarpe"]))
     return (reserva["salida_estado"] == "suspendida"
             and reserva["estado"] in ESTADOS_QUE_REPROGRAMAN
-            and (reserva["estado"] != "pendiente_pago" or bool(reserva["vigente"])))
+            and (reserva["estado"] != "pendiente_pago" or bool(reserva["vigente"]))
+            and a_tiempo)
 
 
 def opciones(codigo):
@@ -110,7 +134,7 @@ def reprogramar(codigo, salida_nueva_id, ip=None):
             vieja, nueva = salidas.get(reserva["salida_id"]), salidas.get(salida_nueva_id)
             if reserva["salida_id"] != vieja_id or not puede({
                     "salida_estado": vieja["estado"], "estado": reserva["estado"],
-                    "vigente": reserva["vigente"]}):
+                    "vigente": reserva["vigente"], "fecha_hora_zarpe": vieja["fecha_hora_zarpe"]}):
                 raise EstadoNoPermite("Esta reserva no se puede reprogramar: su salida no está "
                                       "suspendida o la reserva ya no está activa.")
             if (nueva is None or nueva["id"] == vieja["id"] or nueva["ruta_id"] != vieja["ruta_id"]
@@ -199,16 +223,19 @@ def pedir_devolucion(codigo, ip=None):
     with bd.transaccion(lectura_actual=True) as cur:
         ids = _bloquear_reserva(cur, codigo)
         # Devuelve la salida con lectura compartida (mismo orden que el resto: salida y reserva).
-        cur.execute("SELECT estado, motivo_estado FROM salida WHERE id = %s LOCK IN SHARE MODE",
-                    (ids["salida_id"],))
+        cur.execute("SELECT estado, motivo_estado, fecha_hora_zarpe FROM salida "
+                    "WHERE id = %s LOCK IN SHARE MODE", (ids["salida_id"],))
         salida = cur.fetchone()
         # Devuelve la reserva BLOQUEADA, con su estado y si su plazo sigue vigente.
         cur.execute("SELECT id, estado, (vence_en > NOW()) AS vigente FROM reserva "
                     "WHERE id = %s FOR UPDATE", (ids["id"],))
         reserva = cur.fetchone()
         if not puede({"salida_estado": salida["estado"], "estado": reserva["estado"],
-                      "vigente": reserva["vigente"]}):
-            raise EstadoNoPermite("La devolución se pide cuando la salida está suspendida.")
+                      "vigente": reserva["vigente"],
+                      "fecha_hora_zarpe": salida["fecha_hora_zarpe"]}):
+            raise EstadoNoPermite("La devolución se pide cuando la salida está suspendida, hasta "
+                                  f"{current_app.config['DIAS_PEDIR_DEVOLUCION']} días después "
+                                  "de la fecha del viaje.")
         # Devuelve lo pagado y verificado de la reserva (eso es lo que se devuelve).
         cur.execute("SELECT COALESCE(SUM(monto), 0) AS pagado FROM pago "
                     "WHERE reserva_id = %s AND estado = 'verificado'", (reserva["id"],))
@@ -240,6 +267,8 @@ def devoluciones_pendientes(actor):
         """
         SELECT b.registro_id AS reserva_id, b.creado_en, r.codigo, t.nombres, t.apellidos,
                t.telefono, t.correo,
+               b.creado_en + INTERVAL %s DAY AS devolver_hasta,
+               (NOW() > b.creado_en + INTERVAL %s DAY) AS atrasada,
                COALESCE((SELECT SUM(p.monto) FROM pago p
                          WHERE p.reserva_id = r.id AND p.estado = 'verificado'), 0) AS pagado
         FROM bitacora b
@@ -251,8 +280,30 @@ def devoluciones_pendientes(actor):
                             AND b2.tabla_afectada = 'reserva'
                             AND b2.registro_id = b.registro_id)
         ORDER BY b.creado_en
-        """
+        """,
+        (current_app.config["DIAS_DEVOLVER"], current_app.config["DIAS_DEVOLVER"]),
     )
+
+
+def devolucion_de(reserva_id):
+    """v2.21: la devolución que pidió esta reserva (para mostrarle al turista hasta cuándo se le
+    devuelve), o None. {pedida_en, monto, atendida_en, devolver_hasta}"""
+    # Devuelve la fecha y el monto de la devolución pedida y, si ya se atendió, cuándo.
+    fila = bd.consultar_uno(
+        """
+        SELECT MAX(CASE WHEN accion = 'devolucion_solicitada' THEN creado_en END) AS pedida_en,
+               MAX(CASE WHEN accion = 'devolucion_solicitada'
+                        THEN JSON_VALUE(detalle, '$.monto_verificado') END) AS monto,
+               MAX(CASE WHEN accion = 'devolucion_atendida' THEN creado_en END) AS atendida_en
+        FROM bitacora
+        WHERE tabla_afectada = 'reserva' AND registro_id = %s
+          AND accion IN ('devolucion_solicitada', 'devolucion_atendida')
+        """,
+        (reserva_id,),
+    )
+    if fila is None or fila["pedida_en"] is None:
+        return None
+    return {**fila, "devolver_hasta": plazo_para_devolver(fila["pedida_en"])}
 
 
 def atender_devolucion(actor, reserva_id, nota, ip=None):

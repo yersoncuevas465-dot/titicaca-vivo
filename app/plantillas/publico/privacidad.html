@@ -5,7 +5,7 @@
 {% block contenido %}
 <article class="legal" aria-labelledby="titulo-legal">
   <h1 id="titulo-legal">{{ t('Política de privacidad') }}</h1>
-  {% if idioma_actual() == 'en' %}<p class="aviso aviso--info">{{ t('Este texto solo está en español.') }}</p>{% endif %}
+  {% if idioma_actual() != 'es' %}<p class="aviso aviso--info">{{ t('Este texto solo está en español.') }}</p>{% endif %}
   <div lang="es">
     <p class="texto-suave">Cómo cuidamos los datos que nos das al reservar o al escribirnos, según la
       Ley N.º 29733 de Protección de Datos Personales del Perú.</p>

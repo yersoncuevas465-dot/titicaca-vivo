@@ -576,6 +576,7 @@ def _pagina_pagos(errores=None, codigo_http=200, errores_devolucion=None):
         errores=errores or {}, puede_revisar=current_user.rol == "operador",
         devoluciones=modelo_reprogramacion.devoluciones_pendientes(current_user),
         errores_devolucion=errores_devolucion or {},
+        dias_devolver=current_app.config["DIAS_DEVOLVER"],          # v2.21
     ), codigo_http
 
 

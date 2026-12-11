@@ -185,7 +185,13 @@ def sin_cache(vista):
 
 
 def agregar_cabeceras(respuesta):
-    respuesta.headers["Content-Security-Policy"] = POLITICA_CONTENIDO
+    politica = POLITICA_CONTENIDO
+    # v2.21: la página que lleva el botón «Pagar con tarjeta o PayPal» deja que ese formulario
+    # termine en la página de pago de PayPal (y solo esa página, solo ese destino).
+    destinos = g.get("formularios_hacia")
+    if destinos:
+        politica = politica.replace("form-action 'self'", f"form-action 'self' {destinos}")
+    respuesta.headers["Content-Security-Policy"] = politica
     respuesta.headers["X-Frame-Options"] = "DENY"
     respuesta.headers["X-Content-Type-Options"] = "nosniff"
     respuesta.headers["Referrer-Policy"] = "same-origin"

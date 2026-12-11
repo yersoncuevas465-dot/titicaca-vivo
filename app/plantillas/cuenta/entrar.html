@@ -2,6 +2,7 @@
 {% from "macros.html" import campo, resumen_errores %}
 {% from "autenticacion/_acceso.html" import panel_marca %}
 {% block titulo %}{{ t('Entra a tu cuenta') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/cuenta.css') }}">{% endblock %}
 
 {% block contenido %}
 <div class="acceso">

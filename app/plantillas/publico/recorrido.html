@@ -31,9 +31,9 @@
   {% for c in capitulos %}
   <section class="capitulo" id="capitulo-{{ c.slug }}" data-lugar="{{ c.slug }}" aria-labelledby="nombre-{{ c.slug }}">
     <div class="capitulo__pegado">
-      <p class="capitulo__numero">{{ '%02d' | format(loop.index) }} / {{ '%02d' | format(loop.length) }} · {{ c.idioma_originario | idioma }}</p>
+      <p class="capitulo__numero">{{ '%02d' | format(loop.index) }} / {{ '%02d' | format(loop.length) }} · {{ c | lengua }}</p>
       <h2 class="capitulo__nombre" id="nombre-{{ c.slug }}">{{ c.nombre }}</h2>
-      <p class="capitulo__frase">{% if c.frase %}{{ t(c.frase) }}{% else %}{{ c.descripcion }}{% endif %}</p>
+      <p class="capitulo__frase">{% if c.frase %}{{ t(c.frase) }}{% else %}{{ t(c.descripcion) }}{% endif %}</p>
       <ul class="capitulo__datos">
         {%- if c.minutos_visita %}{% set visita %}{% if c.minutos_visita < 60 %}{{ c.minutos_visita }} min{% else %}{{ (c.minutos_visita / 60) | duracion }}{% endif %}{% endset %}<li>{{ t('Visita de {duracion}', duracion=visita) }}</li>{% endif %}
         {%- if c.noche %}<li>{{ t('Noche con una familia anfitriona') }}</li>{% else %}<li>{{ t('Visita de día') }}</li>{% endif %}

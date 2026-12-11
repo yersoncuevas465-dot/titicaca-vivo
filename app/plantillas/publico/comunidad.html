@@ -11,10 +11,10 @@
   <div class="dos-columnas">
     {{ imagen_comunidad(c, 'foto--grande') }}
     <div>
-      {% if c.descripcion %}<p class="detalle__texto">{{ c.descripcion }}</p>{% endif %}
+      {% if c.descripcion %}<p class="detalle__texto">{{ t(c.descripcion) }}</p>{% endif %}
       <dl class="datos">
         <div><dt>{{ t('Distrito') }}</dt><dd>{{ c.distrito }} ({{ c.provincia }})</dd></div>
-        <div><dt>{{ t('Idioma originario') }}</dt><dd>{{ c.idioma_originario | idioma }}</dd></div>
+        <div><dt>{{ t('Idioma originario') }}</dt><dd>{{ c | lengua }}</dd></div>
         <div><dt>{{ t('Señal de celular') }}</dt><dd>{{ c.senal | senal }}</dd></div>
         <div><dt>{{ t('Artesanía') }}</dt><dd>{% if talleres == 1 %}{{ t('1 familia ofrece taller textil') }}{% elif talleres %}{{ t('{n} familias ofrecen taller textil', n=talleres) }}{% else %}{{ t('Pregunta en la visita') }}{% endif %}</dd></div>
       </dl>

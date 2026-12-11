@@ -62,9 +62,11 @@
       {% for s in salidas %}{{ tarjeta_salida(s) }}{% endfor %}
     </ul>
   {% elif codigo_ruta %}
-    <p class="aviso aviso--info">{{ t('No hay salidas para esta fecha y esta ruta. Prueba con otro día.') }}</p>
+    <p class="aviso aviso--info">{{ t('No hay salidas para esta fecha y esta ruta. Prueba con otro día.') }}
+      {% if proximo %}<a href="{{ url_for('publico.salidas', fecha=proximo.isoformat(), ruta=codigo_ruta) }}">{{ t('La próxima es el {fecha} →', fecha=proximo | fecha_corta) }}</a>{% endif %}</p>
   {% else %}
-    <p class="aviso aviso--info">{{ t('No hay salidas para esta fecha. Prueba con otro día.') }}</p>
+    <p class="aviso aviso--info">{{ t('No hay salidas para esta fecha. Prueba con otro día.') }}
+      {% if proximo %}<a href="{{ url_for('publico.salidas', fecha=proximo.isoformat()) }}">{{ t('La próxima es el {fecha} →', fecha=proximo | fecha_corta) }}</a>{% endif %}</p>
   {% endif %}
 </section>
 {% endblock %}

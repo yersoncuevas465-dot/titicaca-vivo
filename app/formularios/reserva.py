@@ -19,7 +19,9 @@ from wtforms import (
 )
 from wtforms.validators import DataRequired, Length, Optional, Regexp, ValidationError
 
-TIPOS_DOCUMENTO = [("DNI", "DNI"), ("CE", "Carné de extranjería"), ("PASAPORTE", "Pasaporte")]
+# v2.21: la cédula o el DNI de otro país (observación de un compañero)
+TIPOS_DOCUMENTO = [("DNI", "DNI (Perú)"), ("CE", "Carné de extranjería (Perú)"),
+                   ("CEDULA", "Cédula o DNI de otro país"), ("PASAPORTE", "Pasaporte")]
 SIN_ELEGIR = (0, "— Elige —")
 
 
@@ -72,6 +74,8 @@ class FormularioReserva(FlaskForm):
     titular_viaja = BooleanField("Yo también viajo", default=True)
     titular_tipo_pasajero_id = SelectField("Tu tipo de pasajero", coerce=int, validate_choice=False)
     acompanantes = FieldList(FormField(FormularioPasajero), min_entries=0, max_entries=9)
+    # v2.21: las opciones las pone la ruta (metodos_de_pago): la tarjeta o PayPal y la
+    # transferencia aparecen solo si la agencia las configuró
     metodo_pago = RadioField(
         "¿Cómo vas a pagar?",
         choices=[("yape", "Yape"), ("plin", "Plin"), ("muelle", "En el muelle, antes de subir")],
@@ -110,9 +114,19 @@ class FormularioMiReserva(FlaskForm):
     enviar = SubmitField("Ver mi reserva")
 
 
+class FormularioOlvideCodigo(FlaskForm):
+    """v2.21 (observación de un compañero): recuperar el código con el correo o el celular."""
+
+    contacto = StringField("Correo o celular que dejaste al reservar", filters=[_sin_espacios],
+                           validators=[DataRequired("Escribe tu correo o tu celular."),
+                                       Length(max=120)],
+                           render_kw={"autocomplete": "email", "maxlength": 120})
+    enviar = SubmitField("Enviarme mis códigos")
+
+
 class FormularioPago(FlaskForm):
     metodo = RadioField("¿Con qué pagaste?", choices=[("yape", "Yape"), ("plin", "Plin")],
-                        validators=[DataRequired("Elige Yape o Plin.")])
+                        validators=[DataRequired("Elige Yape, Plin o transferencia.")])
     monto = StringField("Monto pagado (S/)", filters=[_sin_espacios],
                         validators=[DataRequired("Escribe el monto.")],
                         render_kw={"inputmode": "decimal"})

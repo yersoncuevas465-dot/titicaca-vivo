@@ -37,35 +37,30 @@
   </svg>
   <div class="portada__contenido">
     <p class="portada__antetitulo">{{ t('Puno · Lago Titicaca · {altura} m', altura=contador(3812)) }}</p>
-    {# Una palabra del título va seguida de una píldora con la foto de la portada. El título se
-       parte después de traducirlo: en inglés la píldora cae en el mismo lugar («the lake»). #}
-    {% set palabras = t('Vive el lago con las comunidades que lo habitan').split(' ') %}
-    <h1 id="titulo-portada">{{ palabras[:3] | join(' ') }} {% if portada %}<span class="pildora"><img src="{{ estatico(foto_comunidad(portada.slug)) }}" alt="" width="640" height="400" decoding="async"></span>{% endif %} {{ palabras[3:] | join(' ') }}</h1>
+    <h1 id="titulo-portada">{{ t('Vive el lago con las comunidades que lo habitan') }}</h1>
     <p class="portada__texto">{{ t('Elige tu salida en lancha, reserva tu lugar y duerme en casa de una familia anfitriona.') }}</p>
     <p class="portada__acciones"><a class="boton boton--claro" href="{{ url_for('publico.salidas') }}">{{ t('Ver todas las salidas') }}</a>
       <a class="boton boton--contorno" href="#titulo-rutas">{{ t('El lago y sus rutas') }}</a></p>
   </div>
+  <form class="tarjeta buscador" method="get" action="{{ url_for('publico.salidas') }}" aria-labelledby="titulo-buscador">
+    <h2 id="titulo-buscador" class="buscador__titulo">{{ t('Busca tu salida') }}</h2>
+    <div class="buscador__campos">
+      <div class="campo">
+        <label class="campo__etiqueta" for="buscar-fecha">{{ t('¿Qué día?') }}</label>
+        <input class="campo__control" type="date" id="buscar-fecha" name="fecha"
+               value="{{ hoy.isoformat() }}" min="{{ hoy.isoformat() }}">
+      </div>
+      <div class="campo">
+        <label class="campo__etiqueta" for="buscar-ruta">{{ t('Ruta') }}</label>
+        <select class="campo__control" id="buscar-ruta" name="ruta">
+          <option value="">{{ t('Todas las rutas') }}</option>
+          {% for r in rutas %}<option value="{{ r.codigo }}">{{ r.nombre }}</option>{% endfor %}
+        </select>
+      </div>
+      <button class="boton" type="submit">{{ t('Buscar salidas') }}</button>
+    </div>
+  </form>
 </section>
-
-<form class="tarjeta buscador" method="get" action="{{ url_for('publico.salidas') }}" aria-labelledby="titulo-buscador">
-  <h2 id="titulo-buscador" class="buscador__titulo">{{ t('Busca tu salida') }}</h2>
-  <div class="buscador__campos">
-    <div class="campo">
-      <label class="campo__etiqueta" for="buscar-fecha">{{ t('¿Qué día?') }}</label>
-      <input class="campo__control" type="date" id="buscar-fecha" name="fecha"
-             value="{{ hoy.isoformat() }}" min="{{ hoy.isoformat() }}">
-    </div>
-    <div class="campo">
-      <label class="campo__etiqueta" for="buscar-ruta">{{ t('Ruta') }}</label>
-      <select class="campo__control" id="buscar-ruta" name="ruta">
-        <option value="">{{ t('Todas las rutas') }}</option>
-        {% for r in rutas %}<option value="{{ r.codigo }}">{{ r.nombre }}</option>{% endfor %}
-      </select>
-    </div>
-    <button class="boton" type="submit">{{ t('Buscar salidas') }}</button>
-  </div>
-  <p class="buscador__pie"><a href="{{ url_for('publico.salidas') }}">{{ t('Ver todas las salidas') }}</a></p>
-</form>
 
 {# Lo que cuida la agencia en cada viaje: íconos SVG propios (sin archivos extra ni CDN) #}
 <section class="bloque" aria-labelledby="titulo-servicios">
@@ -84,7 +79,7 @@
     <li class="servicio">
       <svg class="servicio__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
       <h3>{{ t('Paga como prefieras') }}</h3>
-      <p>{{ t('Yape, Plin o en el muelle, antes de subir a la lancha.') }}</p>
+      <p>{% if pago_en_linea() %}{{ t('Yape, Plin, tarjeta o PayPal desde cualquier país, o en el muelle antes de subir.') }}{% else %}{{ t('Yape, Plin o en el muelle, antes de subir a la lancha.') }}{% endif %}</p>
     </li>
     <li class="servicio">
       <svg class="servicio__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1M7.5 19h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.3 1.7A2.7 2.7 0 0 0 7.5 19z"/></svg>
@@ -98,7 +93,7 @@
     </li>
     <li class="servicio">
       <svg class="servicio__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5h11a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zM18 8.5h2a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1h-1v3l-4-3h-4"/></svg>
-      <h3>{{ t('En español e inglés') }}</h3>
+      <h3>{{ t('En cuatro idiomas') }}</h3>
       <p>{{ t('Toda la reserva en tu idioma, desde el celular y aunque la señal sea débil.') }}</p>
     </li>
   </ul>{% endfilter %}
@@ -145,7 +140,7 @@
 <section class="bloque" aria-labelledby="titulo-hoy">
   <h2 id="titulo-hoy">{{ t('Salidas de hoy') }} <span class="texto-suave">· {{ hoy | fecha_larga }}</span></h2>
   {% if salidas %}
-    <ul class="lista-limpia salidas" data-cursor="{{ t('Zarpar') }}">
+    <ul class="lista-limpia salidas" data-cursor>
       {% for s in salidas %}{{ tarjeta_salida(s) }}{% endfor %}
     </ul>
   {% else %}
@@ -161,15 +156,17 @@
   <h2 id="titulo-rutas">{{ t('El lago y sus rutas') }}</h2>
   {% filter compacto %}<ul class="lista-limpia rutas-tarjetas">
     {% for r in rutas %}
-      <li class="ruta-tarjeta" data-cursor="{{ t('Zarpar') }}">
+      <li class="ruta-tarjeta" data-cursor>
         {% if r.foto %}{{ imagen_comunidad(r.foto, 'foto--tarjeta') }}{% endif %}
         <div class="ruta-tarjeta__cuerpo">
           <h3 class="ruta-tarjeta__nombre"><a class="enlace-tarjeta" href="{{ url_for('publico.salidas', ruta=r.codigo) }}">{{ r.nombre }}</a></h3>
+          {% if r.aviso %}<p class="ruta-tarjeta__alerta">⚠ {% if r.aviso.suspendida %}{{ t('Suspendida por {motivo} hasta el {fecha}', motivo=r.aviso.tipo | tipo_alerta | lower, fecha=r.aviso.vigente_hasta | fecha_hora) }}{% else %}{{ t('Alerta {nivel} por {tipo} hasta el {fecha}: sus salidas pueden suspenderse.', nivel=r.aviso.nivel | nivel_alerta | lower, tipo=r.aviso.tipo | tipo_alerta | lower, fecha=r.aviso.vigente_hasta | fecha_hora) }}{% endif %}</p>{% endif %}
           {% if r.paradas %}<p class="ruta-tarjeta__paradas">{{ r.paradas | map(attribute='nombre') | join(' → ') }}</p>{% endif %}
           <ul class="lista-limpia ruta-tarjeta__datos">
             <li>{{ r.duracion_horas | duracion }}</li>
             {% if r.incluye_pernocte %}<li>{{ t('incluye una noche con una familia') }}</li>{% endif %}
           </ul>
+          {% if r.incluye %}<p class="ruta-tarjeta__incluye"><span>{{ t('Incluye:') }}</span> {{ r.incluye | lineas | join(' · ') }}</p>{% endif %}
           <p class="ruta-tarjeta__pie">
             {% if r.desde %}<span>{{ t('Adulto desde') }} <strong>{{ r.desde | soles }}</strong> {{ t('por persona') }}</span>{% endif %}
             <span class="ruta-tarjeta__ver" aria-hidden="true">{{ t('Ver salidas') }} →</span>
@@ -178,6 +175,7 @@
       </li>
     {% endfor %}
   </ul>{% endfilter %}
+  <p><a href="{{ url_for('publico.experiencias') }}#titulo-precios-rutas">{{ t('Compara los precios y qué incluye cada ruta →') }}</a></p>
   {{ mapa_lago(mapa) }}
 </section>
 
@@ -188,10 +186,10 @@
   <h2 id="titulo-comunidades">{{ t('Comunidades') }}</h2>
   {% filter compacto %}<ul class="lista-limpia comunidades-lista">
     {% for c in comunidades %}
-      <li class="comunidad-fila" data-cursor="{{ t('Explorar') }}">
+      <li class="comunidad-fila" data-cursor>
         <a class="comunidad-fila__enlace" href="{{ url_for('publico.detalle_comunidad', slug=c.slug) }}">
           <span class="comunidad-fila__nombre">{{ c.nombre }}</span>
-          <span class="comunidad-fila__dato">{{ c.idioma_originario | idioma }} · {{ c.senal | senal }}{% if c.familias == 1 %} · {{ t('1 familia anfitriona') }}{% elif c.familias %} · {{ t('{n} familias anfitrionas', n=contador(c.familias)) }}{% endif %}</span>
+          <span class="comunidad-fila__dato">{{ c | lengua }} · {{ c.senal | senal }}{% if c.familias == 1 %} · {{ t('1 familia anfitriona') }}{% elif c.familias %} · {{ t('{n} familias anfitrionas', n=contador(c.familias)) }}{% endif %}</span>
         </a>
         {% set foto = foto_comunidad(c.slug) %}
         {% if foto %}<figure class="comunidad-fila__foto" aria-hidden="true"><img src="{{ estatico(foto) }}" alt="" width="640" height="400" loading="lazy" decoding="async">{% if c.foto_credito %}<figcaption>{{ c.foto_credito }}</figcaption>{% endif %}</figure>{% endif %}
@@ -206,7 +204,7 @@
 <section class="bloque" aria-labelledby="titulo-productos">
   <h2 id="titulo-productos">{{ t('Artesanías y productos de las islas') }}</h2>
   <p class="texto-suave">{{ t('Los publican las familias de cada comunidad y la agencia: con su precio y dónde encontrarlos.') }}</p>
-  <ul class="lista-limpia productos" data-cursor="{{ t('Ver') }}">
+  <ul class="lista-limpia productos" data-cursor>
     {% for p in productos %}{{ tarjeta_producto(p, breve=true, nivel=3) }}{% endfor %}
   </ul>
   <p><a href="{{ url_for('publico.productos') }}">{{ t('Ver todos los productos →') }}</a></p>

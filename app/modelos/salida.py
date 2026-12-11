@@ -56,20 +56,73 @@ def listar_publicas(fecha, ruta_codigo=None):
     )
 
 
-def dias_con_salidas(dias=7):
+def dias_con_salidas(dias=7, ruta_codigo=None):
     # Devuelve cada día (desde hoy y durante `dias` días) que tiene salidas no canceladas,
     # con cuántas tiene. GROUP BY junta todas las salidas de un mismo día.
+    # v2.21 (observación de un compañero): con una ruta elegida, cuenta solo las de esa ruta
+    # (antes «Hoy: 3 salidas» contaba todas y abajo decía «No hay salidas para esta ruta»).
     return bd.consultar(
         """
-        SELECT DATE(fecha_hora_zarpe) AS dia, COUNT(*) AS salidas
-        FROM salida
-        WHERE estado <> 'cancelada'
-          AND fecha_hora_zarpe >= CURDATE()
-          AND fecha_hora_zarpe <  CURDATE() + INTERVAL %s DAY
-        GROUP BY DATE(fecha_hora_zarpe)
+        SELECT DATE(s.fecha_hora_zarpe) AS dia, COUNT(*) AS salidas
+        FROM salida s
+        JOIN ruta r ON r.id = s.ruta_id
+        WHERE s.estado <> 'cancelada'
+          AND s.fecha_hora_zarpe >= CURDATE()
+          AND s.fecha_hora_zarpe <  CURDATE() + INTERVAL %s DAY
+          AND (%s IS NULL OR r.codigo = %s)
+        GROUP BY DATE(s.fecha_hora_zarpe)
         ORDER BY dia
         """,
-        (dias,),
+        (dias, ruta_codigo, ruta_codigo),
+    )
+
+
+def poner_alertas(salidas):
+    """v2.21 (observación de una compañera): a cada salida que una alerta naranja o roja afecta
+    le pone la más grave (`alerta`: tipo, nivel, hasta cuándo), para decir «Suspendida por oleaje»
+    o «Alerta naranja por oleaje» en su tarjeta. Una sola consulta para toda la lista."""
+    afectadas = [s["salida_id"] for s in salidas if s.get("afectada_por_alerta")]
+    por_salida = {}
+    if afectadas:
+        marcas = ", ".join(["%s"] * len(afectadas))
+        # Devuelve, por cada salida pedida, las alertas naranja o roja que se cruzan con su
+        # horario y tocan su ruta (las mismas reglas de RN-11), de la más grave a la más leve.
+        filas = bd.consultar(
+            f"""
+            SELECT s.id AS salida_id, a.tipo, a.nivel, a.vigente_hasta
+            FROM salida s
+            JOIN alerta_lago a ON a.vigente_desde < s.fecha_hora_retorno
+                              AND a.vigente_hasta > s.fecha_hora_zarpe
+            WHERE s.id IN ({marcas})
+              AND a.nivel IN ('naranja','rojo')
+              AND (a.comunidad_id IS NULL
+                   OR a.comunidad_id IN (SELECT rp.comunidad_id FROM ruta_parada rp
+                                         WHERE rp.ruta_id = s.ruta_id))
+            ORDER BY s.id, a.nivel DESC, a.vigente_hasta DESC
+            """,  # noqa: S608 (solo marcas %s; los ids van como parámetros)
+            afectadas,
+        )
+        for fila in filas:
+            por_salida.setdefault(fila["salida_id"], fila)
+    for s in salidas:
+        s["alerta"] = por_salida.get(s["salida_id"])
+    return salidas
+
+
+def proximas_hasta(hasta):
+    # v2.21: devuelve las salidas que todavía no zarpan (y no se cancelaron) hasta esa hora, con
+    # su ruta y su estado: para saber si una alerta dejó suspendidas todas las de una ruta.
+    return bd.consultar(
+        """
+        SELECT r.codigo AS ruta_codigo, s.fecha_hora_zarpe, s.estado
+        FROM salida s
+        JOIN ruta r ON r.id = s.ruta_id
+        WHERE s.estado <> 'cancelada'
+          AND s.fecha_hora_zarpe > NOW()
+          AND s.fecha_hora_zarpe < %s
+        ORDER BY s.fecha_hora_zarpe
+        """,
+        (hasta,),
     )
 
 
@@ -81,7 +134,8 @@ def buscar_publica(salida_id):
                v.motivo_estado, v.cupo, v.ocupados, v.libres, v.estado_publico,
                v.ruta_id, v.ruta_codigo, v.ruta_nombre, v.incluye_pernocte,
                v.embarcacion_nombre, v.capacidad_maxima,
-               r.descripcion AS ruta_descripcion, r.duracion_horas, r.muelle_salida
+               r.descripcion AS ruta_descripcion, r.duracion_horas, r.muelle_salida,
+               r.incluye, r.no_incluye
         FROM v_disponibilidad_salida v
         JOIN ruta r ON r.id = v.ruta_id
         WHERE v.salida_id = %s

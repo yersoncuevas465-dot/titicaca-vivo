@@ -64,6 +64,11 @@ else
     mariadb titicaca_vivo < "$migracion"
     echo "Migración al día: $(basename "$migracion")"
   done
+  # v2.21: las vistas, el procedimiento y los triggers se vuelven a crear desde su script (se puede
+  # importar las veces que sea): así una vista que cambió («Finalizada») llega también a esta base.
+  mariadb titicaca_vivo < database/02_vistas_triggers.sql \
+    && echo "Vistas y triggers al día." \
+    || echo "AVISO: no se pudieron renovar las vistas y los triggers."
 fi
 
 # v2.15: la copia de demostración siempre tiene salidas en los próximos 14 días: cada ruta repite

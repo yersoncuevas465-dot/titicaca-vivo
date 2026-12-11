@@ -1,0 +1,10 @@
+/* La página de contacto (v2.21: antes en estilos.css). */
+.contacto { display: grid; gap: 1.25rem; margin-top: 1rem; }
+.contacto__lista { display: grid; gap: 0.75rem; }
+.contacto__item {
+  display: flex; gap: 0.85rem; align-items: flex-start; padding: 0.9rem 1rem;
+  background: var(--superficie); border: 1px solid var(--arena); border-radius: var(--radio); box-shadow: var(--sombra);
+}
+.contacto__item h3 { font-size: 1rem; margin: 0 0 0.15rem; }
+.contacto__item p { margin: 0; overflow-wrap: anywhere; }
+.contacto__nota { margin: 0.75rem 0 0; font-size: 0.88rem; }

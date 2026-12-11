@@ -46,6 +46,7 @@ CREATE TABLE comunidad (
   distrito          VARCHAR(60)  NOT NULL,
   provincia         VARCHAR(60)  NOT NULL,
   idioma_originario ENUM('quechua','aimara') NOT NULL,
+  pueblo            VARCHAR(40)  NULL,           -- v2.21: pueblo originario, si no es el del idioma (los Uros)
   senal             ENUM('buena','debil','sin_senal') NOT NULL,
   whatsapp_contacto VARCHAR(16)  NULL,
   descripcion       TEXT         NULL,
@@ -132,6 +133,8 @@ CREATE TABLE ruta (
   codigo           VARCHAR(12)  NOT NULL,
   nombre           VARCHAR(100) NOT NULL,
   descripcion      TEXT         NULL,
+  incluye          TEXT         NULL,              -- v2.21: qué incluye el precio, una línea por cosa
+  no_incluye       TEXT         NULL,              -- y qué se paga aparte
   duracion_horas   DECIMAL(4,1) NOT NULL,
   incluye_pernocte BOOLEAN      NOT NULL DEFAULT 0,
   muelle_salida    VARCHAR(100) NOT NULL,
@@ -173,7 +176,8 @@ CREATE TABLE temporada (
   CONSTRAINT ck_temporada_recargo CHECK (recargo_porcentaje BETWEEN -50 AND 100)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
--- 9. tipo_pasajero: define qué tarifa paga cada pasajero.
+-- 9. tipo_pasajero: define qué tarifa paga cada pasajero. El infante (menor de 3 años, v2.21)
+--    viaja gratis, pero va en la lista de pasajeros y ocupa un lugar, como pide la Capitanía.
 CREATE TABLE tipo_pasajero (
   id          INT UNSIGNED     NOT NULL AUTO_INCREMENT,
   codigo      VARCHAR(20)      NOT NULL,
@@ -183,7 +187,7 @@ CREATE TABLE tipo_pasajero (
   PRIMARY KEY (id),
   UNIQUE KEY uk_tipo_pasajero_codigo (codigo),
   CONSTRAINT ck_tipo_pasajero_codigo CHECK (codigo IN
-    ('adulto_nacional','adulto_extranjero','estudiante','nino','adulto_mayor')),
+    ('adulto_nacional','adulto_extranjero','estudiante','nino','adulto_mayor','infante')),
   CONSTRAINT ck_tipo_pasajero_edades CHECK (edad_maxima IS NULL OR edad_maxima >= edad_minima)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
@@ -200,7 +204,7 @@ CREATE TABLE tarifa (
   KEY ix_tarifa_tipo (tipo_pasajero_id),
   CONSTRAINT fk_tarifa_ruta FOREIGN KEY (ruta_id) REFERENCES ruta (id) ON DELETE RESTRICT,
   CONSTRAINT fk_tarifa_tipo FOREIGN KEY (tipo_pasajero_id) REFERENCES tipo_pasajero (id) ON DELETE RESTRICT,
-  CONSTRAINT ck_tarifa_precio CHECK (precio_base > 0),
+  CONSTRAINT ck_tarifa_precio CHECK (precio_base >= 0),    -- 0 = gratis: solo el infante (modelo)
   CONSTRAINT ck_tarifa_vigencia CHECK (vigente_hasta IS NULL OR vigente_hasta >= vigente_desde)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
@@ -245,12 +249,12 @@ CREATE TABLE turista (
   id               INT UNSIGNED NOT NULL AUTO_INCREMENT,
   nombres          VARCHAR(80)  NOT NULL,
   apellidos        VARCHAR(80)  NOT NULL,
-  tipo_documento   ENUM('DNI','CE','PASAPORTE') NOT NULL,
+  tipo_documento   ENUM('DNI','CE','PASAPORTE','CEDULA') NOT NULL,
   numero_documento VARCHAR(12)  NOT NULL,
   nacionalidad     CHAR(2)      NOT NULL,             -- ISO 3166-1 alfa-2: PE, FR, US...
   telefono         VARCHAR(16)  NULL,
   correo           VARCHAR(120) NULL,
-  idioma           ENUM('es','en') NOT NULL DEFAULT 'es',
+  idioma           ENUM('es','en','fr','pt') NOT NULL DEFAULT 'es',
   creado_en        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_turista_documento (tipo_documento, numero_documento),
@@ -258,7 +262,8 @@ CREATE TABLE turista (
   CONSTRAINT ck_turista_contacto CHECK (telefono IS NOT NULL OR correo IS NOT NULL),
   CONSTRAINT ck_turista_documento CHECK (
        (tipo_documento = 'DNI' AND numero_documento REGEXP '^[0-9]{8}$')
-    OR (tipo_documento = 'CE' AND numero_documento REGEXP '^[0-9]{9}$')
+    OR (tipo_documento = 'CE' AND numero_documento COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{9,12}$')
+    OR (tipo_documento = 'CEDULA' AND numero_documento COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{5,12}$')
     OR (tipo_documento = 'PASAPORTE' AND numero_documento COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{6,12}$')),
   CONSTRAINT ck_turista_nacionalidad CHECK (nacionalidad COLLATE utf8mb4_bin REGEXP '^[A-Z]{2}$'),
   CONSTRAINT ck_turista_telefono CHECK (telefono IS NULL
@@ -276,7 +281,7 @@ CREATE TABLE cliente (
   apellidos            VARCHAR(80)  NOT NULL,
   telefono             VARCHAR(16)  NULL,
   nacionalidad         CHAR(2)      NULL,                -- ISO 3166-1 alfa-2: PE, FR, US...
-  idioma               ENUM('es','en') NOT NULL DEFAULT 'es',
+  idioma               ENUM('es','en','fr','pt') NOT NULL DEFAULT 'es',
   correo_confirmado_en DATETIME     NULL,                -- NULL: aún no abrió el enlace del correo
   activo               BOOLEAN      NOT NULL DEFAULT 1,
   ultimo_acceso        DATETIME     NULL,
@@ -299,7 +304,7 @@ CREATE TABLE reserva (
   turista_id                   INT UNSIGNED  NOT NULL,
   estado                       ENUM('pendiente_pago','confirmada','pagada','abordada',
                                     'cancelada','vencida','no_show') NOT NULL DEFAULT 'pendiente_pago',
-  metodo_pago_elegido          ENUM('yape','plin','muelle') NOT NULL,
+  metodo_pago_elegido          ENUM('yape','plin','muelle','transferencia','paypal') NOT NULL,
   total                        DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   vence_en                     DATETIME      NULL,
   token_envio                  CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -337,7 +342,7 @@ CREATE TABLE reserva_pasajero (
   tipo_pasajero_id INT UNSIGNED NOT NULL,
   nombres          VARCHAR(80)  NOT NULL,
   apellidos        VARCHAR(80)  NOT NULL,
-  tipo_documento   ENUM('DNI','CE','PASAPORTE') NOT NULL,
+  tipo_documento   ENUM('DNI','CE','PASAPORTE','CEDULA') NOT NULL,
   numero_documento VARCHAR(12)  NOT NULL,
   nacionalidad     CHAR(2)      NOT NULL,
   precio_aplicado  DECIMAL(8,2) NOT NULL,              -- RN-04: foto del precio al reservar
@@ -347,19 +352,21 @@ CREATE TABLE reserva_pasajero (
   KEY ix_pasajero_tipo (tipo_pasajero_id),
   CONSTRAINT fk_pasajero_reserva FOREIGN KEY (reserva_id) REFERENCES reserva (id) ON DELETE CASCADE,
   CONSTRAINT fk_pasajero_tipo FOREIGN KEY (tipo_pasajero_id) REFERENCES tipo_pasajero (id) ON DELETE RESTRICT,
-  CONSTRAINT ck_pasajero_precio CHECK (precio_aplicado > 0),
+  CONSTRAINT ck_pasajero_precio CHECK (precio_aplicado >= 0),   -- 0: el menor de 3 años (v2.21)
   CONSTRAINT ck_pasajero_documento CHECK (
        (tipo_documento = 'DNI' AND numero_documento REGEXP '^[0-9]{8}$')
-    OR (tipo_documento = 'CE' AND numero_documento REGEXP '^[0-9]{9}$')
+    OR (tipo_documento = 'CE' AND numero_documento COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{9,12}$')
+    OR (tipo_documento = 'CEDULA' AND numero_documento COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{5,12}$')
     OR (tipo_documento = 'PASAPORTE' AND numero_documento COLLATE utf8mb4_bin REGEXP '^[A-Z0-9]{6,12}$')),
   CONSTRAINT ck_pasajero_nacionalidad CHECK (nacionalidad COLLATE utf8mb4_bin REGEXP '^[A-Z]{2}$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
--- 15. pago: lo que el turista reporta (Yape/Plin) o lo que se cobra en el muelle.
+-- 15. pago: lo que el turista reporta (Yape, Plin, transferencia), lo que paga en línea con
+--     tarjeta o PayPal (v2.21: se verifica solo) o lo que se cobra en el muelle.
 CREATE TABLE pago (
   id               INT UNSIGNED  NOT NULL AUTO_INCREMENT,
   reserva_id       INT UNSIGNED  NOT NULL,
-  metodo           ENUM('yape','plin','efectivo_muelle','transferencia','pos') NOT NULL,
+  metodo           ENUM('yape','plin','efectivo_muelle','transferencia','pos','paypal') NOT NULL,
   monto            DECIMAL(10,2) NOT NULL,
   numero_operacion VARCHAR(30)   NULL,
   estado           ENUM('reportado','verificado','rechazado') NOT NULL DEFAULT 'reportado',
@@ -376,7 +383,7 @@ CREATE TABLE pago (
   CONSTRAINT fk_pago_reserva FOREIGN KEY (reserva_id) REFERENCES reserva (id) ON DELETE RESTRICT,
   CONSTRAINT fk_pago_verificado_por FOREIGN KEY (verificado_por) REFERENCES usuario (id) ON DELETE RESTRICT,
   CONSTRAINT ck_pago_monto CHECK (monto > 0),
-  CONSTRAINT ck_pago_operacion CHECK (metodo NOT IN ('yape','plin','transferencia')
+  CONSTRAINT ck_pago_operacion CHECK (metodo NOT IN ('yape','plin','transferencia','paypal')
     OR numero_operacion IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
@@ -425,6 +432,7 @@ CREATE TABLE alerta_lago (
   titulo         VARCHAR(120) NOT NULL,
   descripcion    TEXT         NULL,
   fuente         ENUM('SENAMHI','Capitania','Agencia','Comunidad') NOT NULL,
+  enlace         VARCHAR(300) NULL,                   -- v2.21: el aviso oficial (https://...)
   comunidad_id   INT UNSIGNED NULL,                   -- NULL = todo el lago
   vigente_desde  DATETIME     NOT NULL,
   vigente_hasta  DATETIME     NOT NULL,
@@ -435,7 +443,8 @@ CREATE TABLE alerta_lago (
   KEY ix_alerta_registrada_por (registrada_por),
   CONSTRAINT fk_alerta_comunidad FOREIGN KEY (comunidad_id) REFERENCES comunidad (id) ON DELETE RESTRICT,
   CONSTRAINT fk_alerta_usuario FOREIGN KEY (registrada_por) REFERENCES usuario (id) ON DELETE RESTRICT,
-  CONSTRAINT ck_alerta_vigencia CHECK (vigente_hasta > vigente_desde)
+  CONSTRAINT ck_alerta_vigencia CHECK (vigente_hasta > vigente_desde),
+  CONSTRAINT ck_alerta_enlace CHECK (enlace IS NULL OR enlace LIKE 'https://%')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
 
 -- 19. resena: opinión del turista; se publica después de moderarla.
@@ -444,7 +453,7 @@ CREATE TABLE resena (
   reserva_id   INT UNSIGNED     NOT NULL,
   puntuacion   TINYINT UNSIGNED NOT NULL,
   comentario   TEXT             NULL,
-  idioma       ENUM('es','en')  NOT NULL DEFAULT 'es',
+  idioma       ENUM('es','en','fr','pt') NOT NULL DEFAULT 'es',
   estado       ENUM('pendiente','publicada','rechazada') NOT NULL DEFAULT 'pendiente',
   moderada_por INT UNSIGNED     NULL,
   creada_en    DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -487,6 +496,7 @@ CREATE TABLE producto (
   descripcion    VARCHAR(600) NOT NULL,           -- características: material, medidas, colores
   precio         DECIMAL(8,2) NOT NULL,
   lugar          VARCHAR(160) NOT NULL,           -- dónde encontrarlo: tienda, casa, feria...
+  whatsapp       VARCHAR(16)  NULL,               -- v2.21: a dónde le escribe el turista; NULL: a la agencia
   foto           VARCHAR(120) NULL,               -- img/productos/... (semilla) o subidas/productos/...
   foto_credito   VARCHAR(160) NULL,               -- autor y licencia, si la foto no es de quien lo vende
   estado         ENUM('publicado','retirado','oculto') NOT NULL DEFAULT 'publicado',
@@ -499,5 +509,7 @@ CREATE TABLE producto (
   CONSTRAINT fk_producto_residente FOREIGN KEY (residente_id) REFERENCES usuario (id) ON DELETE RESTRICT,
   CONSTRAINT fk_producto_comunidad FOREIGN KEY (comunidad_id) REFERENCES comunidad (id) ON DELETE RESTRICT,
   CONSTRAINT ck_producto_precio CHECK (precio > 0 AND precio <= 10000),
+  CONSTRAINT ck_producto_whatsapp CHECK (whatsapp IS NULL
+    OR whatsapp REGEXP '^(9[0-9]{8}|[+][0-9]{7,15})$'),
   CONSTRAINT ck_producto_del_residente CHECK (residente_id IS NULL OR comunidad_id IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;

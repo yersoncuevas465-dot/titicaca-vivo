@@ -1,36 +1,55 @@
 {# Piezas de las páginas públicas. Todos los datos llegan desde la base (nivel Plata). #}
 {% from "macros.html" import barra_cupos %}
 
+{# v2.21 (observaciones de los compañeros): la que ya zarpó o volvió no muestra lugares libres
+   («Zarpó» / «Finalizada»), y la que una alerta afecta dice por qué: «Suspendida por oleaje» o
+   «Alerta naranja por oleaje hasta…: puede suspenderse». #}
 {% macro tarjeta_salida(s, con_fecha=false) %}
-  <li class="salida{% if s.afectada_por_alerta %} salida--alerta{% endif %}">
+  {% set se_vende = s.estado_publico in ('disponible', 'pocos_cupos', 'llena') %}
+  <li class="salida{% if s.alerta and se_vende %} salida--alerta{% endif %}{% if not se_vende %} salida--cerrada{% endif %}">
     <div class="salida__cabeza">
       <span class="salida__hora">{% if con_fecha %}{{ s.fecha_hora_zarpe | fecha_hora }}{% else %}{{ s.fecha_hora_zarpe | hora }}{% endif %}</span>
-      <span class="insignia insignia--{{ s.estado_publico }}">{{ s.estado_publico | estado_publico }}</span>
+      <span class="insignia insignia--{{ s.estado_publico }}">{% if s.estado_publico == 'suspendida' and s.alerta %}{{ t('Suspendida por {motivo}', motivo=s.alerta.tipo | tipo_alerta | lower) }}{% else %}{{ s.estado_publico | estado_publico }}{% endif %}</span>
     </div>
     <h3 class="salida__ruta">
       <a class="enlace-tarjeta" href="{{ url_for('publico.detalle_salida', salida_id=s.salida_id) }}">{{ s.ruta_nombre }}</a>
     </h3>
     <p class="texto-suave">{{ t('Vuelve {cuando}', cuando=s.fecha_hora_retorno | fecha_hora) }}{% if s.incluye_pernocte %} · {{ t('con noche en casa de una familia') }}{% endif %}</p>
-    {% if s.afectada_por_alerta %}
-      <p class="salida__aviso">⚠ {{ t('Hay una alerta en el lago para este horario') }}</p>
+    {% if s.alerta and se_vende %}
+      <p class="salida__aviso">⚠ {{ t('Alerta {nivel} por {tipo} hasta el {fecha}: esta salida puede suspenderse.', nivel=s.alerta.nivel | nivel_alerta | lower, tipo=s.alerta.tipo | tipo_alerta | lower, fecha=s.alerta.vigente_hasta | fecha_hora) }}</p>
     {% endif %}
-    {{ barra_cupos(s) }}
+    {% if se_vende %}{{ barra_cupos(s) }}{% endif %}
   </li>
+{% endmacro %}
+
+{# v2.21 (observación de un compañero): qué incluye el precio de la ruta y qué se paga aparte #}
+{% macro que_incluye(r, titulo=true) %}
+  {% set si, no = r.incluye | lineas, r.no_incluye | lineas %}
+  {% if si or no %}
+    <div class="incluye">
+      {% if si %}<div>{% if titulo %}<p class="incluye__titulo">{{ t('El precio incluye') }}</p>{% endif %}
+        <ul class="lista-limpia incluye__lista">{% for linea in si %}<li>{{ linea }}</li>{% endfor %}</ul></div>{% endif %}
+      {% if no %}<div><p class="incluye__titulo">{{ t('Se paga aparte') }}</p>
+        <ul class="lista-limpia incluye__lista incluye__lista--no">{% for linea in no %}<li>{{ linea }}</li>{% endfor %}</ul></div>{% endif %}
+    </div>
+  {% endif %}
 {% endmacro %}
 
 {% macro tarjeta_alerta(a, mostrar_desde=false) %}
   <li class="alerta alerta--{{ a.nivel }}">
     <p class="alerta__titulo">
       <span class="insignia insignia--{{ a.nivel }}">{{ a.nivel | nivel_alerta }}</span>
-      <strong>{{ a.titulo }}</strong>
+      <strong>{{ t(a.titulo) }}</strong>
     </p>
     <p class="texto-suave">
       {{ a.tipo | tipo_alerta }} ·
-      {% if a.slug %}<a href="{{ url_for('publico.detalle_comunidad', slug=a.slug) }}">{{ a.lugar }}</a>{% else %}{{ a.lugar }}{% endif %}
+      {% if a.slug %}<a href="{{ url_for('publico.detalle_comunidad', slug=a.slug) }}">{{ a.lugar }}</a>{% else %}{{ t(a.lugar) }}{% endif %}
       · {{ t('Fuente: {fuente}', fuente=a.fuente) }} ·
       {% if mostrar_desde %}{{ t('desde {fecha}', fecha=a.vigente_desde | fecha_hora) }} {% endif %}{{ t('hasta {fecha}', fecha=a.vigente_hasta | fecha_hora) }}
     </p>
-    {% if a.descripcion %}<p>{{ a.descripcion }}</p>{% endif %}
+    {% if a.descripcion %}<p>{{ t(a.descripcion) }}</p>{% endif %}
+    {% set oficial = aviso_oficial(a) %}
+    {% if oficial %}<p class="alerta__oficial"><a href="{{ oficial.url }}" rel="noopener noreferrer">{{ t(oficial.texto) }} ↗</a></p>{% endif %}
   </li>
 {% endmacro %}
 
@@ -68,13 +87,16 @@
     <div class="producto__cuerpo">
     <p class="producto__categoria"><svg class="producto__icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{{ ICONOS_PRODUCTO[p.categoria] | safe }}</svg>
       {{ p.categoria | categoria_producto }}</p>
-    <h{{ nivel }} class="producto__nombre">{{ p.nombre }}</h{{ nivel }}>
+    <h{{ nivel }} class="producto__nombre">{{ t(p.nombre) }}</h{{ nivel }}>
     <p class="producto__precio">{{ p.precio | soles }}</p>
-    {% if not breve %}<p class="texto-preformado">{{ p.descripcion }}</p>{% endif %}
+    {% if not breve %}<p class="texto-preformado">{{ t(p.descripcion) }}</p>{% endif %}
     <dl class="producto__datos">
-      <div><dt>{{ t('Dónde está') }}</dt><dd>{{ p.comunidad or 'Puno' }} · {{ p.lugar }}</dd></div>
+      <div><dt>{{ t('Dónde está') }}</dt><dd>{{ p.comunidad or 'Puno' }} · {{ t(p.lugar) }}</dd></div>
       <div><dt>{{ t('Lo ofrece') }}</dt><dd>{% if p.residente %}{{ p.residente }}, {{ t('residente de {comunidad}', comunidad=p.comunidad) }}{% else %}{{ t('La agencia Titicaca Vivo') }}{% endif %}</dd></div>
     </dl>
+    {# v2.21 (observación de un compañero): preguntar si todavía lo tienen. Va a WhatsApp de quien lo
+       vende (o de la agencia) con el mensaje ya escrito; el enlace corto lo arma el servidor. #}
+    {% if not breve %}<p class="producto__consulta"><a class="boton boton--secundario boton--chico" href="{{ url_for('publico.consultar_producto', producto_id=p.id) }}" rel="nofollow">{{ t('Consultar a quien lo vende') if p.whatsapp else t('Consultar disponibilidad') }}</a></p>{% endif %}
     </div>
   </li>
 {% endmacro %}

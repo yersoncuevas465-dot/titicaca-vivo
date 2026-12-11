@@ -54,8 +54,8 @@ def publicados():
     # de un residente desactivado ni los de una comunidad desactivada.
     return bd.consultar(
         """
-        SELECT p.id, p.nombre, p.categoria, p.descripcion, p.precio, p.lugar, p.foto,
-               p.foto_credito, c.nombre AS comunidad, c.slug AS comunidad_slug,
+        SELECT p.id, p.nombre, p.categoria, p.descripcion, p.precio, p.lugar, p.whatsapp,
+               p.foto, p.foto_credito, c.nombre AS comunidad, c.slug AS comunidad_slug,
                u.nombre_completo AS residente
         FROM producto p
         LEFT JOIN comunidad c ON c.id = p.comunidad_id
@@ -68,13 +68,31 @@ def publicados():
     )
 
 
+def publicado(producto_id):
+    """v2.21: un producto que se ve en la página (para el botón «Consultar»), o None."""
+    # Devuelve el producto si está publicado, con las mismas reglas que publicados().
+    return bd.consultar_uno(
+        """
+        SELECT p.id, p.nombre, p.precio, p.whatsapp, c.nombre AS comunidad
+        FROM producto p
+        LEFT JOIN comunidad c ON c.id = p.comunidad_id
+        LEFT JOIN usuario u ON u.id = p.residente_id
+        WHERE p.id = %s
+          AND p.estado = 'publicado'
+          AND (p.residente_id IS NULL OR u.activo = 1)
+          AND (p.comunidad_id IS NULL OR c.activa = 1)
+        """,
+        (producto_id,),
+    )
+
+
 def destacados(cantidad=3):
     """Los últimos publicados, para la portada."""
     # Devuelve los N productos publicados más nuevos (las mismas reglas que publicados()).
     return bd.consultar(
         """
-        SELECT p.id, p.nombre, p.categoria, p.descripcion, p.precio, p.lugar, p.foto,
-               p.foto_credito, c.nombre AS comunidad, c.slug AS comunidad_slug,
+        SELECT p.id, p.nombre, p.categoria, p.descripcion, p.precio, p.lugar, p.whatsapp,
+               p.foto, p.foto_credito, c.nombre AS comunidad, c.slug AS comunidad_slug,
                u.nombre_completo AS residente
         FROM producto p
         LEFT JOIN comunidad c ON c.id = p.comunidad_id
@@ -123,7 +141,7 @@ def buscar_para_editar(actor, producto_id):
     fila = bd.consultar_uno(
         """
         SELECT id, residente_id, comunidad_id, nombre, categoria, descripcion, precio, lugar,
-               foto, estado
+               whatsapp, foto, estado
         FROM producto
         WHERE id = %s
         """,
@@ -168,6 +186,9 @@ def guardar(actor, producto_id, datos, ip=None, foto=None):
         e["descripcion"] = "Cuenta sus características: material, medidas o colores."
     precio = v.decimal(datos, "precio", e, PRECIO_MINIMO, PRECIO_MAXIMO)
     lugar = v.texto(datos, "lugar", e, 5, 160, nombre="dónde lo encuentran")
+    # v2.21 (observación de un compañero): a dónde le escribe el turista para preguntar si
+    # todavía lo tiene. Vacío: el botón «Consultar» escribe a la agencia.
+    whatsapp = v.telefono(datos, "whatsapp", e)
 
     with bd.transaccion() as cur:
         if producto_id:
@@ -197,20 +218,21 @@ def guardar(actor, producto_id, datos, ip=None, foto=None):
             insertar=(
                 """
                 INSERT INTO producto (residente_id, comunidad_id, nombre, categoria, descripcion,
-                                      precio, lugar, foto)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                                      precio, lugar, whatsapp, foto)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                (residente_id, comunidad_id, nombre, categoria, descripcion, precio, lugar, foto),
+                (residente_id, comunidad_id, nombre, categoria, descripcion, precio, lugar,
+                 whatsapp, foto),
             ),
             actualizar=(
                 """
                 UPDATE producto
                 SET comunidad_id = %s, nombre = %s, categoria = %s, descripcion = %s,
-                    precio = %s, lugar = %s, foto = COALESCE(%s, foto),
+                    precio = %s, lugar = %s, whatsapp = %s, foto = COALESCE(%s, foto),
                     foto_credito = IF(%s IS NULL, foto_credito, NULL)
                 WHERE id = %s
                 """,
-                (comunidad_id, nombre, categoria, descripcion, precio, lugar, foto, foto,
+                (comunidad_id, nombre, categoria, descripcion, precio, lugar, whatsapp, foto, foto,
                  producto_id),
             ),
             duplicados={},

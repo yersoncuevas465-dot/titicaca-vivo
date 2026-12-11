@@ -24,7 +24,7 @@ from app.modelos import ERROR_DUPLICADO, ErrorNegocio, ErrorValidacion, bitacora
 from app.modelos import validacion as v
 from app.modelos.usuario import HASH_FICTICIO
 from app.modelos.validacion import indice_duplicado
-from app.servicios import paises
+from app.servicios import paises, textos
 
 YA_REGISTRADO = "Ya hay una cuenta con ese correo. Entra con tu contraseña o recupérala."
 CLAVES_DISTINTAS = "Las dos contraseñas no son iguales."
@@ -56,7 +56,7 @@ def _perfil(datos, errores):
         "apellidos": v.texto(datos, "apellidos", errores, 2, 80, nombre="tus apellidos"),
         "telefono": v.telefono(datos, "telefono", errores),
         "nacionalidad": pais,
-        "idioma": "en" if datos.get("idioma") == "en" else "es",
+        "idioma": datos.get("idioma") if datos.get("idioma") in textos.IDIOMAS else "es",
     }
 
 

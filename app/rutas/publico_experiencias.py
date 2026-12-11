@@ -13,7 +13,7 @@ from flask import current_app, flash, redirect, render_template, request, url_fo
 from app.formularios.grupo import TIPOS_GRUPO, FormularioGrupo
 from app.modelos import ErrorValidacion, comunidad, ruta
 from app.modelos import contacto as modelo_contacto
-from app.rutas.publico import bp, hoy_en_lima
+from app.rutas.publico import _rutas_con_paradas, bp, hoy_en_lima
 from app.seguridad import ip_cliente, limitador
 from app.servicios import correo, formato, textos
 from app.servicios.textos import t, traducir_formulario
@@ -39,7 +39,10 @@ def experiencias():
         actividades={clave: etiqueta for clave, (etiqueta, _) in ACTIVIDADES.items()},
         cuantas={clave: sum(map(ofrece, todas)) for clave, (_, ofrece) in ACTIVIDADES.items()},
         comunidades=[c for c in todas if actividad is None or ACTIVIDADES[actividad][1](c)],
-        comidas=COMIDAS)
+        comidas=COMIDAS,
+        # v2.21: cada ruta con su precio «desde», sus paradas y qué incluye
+        rutas=_rutas_con_paradas(ruta.listar_activas(), ruta.paradas_para_mapa(),
+                                 comunidad.listar_publicas()))
 
 
 def _texto_cotizacion(datos, ruta_elegida, estimado):

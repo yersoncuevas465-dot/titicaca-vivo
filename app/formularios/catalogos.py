@@ -39,6 +39,9 @@ class FormularioComunidad(FormularioBase):
     provincia = _texto("Provincia", 60)
     idioma_originario = SelectField("Idioma originario",
                                     choices=[("quechua", "Quechua"), ("aimara", "Aimara")])
+    pueblo = _texto("Pueblo originario (si no es el del idioma)", 40, obligatorio=False,
+                    description="Por ejemplo Uro: la página dirá «Uro (habla aimara)». Vacío: "
+                                "solo el idioma.")
     senal = SelectField("Señal de celular", choices=[("buena", "Buena"), ("debil", "Débil"),
                                                      ("sin_senal", "Sin señal")])
     whatsapp_contacto = _texto("WhatsApp de contacto", 16, obligatorio=False,
@@ -88,6 +91,11 @@ class FormularioRuta(FormularioBase):
     nombre = _texto("Nombre", 100)
     descripcion = TextAreaField("Descripción", validators=[Optional(), Length(max=2000)],
                                 render_kw={"rows": 3})
+    # v2.21: lo que ve el turista junto al precio, una cosa por línea
+    incluye = TextAreaField("Qué incluye el precio (una cosa por línea)",
+                            validators=[Optional(), Length(max=1000)], render_kw={"rows": 4})
+    no_incluye = TextAreaField("Qué se paga aparte (una cosa por línea)",
+                               validators=[Optional(), Length(max=1000)], render_kw={"rows": 3})
     duracion_horas = DecimalField("Duración (horas)", places=1,
                                   validators=[InputRequired("Escribe la duración.")],
                                   render_kw={"step": "0.5"})

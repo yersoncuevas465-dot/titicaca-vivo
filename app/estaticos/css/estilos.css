@@ -43,7 +43,7 @@
   --serif: Georgia, "Times New Roman", Times, serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --radio: 0.75rem;
-  --ancho: 64rem;
+  --ancho: 72rem;
 }
 
 /* v2.19 (D-132): el modo oscuro, solo si la persona lo elige (js/tema.js). Los mismos tonos de
@@ -135,7 +135,7 @@ main:focus { outline: none; }
 .saltar {
   position: absolute; left: 0.5rem; top: -3rem;
   background: var(--ciruela); color: var(--crema);
-  padding: 0.6rem 1rem; border-radius: var(--radio); z-index: 10;
+  padding: 0.6rem 1rem; border-radius: var(--radio); z-index: 100;
 }
 .saltar:focus { top: 0.5rem; color: var(--crema); }
 
@@ -216,7 +216,7 @@ main:focus { outline: none; }
 .insignia--disponible { color: var(--exito); }
 .insignia--pocos_cupos { color: var(--amarillo); }
 .insignia--llena, .insignia--suspendida, .insignia--cancelada { color: var(--error); }
-.insignia--zarpo { color: var(--suave); }
+.insignia--zarpo, .insignia--finalizada { color: var(--suave); }
 .insignia--verde { color: var(--exito); }
 .insignia--amarillo { color: var(--amarillo); }
 .insignia--naranja { color: var(--naranja); }
@@ -231,6 +231,7 @@ main:focus { outline: none; }
 .aviso--exito { border-color: var(--exito); }
 .aviso--error { border-color: var(--error); }
 .aviso--info { border-color: var(--terracota); }
+.aviso--alerta { border-color: var(--naranja-borde); color: var(--naranja); font-weight: 700; }
 
 /* --- Formularios --- */
 .campo { margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.3rem; }
@@ -321,8 +322,6 @@ main:focus { outline: none; }
 .tabla th { background: var(--arena); color: var(--tinta); white-space: nowrap; }
 .tabla td:last-child { white-space: nowrap; }
 @media (max-width: 47.99em) { .tabla th, .tabla td:last-child { white-space: normal; } .tabla th, .tabla td { padding: 0.5rem; } .dias__lista { flex-wrap: wrap; } }
-.bitacora-dato { display: inline-block; margin-right: 0.6rem; }
-.paginacion { display: flex; gap: 0.75rem; margin-top: 1rem; }
 
 /* --- Portada y páginas de error --- */
 /* La portada es la escena del lago en capas (v2.12): su estilo está en css/animaciones.css, que
@@ -379,7 +378,7 @@ main:focus { outline: none; }
 /* Rutas con precio "desde" */
 .rutas { display: grid; gap: 0.6rem; }
 .ruta { background: var(--superficie); border: 1px solid var(--arena); border-radius: var(--radio); padding: 0.8rem 1rem; }
-.ruta__nombre { font-size: 1.1rem; margin: 0; }
+
 .ruta p { margin: 0.15rem 0 0; }
 
 /* Mapa del lago */
@@ -405,21 +404,18 @@ main:focus { outline: none; }
 .leyenda li { display: inline-flex; align-items: center; gap: 0.35rem; }
 
 /* Comunidades */
-.comunidades { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
-.comunidades--una { grid-template-columns: 1fr; }
+.comunidades { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); }
 .comunidad-tarjeta {
   background: var(--superficie); border: 1px solid var(--arena); border-radius: var(--radio);
   overflow: hidden; padding-bottom: 0.75rem;
 }
 .comunidad-tarjeta h3, .comunidad-tarjeta p { padding: 0 0.9rem; }
 .comunidad-tarjeta h3 { margin: 0.6rem 0 0.2rem; }
-.comunidad-tarjeta--fila { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.75rem; padding: 0.6rem; }
-.comunidad-tarjeta--fila p { padding: 0; margin: 0.1rem 0; }
-.comunidad-tarjeta__nombre { font-size: 1.15rem; margin: 0; }
+.comunidad-tarjeta__nombre { font-size: 1.15rem; margin: 0.6rem 0 0.2rem; padding: 0 0.9rem; }
 
 .foto { margin: 0; position: relative; }
 .foto img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: var(--arena); }
-.foto--miniatura img { border-radius: 0.5rem; }
+
 .foto--grande img { border-radius: var(--radio); }
 .foto__credito { font-size: 0.78rem; color: var(--suave); padding: 0.25rem 0.1rem; }
 
@@ -470,58 +466,22 @@ main:focus { outline: none; }
 .tabla tfoot th, .tabla tfoot td { border-top: 2px solid var(--arena); }
 
 /* Boleto con aspecto de pase de abordar */
-.boleto {
-  /* color: el boleto es papel claro también en el modo oscuro; sin esto heredaría la letra clara. */
-  max-width: 34rem; margin: 0 auto; background: var(--superficie); color: var(--tinta); border-radius: calc(var(--radio) * 1.5);
-  box-shadow: var(--sombra); overflow: hidden; border: 1px solid var(--arena);
-}
-.boleto__cabeza { background: var(--ciruela); display: flex; align-items: center; justify-content: space-between; padding: 0.8rem 1rem; gap: 0.5rem; }
-.boleto__cabeza img { width: 11rem; height: auto; }
-.boleto__tipo { color: var(--arena); margin: 0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; }
-.boleto__cuerpo { display: grid; gap: 1rem; padding: 1rem; border-bottom: 2px dashed var(--borde); }
-.boleto__etiqueta { margin: 0; font-size: 0.8rem; color: var(--suave); }
-.boleto__codigo { font-size: 2.3rem; margin: 0; letter-spacing: 0.04em; }
-.boleto__ruta { font-family: var(--serif); font-size: 1.15rem; color: var(--ciruela); margin: 0.2rem 0 0; }
-.boleto__qr { text-align: center; }
+
 .qr { width: 11rem; height: 11rem; display: block; margin: 0 auto; background: #fff; }
-.boleto__pasajeros { padding: 0.8rem 1rem; }
-.boleto__pasajeros h2 { font-size: 1.05rem; }
-.boleto__pie { background: var(--arena); padding: 0.7rem 1rem; font-size: 0.9rem; }
 
 /* --- Panel operativo (F5) --- */
-.cabeza-pagina { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
-.cabeza-pagina h1 { margin: 0; }
-.navegar-dias { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.75rem 0 1rem; }
-.navegar-dias__fecha { display: flex; gap: 0.4rem; align-items: center; margin: 0; }
+
 .navegar-dias__fecha .campo__control { width: auto; }
-.acciones-fila { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: center; }
-.acciones-fila a, .boton-enlace { min-height: 3rem; display: inline-flex; align-items: center; }
-.acciones-fila form { margin: 0; }
+
 .tabla td.acciones-fila { white-space: normal; }
-.boton-enlace {
-  background: none; border: 0; padding: 0; font: inherit; color: var(--ciruela);
-  text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer;
-}
-.boton-enlace:hover { color: var(--tinta); }
+
 .tarjeta--formulario { max-width: 44rem; }
-.datos--panel { margin: 0.75rem 0; }
-.acciones--panel { margin-top: 0.75rem; align-items: center; }
-.acciones--panel form { margin: 0; }
-.tabla__grupo th { background: var(--grupo-fondo); font-weight: 400; border-top: 2px solid var(--arena); white-space: normal; }
-.tabla__codigo { font-family: var(--serif); font-weight: 700; color: var(--ciruela); }
-.sin-cortar { white-space: nowrap; }          /* códigos TV-XXXX y montos: no se parten en dos líneas */
-.texto-alerta { color: var(--error); }
-.opcion--grande { border-bottom: 1px solid var(--arena); padding: 0.4rem 0; }
-.opcion--grande input { width: 1.6rem; height: 1.6rem; flex: none; }
-.opcion--hecha { color: var(--exito); }
+          /* códigos TV-XXXX y montos: no se parten en dos líneas */
+
 .abordaje { margin-top: 1rem; }
 .pagos { display: grid; gap: 1rem; }
 .pago { padding: 1rem 1.1rem; }
-.pago__titulo { font-size: 1.1rem; }
-.pago__acciones { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
-.pago__acciones form { margin: 0; }
-.pago__rechazo { display: grid; gap: 0.35rem; }
-.texto-whatsapp { font-family: var(--sans); white-space: pre-wrap; }
+
 .catalogos { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
 .impresion h1 { font-size: 1.5rem; }
 .tabla--impresion { font-size: 0.95rem; }
@@ -529,16 +489,11 @@ main:focus { outline: none; }
 
 /* --- Seguimiento (F6): barras, estrellas, formularios en línea --- */
 .barra { display: inline-block; width: 8rem; height: 0.7rem; vertical-align: middle; margin-right: 0.4rem; }
-.barra__fondo { fill: var(--arena); }
-.barra__valor { fill: var(--ciruela); }
-.tabla--barras td { white-space: nowrap; }
-.en-linea { display: inline; margin: 0 0 0 0.4rem; }
+
 .estrellas { color: var(--amarillo); font-size: 1.15rem; letter-spacing: 0.08em; }
 .opiniones { display: grid; gap: 0.6rem; }
 .opinion { background: var(--superficie); border: 1px solid var(--arena); border-radius: var(--radio); padding: 0.75rem 1rem; }
 .opinion p { margin: 0.2rem 0; }
-.idioma-cambio { color: var(--ciruela); font-weight: 700; text-decoration: none; min-height: 3rem;
-  display: inline-flex; align-items: center; padding: 0 0.4rem; }
 
 /* --- Movimiento al pasar el mouse y pasos para reservar (D-106, D-107) --- */
 .boton { transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
@@ -572,30 +527,8 @@ main:focus { outline: none; }
 .ayuda-codigo { margin: 1.25rem 0 0; font-size: 0.95rem; text-align: center; color: var(--suave); }
 
 /* --- Panel: «Tu trabajo de hoy» y guías «¿Cómo funciona?» --- */
-.guia {
-  background: var(--superficie); border: 1px solid var(--arena); border-left: 4px solid var(--terracota);
-  border-radius: 0.5rem; padding: 0 1rem; margin: 0.75rem 0 1rem;
-}
-.guia[open] { padding-bottom: 0.75rem; }
-.guia summary {
-  cursor: pointer; font-weight: 700; color: var(--ciruela); min-height: 3rem;
-  display: flex; align-items: center;
-}
-.guia__pasos { margin: 0; padding-left: 1.4rem; }
-.guia__pasos li { margin-bottom: 0.35rem; }
 
 .tareas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; counter-reset: tarea; }
-.tarea {
-  counter-increment: tarea; position: relative; background: var(--superficie); border: 1px solid var(--arena);
-  border-radius: var(--radio); padding: 0.75rem 1rem 0.75rem 3.4rem; box-shadow: var(--sombra);
-}
-.tarea::before {
-  content: counter(tarea); position: absolute; left: 0.9rem; top: 0.75rem;
-  width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center;
-  background: var(--ciruela); color: var(--crema); font-family: var(--serif); font-weight: 700;
-}
-.tarea a { font-weight: 700; }
-.tarea p { margin: 0.15rem 0 0; color: var(--suave); font-size: 0.95rem; }
 
 /* El pie empieza con una ola del mismo color. */
 .pie { position: relative; margin-top: 1.5rem; }
@@ -612,47 +545,16 @@ main:focus { outline: none; }
 .pie .pie__credito { display: none; font-size: 0.8rem; margin-top: 0.25rem; }
 
 /* --- Acceso del personal: entrar y recuperar la contraseña (D-111) --- */
-.acceso { display: grid; gap: 1.25rem; max-width: 60rem; margin: 0.5rem auto 1rem; }
-.acceso__tarjeta { margin: 0; }
-.acceso__tarjeta h1 { text-align: center; }
-.acceso__paso {
-  text-align: center; margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 700;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--naranja);
-}
-.acceso__intro { text-align: center; }
-.acceso__olvido { margin: -0.25rem 0 0.25rem; text-align: right; }
-.acceso__olvido a { font-weight: 700; display: inline-flex; min-height: 3rem; align-items: center; }
-.acceso__nota { margin: 1rem 0 0; font-size: 0.88rem; color: var(--suave); text-align: center; }
-.acceso__demo { margin-top: 1rem; font-size: 0.92rem; }
-.acceso__otras { border-top: 1px solid var(--arena); margin-top: 1.25rem; padding-top: 0.9rem; font-size: 0.95rem; }
-.acceso__otras h2 { font-size: 1.05rem; }
-.acceso__otras ul { margin: 0.25rem 0 0.75rem; padding-left: 1.2rem; }
-.acceso__marca { display: none; }
-.acceso__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.acceso__logo { width: 13rem; height: auto; margin-bottom: auto; }
-.acceso__titulo { color: var(--crema); font-size: 1.6rem; margin: 1.5rem 0 0.5rem; }
-.acceso__puntos { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; }
 
 /* --- Mi cuenta y roles (D-113) --- */
 .cuenta { display: grid; gap: 1rem; margin-top: 1rem; }
-.cuenta__bloque { padding: 1.25rem; }
-.cuenta__bloque h2 { font-size: 1.2rem; }
+
 .cuenta__bloque .datos { margin: 0.5rem 0; }
 .roles { display: grid; gap: 1rem; }
 .rol { padding: 1rem 1.1rem; }
 .rol h3 { font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-.rol__titulo { margin: 0.6rem 0 0.2rem; font-weight: 700; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; }
-.rol__titulo--hace { color: var(--exito); }
-.rol__titulo--no { color: var(--error); }
-.rol__lista { margin: 0; padding-left: 1.2rem; }
-.rol__lista li { margin-bottom: 0.25rem; }
 
 /* --- Respaldos (D-116) --- */
-.respaldo-avisos { display: grid; gap: 1rem; margin: 0.5rem 0 1rem; }
-.respaldo-aviso { padding: 1rem 1.1rem; }
-.respaldo-aviso h2 { font-size: 1.1rem; }
-.respaldo-aviso p { margin: 0.3rem 0; overflow-wrap: anywhere; }
-.respaldo-aviso--restaurar { border-left: 5px solid var(--terracota); }
 
 /* Aviso de «tu sesión se cerrará» (lo pone js/sesion.js, D-110) */
 .aviso-sesion {
@@ -733,13 +635,6 @@ main:focus { outline: none; }
   .portada::before, .pie::before { display: none; }
 }
 
-.buscador { position: relative; z-index: 1; margin: -3rem 0.75rem 1.75rem; padding: 1rem 1.1rem; }
-.buscador__titulo { font-size: 1.1rem; margin: 0 0 0.6rem; }
-.buscador__campos { display: grid; gap: 0.75rem; align-items: end; }
-.buscador__campos .campo { margin: 0; }
-.buscador .boton { width: 100%; }
-.buscador__pie { margin: 0.6rem 0 0; font-size: 0.95rem; }
-
 .servicios { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
 .servicio {
   background: var(--superficie); border: 1px solid var(--arena); border-radius: var(--radio);
@@ -750,12 +645,6 @@ main:focus { outline: none; }
 .servicio__icono, .producto__icono {
   width: 2.9rem; height: 2.9rem; padding: 0.55rem; border-radius: 50%; background: var(--arena);
   fill: none; stroke: var(--ciruela); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
-}
-
-@media (min-width: 48em) {
-  .buscador { margin: -3.5rem 2rem 2.25rem; padding: 1.25rem 1.5rem; }
-  .buscador__campos { grid-template-columns: 1fr 1.5fr auto; }
-  .buscador .boton { width: auto; }
 }
 
 /* --- Rutas como tarjetas (v2.4): foto, recorrido, duración y precio --- */
@@ -770,11 +659,6 @@ main:focus { outline: none; }
 }
 .ruta-tarjeta:hover { border-color: var(--terracota); transform: translateY(-2px); }
 .ruta-tarjeta:focus-within { outline: 3px solid var(--terracota); outline-offset: 2px; }
-.ruta-tarjeta .foto__credito {                 /* el crédito, sobre la foto: no la separa del título */
-  position: absolute; left: 0; right: 0; bottom: 0; padding: 1.25rem 0.75rem 0.3rem;
-  font-size: 0.72rem; color: #fff; text-align: right;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.65) 100%);
-}
 .ruta-tarjeta__cuerpo { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; padding: 0.6rem 1rem 1rem; }
 .ruta-tarjeta__nombre { font-size: 1.15rem; margin: 0; }
 .ruta-tarjeta__paradas { margin: 0; color: var(--suave); font-size: 0.95rem; }
@@ -801,35 +685,6 @@ main:focus { outline: none; }
   color: var(--ciruela); font-weight: 700; text-decoration: none;
 }
 .filtro-galeria__opcion[aria-current="true"] { background: var(--ciruela); border-color: var(--ciruela); color: var(--crema); }
-.galeria {
-  display: grid; gap: 0.6rem; margin-bottom: 1rem; grid-auto-flow: dense;
-  grid-template-columns: repeat(2, 1fr); grid-auto-rows: 8.5rem;
-}
-.galeria__item:first-child { grid-column: span 2; grid-row: span 2; }
-.galeria__item:last-child:nth-child(even) { grid-column: span 2; }
-.galeria__enlace {
-  position: relative; display: block; height: 100%; overflow: hidden;
-  border-radius: var(--radio); box-shadow: var(--sombra); color: #fff; text-decoration: none;
-}
-.galeria__enlace img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
-.galeria__enlace:hover img, .galeria__enlace:focus-visible img { transform: scale(1.05); }
-.galeria__enlace:focus-visible { outline: 3px solid var(--terracota); outline-offset: 2px; }
-.galeria__leyenda {
-  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
-  padding: 1.75rem 0.8rem 0.55rem; background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.72) 100%);
-}
-.galeria__nombre { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
-.galeria__idioma { font-size: 0.85rem; }
-.galeria__credito { font-size: 0.68rem; opacity: 0.92; }
-
-.visor { width: min(42rem, 94vw); max-height: 94vh; padding: 0; border: 0; border-radius: var(--radio); background: var(--superficie); color: var(--tinta); }
-.visor::backdrop { background: rgb(20 8 15 / 0.85); }
-.visor__figura { margin: 0; }
-.visor__imagen { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
-.visor__leyenda { padding: 0.8rem 1.1rem 0; }
-.visor__titulo { font-size: 1.35rem; margin: 0 0 0.25rem; }
-.visor__texto { margin: 0 0 0.35rem; }
-.visor__botones { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; padding: 0.8rem 1.1rem 1.1rem; }
 
 @media (min-width: 48em) {
   .galeria { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 11rem; }
@@ -841,17 +696,10 @@ main:focus { outline: none; }
 }
 
 /* --- Contacto (v2.6): atención a la izquierda, formulario a la derecha --- */
-.contacto { display: grid; gap: 1.25rem; margin-top: 1rem; }
-.contacto__lista { display: grid; gap: 0.75rem; }
-.contacto__item {
-  display: flex; gap: 0.85rem; align-items: flex-start; padding: 0.9rem 1rem;
-  background: var(--superficie); border: 1px solid var(--arena); border-radius: var(--radio); box-shadow: var(--sombra);
-}
-.contacto__item h3 { font-size: 1rem; margin: 0 0 0.15rem; }
-.contacto__item p { margin: 0; overflow-wrap: anywhere; }
+
 .contacto__item .servicio__icono { flex: none; }
 .contacto__formulario textarea.campo__control { min-height: 9rem; resize: vertical; }
-.contacto__nota { margin: 0.75rem 0 0; font-size: 0.88rem; }
+
 /* La trampa para robots: fuera de la pantalla (no display:none, que algunos robots saltan) */
 .trampa { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 @media (min-width: 48em) {
@@ -882,9 +730,7 @@ main:focus { outline: none; }
 .texto-preformado { white-space: pre-line; overflow-wrap: anywhere; }
 .constancia { max-width: 46rem; }
 .hoja { margin-bottom: 1rem; }
-.hoja__cabeza { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; }
-.hoja__titulo { font-size: 1.15rem; margin: 0; }
-.hoja__respuesta { display: grid; gap: 0.4rem; margin-top: 0.75rem; max-width: 40rem; }
+
 .hoja__respuesta .boton { justify-self: start; }
 .experiencias, .productos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); margin-bottom: 1.5rem; }
 .experiencia, .producto {
@@ -906,9 +752,7 @@ main:focus { outline: none; }
 .producto__cuerpo { padding: 0.75rem 1rem 1rem; }
 .producto__sin-foto { aspect-ratio: 8 / 5; display: grid; place-items: center; background: var(--arena); }
 .producto__sin-foto svg { width: 30%; height: auto; }
-.producto__fila { display: flex; gap: 0.6rem; align-items: center; }
-.producto__miniatura { width: 4rem; height: 2.5rem; object-fit: cover; border-radius: 0.35rem; flex: none; }
-.producto__foto-actual { max-width: 20rem; margin-bottom: 1rem; }
+
 .producto__categoria { display: flex; gap: 0.5rem; align-items: center; margin: 0; color: var(--suave); font-size: 0.92rem; }
 .producto__icono { width: 2.3rem; height: 2.3rem; padding: 0.4rem; flex: none; }
 .producto__nombre { font-size: 1.15rem; margin: 0.5rem 0 0; }
@@ -922,3 +766,123 @@ main:focus { outline: none; }
 @media print {
   .buscador { display: none; }
 }
+
+/* =====================================================================
+   v2.21 · Observaciones de los compañeros (2 al 4 de diciembre)
+   ===================================================================== */
+
+/* Cambio de página suave: la cabecera y el menú se quedan quietos y el contenido se funde en un
+   cuarto de segundo, en todas las páginas (antes pasaba un telón que cubría la pantalla). Sin
+   soporte del navegador o con «reducir movimiento», el cambio es el de siempre. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .cabecera { view-transition-name: cabecera; }
+  .subnav:not(.subnav--abierto) { view-transition-name: menu; }
+  ::view-transition-old(root) { animation: fundido-sale 0.15s ease-out both; }
+  ::view-transition-new(root) { animation: fundido-entra 0.25s ease-out both; }
+  @keyframes fundido-sale { to { opacity: 0; } }
+  @keyframes fundido-entra { from { opacity: 0; } }
+}
+
+.cabecera { position: relative; z-index: 21; }       /* el selector de idioma, sobre el menú */
+.subnav { position: relative; z-index: 20; }         /* «Más», sobre el contenido */
+
+/* El menú «Más» (en el panel desde la Práctica 9 y en la web del turista desde la v2.21): pocas
+   opciones a la vista y el resto adentro. <details> se abre y se cierra sin JavaScript. */
+.subnav__fila { position: relative; }
+.subnav__mas > summary {
+  display: flex; align-items: center; gap: 0.4rem; min-height: 3rem; padding: 0.8rem 0.6rem;
+  color: var(--sobre-barra); cursor: pointer; list-style: none; white-space: nowrap;
+}
+.subnav__mas > summary::-webkit-details-marker { display: none; }
+.subnav__mas > summary::after {
+  content: ""; width: 0.45em; height: 0.45em; margin-top: -0.25em;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.subnav__mas[open] > summary::after { margin-top: 0.25em; transform: rotate(-135deg); }
+.subnav__mas > summary:hover { background: rgb(254 249 243 / 0.12); }
+.subnav__mas > summary:focus-visible { outline-color: var(--sobre-barra); }
+.subnav__mas-actual { box-shadow: inset 0 -4px 0 var(--terracota); font-weight: 700; }
+.subnav__menu {
+  position: absolute; z-index: 15; top: 100%; left: 0; right: 0;
+  display: flex; flex-direction: column; padding: 0.3rem 0;
+  background: var(--barra); box-shadow: 0 10px 24px rgb(42 18 32 / 0.3);
+}
+.subnav__menu a { padding: 0.7rem 1rem; }
+.subnav__menu a[aria-current="page"] { box-shadow: inset 4px 0 0 var(--terracota); }
+@media (min-width: 48em) {
+  .subnav__mas { position: relative; }
+  .subnav__menu { right: auto; min-width: 14rem; border-radius: 0 0 var(--radio) var(--radio); }
+}
+
+/* Crédito de la foto SOBRE la foto, en una línea, igual en todas las tarjetas: así los títulos
+   quedan a la misma altura aunque un crédito sea largo. El texto completo está en el title. */
+:is(.ruta-tarjeta, .comunidad-tarjeta, .experiencia, .producto) .foto { overflow: hidden; }
+:is(.ruta-tarjeta, .comunidad-tarjeta, .experiencia, .producto) .foto__credito {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 1.4rem 0.7rem 0.3rem;
+  overflow: hidden; font-size: 0.72rem; text-align: right; text-overflow: ellipsis; white-space: nowrap;
+  color: #fff; background: linear-gradient(180deg, rgb(0 0 0 / 0), rgb(0 0 0 / 0.65));
+}
+
+/* Páginas de tarjetas (experiencias, productos, comunidades y galería): usan la pantalla ancha */
+body:has(main > :is(.experiencias, .productos, .comunidades, .galeria)) .contenedor { max-width: 90rem; }
+.experiencias { grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+
+/* Productos: cada grupo de filtros con su título, y el tipo con su ícono (antes se confundían) */
+.filtro-grupo { margin-bottom: 0.9rem; }
+.filtro-grupo__titulo { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--ciruela); }
+.filtro-grupo .filtro-galeria { margin: 0.35rem 0 0; }
+.filtro-galeria--tipo .filtro-galeria__opcion { gap: 0.45rem; border-radius: 0.6rem; }
+.filtro-galeria__opcion svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.filtro-galeria__opcion[aria-current="true"] svg { stroke: var(--crema); }
+
+/* Portada: el título y el buscador se ven apenas se abre la página (antes el buscador quedaba
+   debajo y el título aparecía de a pocos). En pantalla ancha van lado a lado. */
+.portada .buscador { width: 100%; max-width: 26rem; margin: 0; padding: 1.1rem 1.2rem; color: var(--tinta); text-align: left; }
+.buscador__titulo { font-size: 1.15rem; margin: 0 0 0.6rem; color: var(--ciruela); }
+.buscador__campos { display: grid; gap: 0.75rem; }
+.buscador__campos .campo { margin: 0; }
+.buscador .boton { width: 100%; }
+
+/* Selector de idioma (v2.21): una lista que se abre sin JavaScript */
+.idiomas { position: relative; }
+.idiomas > summary { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 3rem; padding: 0 0.4rem; color: var(--ciruela); font-weight: 700; cursor: pointer; list-style: none; }
+.idiomas > summary::-webkit-details-marker { display: none; }
+.idiomas > summary::after { content: ""; width: 0.4em; height: 0.4em; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-0.12em) rotate(45deg); }
+.idiomas__lista { position: absolute; z-index: 30; top: 100%; right: 0; min-width: 10rem; padding: 0.3rem 0; background: var(--superficie); border: 1px solid var(--arena); border-radius: var(--radio); box-shadow: 0 10px 24px rgb(42 18 32 / 0.2); }
+.idiomas__lista a { display: block; padding: 0.6rem 1rem; color: var(--ciruela); font-weight: 700; text-decoration: none; }
+.idiomas__lista a:hover { background: var(--arena); }
+.solo-celular { display: none; }
+/* La cabecera del celular entra en una línea: el idioma va con su código (ES, EN...) */
+@media (max-width: 29.99em) {
+  .idiomas .solo-ancho { display: none; }
+  .idiomas .solo-celular { display: inline; }
+  .cabecera__acciones { flex-wrap: nowrap; }
+  .marca__texto { font-size: 1.05rem; line-height: 1.1; }
+}
+/* En el menú a pantalla completa del celular: por encima de todo, y lo de «Más» como una
+   opción más */
+.subnav--abierto { z-index: 90; }
+.subnav--abierto .subnav__mas > summary { display: none; }
+.subnav--abierto .subnav__menu { position: static; padding: 0; background: none; box-shadow: none; }
+
+/* v2.21 · Salidas que ya zarparon, avisos por alerta, qué incluye cada ruta y consultar productos */
+.salida--cerrada { background: var(--arena); }
+.ruta-tarjeta__alerta { margin: 0; color: var(--naranja); font-weight: 700; font-size: 0.92rem; }
+.ruta-tarjeta__incluye { margin: 0; font-size: 0.9rem; color: var(--suave); }
+.ruta-tarjeta__incluye span { font-weight: 700; color: var(--tinta); }
+.incluye { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.25rem 1.5rem; margin: 0 0 1rem; }
+.incluye__titulo { font-weight: 700; margin: 0.5rem 0 0.25rem; }
+.incluye__lista li { padding: 0.2rem 0 0.2rem 1.4rem; position: relative; }
+.incluye__lista li::before { content: "✓"; position: absolute; left: 0.2rem; color: var(--exito); font-weight: 700; }
+.incluye__lista--no li::before { content: "✗"; color: var(--error); }
+.precios-rutas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 1rem; }
+.precio-ruta { margin: 0; display: flex; flex-direction: column; }
+.precio-ruta__nombre { margin: 0; font-size: 1.15rem; }
+.precio-ruta__precio { margin: 0.4rem 0; }
+.precio-ruta__precio strong { font-family: var(--serif); color: var(--ciruela); font-size: 1.3rem; }
+.precio-ruta > p:last-child { margin: auto 0 0; }
+.producto__consulta { margin: 0.75rem 0 0; }
+.alerta__oficial { margin: 0.25rem 0 0; font-weight: 700; }
+.fuentes-oficiales a { font-weight: 700; }
+.pago-en-linea { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.75rem 0; }

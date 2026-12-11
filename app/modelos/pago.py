@@ -7,6 +7,7 @@ El reporte del turista (Yape/Plin) está en reserva.reportar_pago (F4).
 
 import re
 from decimal import Decimal, InvalidOperation
+from types import SimpleNamespace
 
 import pymysql
 from flask import current_app
@@ -23,6 +24,8 @@ from app.modelos import (
 from app.servicios import formato
 
 METODOS_MUELLE = ("efectivo_muelle", "pos", "transferencia")
+# v2.21: quien verifica el pago en línea es la pasarela (PayPal), no una persona del personal
+SISTEMA = SimpleNamespace(id=None, rol="sistema")
 PATRON_OPERACION = re.compile(r"^[A-Za-z0-9-]{4,30}$")
 LARGO_OBSERVACION = (5, 255)
 
@@ -236,6 +239,39 @@ def rechazar(actor, pago_id, observacion, ip=None):
                     (current_app.config["MINUTOS_VENCIMIENTO_PAGO"], reserva["id"]),
                 )
     return reserva["codigo"]
+
+
+def registrar_pago_en_linea(codigo, captura, monto, observacion, ip=None):
+    """v2.21 (observación de cinco compañeros): el pago con tarjeta o PayPal que la pasarela ya
+    cobró queda VERIFICADO de una vez y, si alcanza, la reserva pasa a pagada (con su familia,
+    RN-10), sin que el operador revise nada. Si ese cobro ya estaba registrado (volvió dos veces
+    de PayPal), no se duplica. Lanza EstadoNoPermite si la reserva ya no espera ese pago: la ruta
+    le devuelve el dinero."""
+    with bd.transaccion(lectura_actual=True) as cur:
+        reserva = _bloquear_reserva(cur, codigo=codigo)
+        # Devuelve el pago si este cobro de PayPal ya se registró (UNIQUE: metodo + operación).
+        cur.execute("SELECT id FROM pago WHERE metodo = 'paypal' AND numero_operacion = %s",
+                    (captura,))
+        if cur.fetchone():
+            return {"codigo": codigo, "pagada": reserva["estado"] == "pagada", "familia": None,
+                    "aviso": None, "repetido": True}
+        pendiente_vigente = reserva["estado"] == "pendiente_pago" and reserva["vigente"]
+        if not pendiente_vigente and reserva["estado"] != "confirmada":
+            raise EstadoNoPermite("La reserva ya no espera un pago.")
+        saldo = reserva["total"] - _pagado(cur, reserva["id"])
+        if monto <= 0 or monto > saldo:
+            raise EstadoNoPermite("El pago es mayor que lo que falta pagar.")
+        cur.execute(
+            """
+            INSERT INTO pago (reserva_id, metodo, monto, numero_operacion, estado,
+                              verificado_por, verificado_en, observacion)
+            VALUES (%s, 'paypal', %s, %s, 'verificado', NULL, NOW(), %s)
+            """,
+            (reserva["id"], monto, captura, observacion[:255]),
+        )
+        bitacora.anotar(cur, None, "pago_en_linea", "pago", cur.lastrowid,
+                        {"reserva": codigo, "monto": monto, "captura": captura}, ip)
+        return {**_pasar_a_pagada_si_alcanza(cur, SISTEMA, reserva, ip), "repetido": False}
 
 
 def registrar_cobro(actor, codigo, metodo, monto, numero_operacion, ip=None):

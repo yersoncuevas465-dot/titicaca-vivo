@@ -9,7 +9,7 @@ from wtforms.validators import DataRequired, Length, Optional
 from app.formularios import FormularioBase
 
 AYUDA_CLAVE_CLIENTE = "Al menos 10 caracteres, con letras y números y sin espacios."
-IDIOMAS = [("es", "Español"), ("en", "English")]
+IDIOMAS = [("es", "Español"), ("en", "English"), ("fr", "Français"), ("pt", "Português")]
 
 
 def _sin_espacios(valor):

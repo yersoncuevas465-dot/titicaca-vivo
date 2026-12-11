@@ -11,6 +11,14 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 
 PATRON_TELEFONO = re.compile(r"^(9\d{8}|\+\d{7,15})$")
+# v2.21 (observación de un compañero: «.@nasjdn.com» pasaba con solo revisar la @ y el punto).
+# Antes de la @: letras, números y _ % + ' -, con puntos solo ENTRE ellos (ni al inicio ni al
+# final ni dos seguidos). Después: partes que empiezan y terminan con letra o número, separadas
+# por puntos, y al final una extensión de 2 a 24 letras (.pe, .com, .museum). La misma regla está
+# en js/app.js para avisar antes de enviar; la que manda es esta.
+PATRON_CORREO = re.compile(
+    r"^(?=.{6,120}$)[A-Za-z0-9_%+'-]+(?:\.[A-Za-z0-9_%+'-]+)*"
+    r"@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24}$")
 PATRON_SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 

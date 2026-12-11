@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import campo, barra_cupos, mapa_asientos %}
 {% from "reservas/_macros.html" import resumen, opciones, fila_pasajero %}
+{% from "macros_publico.html" import que_incluye %}
 {% block titulo %}{{ t('Reservar') }} · {{ s.ruta_nombre }}{% endblock %}
 
 {% block contenido %}
@@ -22,11 +23,16 @@
 
 <section class="tarjeta resumen-salida" aria-labelledby="titulo-salida">
   <h2 id="titulo-salida" class="resumen-salida__ruta">{{ s.ruta_nombre }}</h2>
-  <p>{{ s.fecha_hora_zarpe | fecha_larga | inicial_mayuscula }} · {{ t('zarpa a las {hora}', hora=fuerte(s.fecha_hora_zarpe | hora)) }} · {{ s.muelle_salida }}</p>
+  <p>{{ s.fecha_hora_zarpe | fecha_larga | inicial_mayuscula }} · {{ t('zarpa a las {hora}', hora=fuerte(s.fecha_hora_zarpe | hora)) }} · {{ t(s.muelle_salida) }}</p>
   {{ barra_cupos(s) }}
   {{ mapa_asientos(s) }}
   {% if s.incluye_pernocte %}
     <p class="texto-suave">{{ t('Incluye una noche en casa de una familia anfitriona. La familia se asigna por turnos, para que todas reciban visitantes.') }}</p>
+  {% endif %}
+  {# v2.21 (observación de una compañera): antes de reservar, la alerta que puede suspenderla #}
+  {% if alertas and reservable %}
+    {% set a = alertas[0] %}
+    <p class="aviso aviso--alerta">{{ t('Hay una alerta {nivel} por {tipo} para este horario: si la salida se suspende, podrás pasar tu reserva a otra fecha o pedir la devolución.', nivel=a.nivel | nivel_alerta | lower, tipo=a.tipo | tipo_alerta | lower) }}</p>
   {% endif %}
 </section>
 
@@ -50,12 +56,14 @@
   <button class="boton boton--secundario" type="submit">{{ t('Cambiar') }}</button>
 </form>
 
-{# Con DNI, js/dni.js pide los nombres a /api/dni (el servidor consulta RENIEC) #}
+{# Con DNI, js/dni.js pregunta a /api/dni si el nombre escrito es el de ese DNI (el servidor
+   consulta RENIEC). v2.21: nunca muestra el nombre de un DNI (observación de un compañero). #}
 <form method="post" novalidate class="formulario-reserva"
       {% if consulta_dni %}data-dni-url="{{ url_for('apis.dni') }}"
-      data-dni-buscando="{{ t('Buscando el DNI en RENIEC…') }}"
-      data-dni-listo="{{ t('Encontrado en RENIEC: {nombre}. Revisa que esté bien.') }}"
-      data-dni-error="{{ t('No pudimos consultar el DNI: escribe los nombres.') }}"{% endif %}>
+      data-dni-buscando="{{ t('Comprobando el nombre con RENIEC…') }}"
+      data-dni-coincide="{{ t('✓ El nombre coincide con el DNI (RENIEC).') }}"
+      data-dni-no-coincide="{{ t('El nombre no coincide con ese DNI en RENIEC: revisa el número y cómo lo escribiste.') }}"
+      data-dni-error="{{ t('No pudimos comprobar el DNI ahora: se revisa en el muelle.') }}"{% endif %}>
   {{ f.csrf_token }}
   {{ f.token_envio }}
 
@@ -78,7 +86,7 @@
   <fieldset class="grupo">
     <legend>{{ t('Titular de la reserva') }}</legend>
     {% if consulta_dni %}
-      <p class="campo__ayuda">{{ t('Con DNI peruano, escribe primero el número: los nombres se completan solos (RENIEC). Revísalos antes de confirmar.') }}</p>
+      <p class="campo__ayuda">{{ t('Con DNI peruano comprobamos con RENIEC que el nombre sea el del DNI, sin mostrar datos de nadie. ¿Eres de otro país? Elige tu cédula, tu carné de extranjería o tu pasaporte.') }}</p>
     {% endif %}
     <div class="fila-2">{{ campo(f.titular_tipo_documento) }}{{ campo(f.titular_numero_documento) }}</div>
     <div class="fila-2">{{ campo(f.titular_nombres) }}{{ campo(f.titular_apellidos) }}</div>
@@ -103,14 +111,19 @@
 
   <fieldset class="grupo">
     <legend>{{ t('Pago') }}</legend>
-    {{ opciones(f.metodo_pago, ayuda=t('Con Yape o Plin guardamos tu lugar {minutos} minutos para que reportes el pago. Si pagas en el muelle, tu reserva queda confirmada y pagas antes de subir.', minutos=minutos_pago)) }}
+    {% set ayuda_pago %}{{ t('Con Yape o Plin guardamos tu lugar {minutos} minutos para que reportes el pago. Si pagas en el muelle, tu reserva queda confirmada y pagas antes de subir.', minutos=minutos_pago) }}{% if en_linea %} {{ t('Con tarjeta o PayPal pagas en línea al terminar, desde cualquier país, y tu reserva queda pagada al instante.') }}{% endif %}{% endset %}
+    {{ opciones(f.metodo_pago, ayuda=ayuda_pago) }}
   </fieldset>
 
   <details class="precios-detalle">
     <summary>{{ t('Precios por persona en esta fecha') }}</summary>
     <ul class="lista-limpia">
-      {% for p in precios %}<li>{{ p.nombre }}: <strong>{{ p.precio | soles }}</strong>{% if cambio %} <span class="texto-suave">(≈ {{ p.precio | dolares(cambio) }})</span>{% endif %}</li>{% endfor %}
+      {% for p in precios %}<li>{{ t(p.nombre) }}: <strong>{{ p.precio | precio }}</strong>{% if cambio and p.precio %} <span class="texto-suave">(≈ {{ p.precio | dolares(cambio) }})</span>{% endif %}</li>{% endfor %}
     </ul>
+    {% if precios | selectattr('codigo', 'equalto', 'infante') | list %}
+      <p class="texto-suave">{{ t('Los menores de 3 años viajan gratis con un adulto. Agrégalos como acompañantes: así van en la lista de pasajeros que pide la Capitanía.') }}</p>
+    {% endif %}
+    {{ que_incluye(s) }}
     {% if cambio %}<p class="texto-suave">{{ t('En dólares, con el tipo de cambio de SUNAT del {fecha} (S/ {venta} por dólar). Es referencial: se paga en soles.', fecha=cambio.fecha | fecha_corta, venta=cambio.venta | numero) }}</p>{% endif %}
   </details>
 

@@ -39,8 +39,9 @@ SELECT
   GREATEST(CAST(s.cupo AS SIGNED) - COALESCE(o.ocupados, 0), 0) AS libres,
   CASE
     WHEN s.estado = 'cancelada' THEN 'cancelada'                       -- no se muestra al público
-    WHEN s.estado IN ('zarpo','finalizada') OR s.fecha_hora_zarpe <= NOW() THEN 'zarpo'
-    WHEN s.estado = 'suspendida' THEN 'suspendida'
+    WHEN s.estado = 'suspendida' THEN 'suspendida'                     -- no zarpó, aunque pase su hora
+    WHEN s.estado = 'finalizada' OR s.fecha_hora_retorno <= NOW() THEN 'finalizada'
+    WHEN s.estado = 'zarpo' OR s.fecha_hora_zarpe <= NOW() THEN 'zarpo'
     WHEN COALESCE(o.ocupados, 0) >= s.cupo THEN 'llena'
     WHEN CAST(s.cupo AS SIGNED) - COALESCE(o.ocupados, 0) <= 3 THEN 'pocos_cupos'
     ELSE 'disponible'

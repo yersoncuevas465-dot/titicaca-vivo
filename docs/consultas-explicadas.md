@@ -158,8 +158,9 @@ SELECT
   GREATEST(CAST(s.cupo AS SIGNED) - COALESCE(o.ocupados, 0), 0) AS libres,
   CASE
     WHEN s.estado = 'cancelada' THEN 'cancelada'                       -- no se muestra al público
-    WHEN s.estado IN ('zarpo','finalizada') OR s.fecha_hora_zarpe <= NOW() THEN 'zarpo'
-    WHEN s.estado = 'suspendida' THEN 'suspendida'
+    WHEN s.estado = 'suspendida' THEN 'suspendida'                     -- no zarpó, aunque pase su hora
+    WHEN s.estado = 'finalizada' OR s.fecha_hora_retorno <= NOW() THEN 'finalizada'
+    WHEN s.estado = 'zarpo' OR s.fecha_hora_zarpe <= NOW() THEN 'zarpo'
     WHEN COALESCE(o.ocupados, 0) >= s.cupo THEN 'llena'
     WHEN CAST(s.cupo AS SIGNED) - COALESCE(o.ocupados, 0) <= 3 THEN 'pocos_cupos'
     ELSE 'disponible'
@@ -186,7 +187,7 @@ LEFT JOIN (
 | `s.id AS salida_id, … e.capacidad_maxima` | Datos de la salida, de su ruta y de su lancha. `AS` les pone un nombre claro. |
 | `COALESCE(o.ocupados, 0) AS ocupados` | Si la salida no tiene reservas, el LEFT JOIN deja `o.ocupados` en NULL. COALESCE lo cambia por 0. |
 | `GREATEST(CAST(s.cupo AS SIGNED) - COALESCE(o.ocupados, 0), 0) AS libres` | Libres = cupo − ocupados, y nunca menos de 0. El `CAST AS SIGNED` hace falta porque `cupo` es UNSIGNED (sin signo): sin él, 18 − 20 daría error de desborde en vez de −2. |
-| `CASE WHEN … END AS estado_publico` | Lo que ve el turista, en este orden: cancelada, zarpó (porque ya zarpó o ya pasó la hora), suspendida, llena (ocupados ≥ cupo), pocos cupos (3 o menos libres) y disponible. El CASE se queda con la **primera** condición verdadera, por eso el orden importa (RN-08). |
+| `CASE WHEN … END AS estado_publico` | Lo que ve el turista, en este orden: cancelada; suspendida (aunque ya haya pasado su hora: no zarpó); finalizada (ya volvió a Puno: pasó la hora de retorno); zarpó (ya salió y todavía está en el lago); llena (ocupados ≥ cupo); pocos cupos (3 o menos libres) y disponible. El CASE se queda con la **primera** condición verdadera, por eso el orden importa (RN-08). v2.21: antes, la que ya había vuelto seguía diciendo «zarpó» y mostraba lugares libres (observación de un compañero); ahora dice «finalizada» y la página no muestra lugares. |
 | `FROM salida s JOIN ruta r ON … JOIN embarcacion e ON …` | JOIN interno: toda salida tiene ruta y lancha (FK NOT NULL), así que no se pierde ninguna. |
 | `LEFT JOIN (SELECT re.salida_id, COUNT(*) AS ocupados FROM reserva re JOIN reserva_pasajero rp ON … GROUP BY re.salida_id) o ON o.salida_id = s.id` | La subconsulta cuenta los pasajeros por salida: GROUP BY junta los de una misma salida y COUNT(*) los cuenta. Es LEFT JOIN para que también salgan las salidas que no tienen reservas. |
 | `WHERE re.estado IN ('confirmada','pagada','abordada') OR (re.estado = 'pendiente_pago' AND re.vence_en > NOW())` | **RN-01**: ocupan lugar las reservas confirmadas, pagadas y abordadas, y las pendientes de pago que todavía no vencen. Una pendiente vencida ya no guarda el lugar. |
@@ -200,7 +201,7 @@ LEFT JOIN (
 | 11 | URO-MD | 18 | 0 | 18 | programada | disponible |
 | 10 | URO-TAQ | 25 | 4 | 21 | programada | disponible |
 
-La salida 10 tiene 3 reservas pendientes de pago: TV-TX69 (2 pasajeros, todavía vigente), TV-RQCP (2, vence mañana a las 06:00) y TV-UKKR (3, que **venció** media hora después de cargar la semilla). Ocupan 2 + 2 = **4**, no 7. La salida 8 tiene 15 de 18 lugares ocupados, pero zarpó hoy a las 14:00: el público ve «zarpo», no «pocos cupos».
+La salida 10 tiene 3 reservas pendientes de pago: TV-TX69 (2 pasajeros, todavía vigente), TV-RQCP (2, vence mañana a las 06:00) y TV-UKKR (3, que **venció** media hora después de cargar la semilla). Ocupan 2 + 2 = **4**, no 7. La salida 8 tiene 15 de 18 lugares ocupados, pero zarpó hoy a las 14:00: el público ve «zarpo», no «pocos cupos». Cuando pasa su hora de retorno (17:00), la misma salida pasa a «finalizada».
 
 **Índice (EXPLAIN)** de `EXPLAIN SELECT * FROM v_disponibilidad_salida WHERE salida_id = 10`
 
@@ -220,7 +221,7 @@ La salida 10 tiene 3 reservas pendientes de pago: TV-TX69 (2 pasajeros, todavía
 ### 3. Precio por tipo de pasajero: tarifa vigente y temporada (RN-04)
 
 - **Pantalla:** `/salidas/<id>` (tabla de precios) y `/salidas/<id>/reservar` (el total). También se usa dentro de la transacción de reserva: el precio queda guardado como una foto en `precio_aplicado`.
-- **Dónde está:** `tarifa.precios_para_salida(salida_id)`, en [app/modelos/tarifa.py:24](../app/modelos/tarifa.py#L24).
+- **Dónde está:** `tarifa.precios_para_salida(salida_id)`, en [app/modelos/tarifa.py:26](../app/modelos/tarifa.py#L26).
 - **Qué hay que saber explicar:** Subconsulta correlacionada con `MAX`, `COALESCE`.
 
 ```sql
@@ -289,7 +290,7 @@ El recargo es 0 porque el 21 de octubre no hay temporada. Si la salida fuera el 
 ### 4. Alertas que afectan a una salida (RN-11)
 
 - **Pantalla:** `/salidas/<id>` (el aviso de arriba del detalle) y el formulario de reserva.
-- **Dónde está:** `salida.alertas_que_la_afectan(salida_id)`, en [app/modelos/salida.py:98](../app/modelos/salida.py#L98).
+- **Dónde está:** `salida.alertas_que_la_afectan(salida_id)`, en [app/modelos/salida.py:152](../app/modelos/salida.py#L152).
 - **Qué hay que saber explicar:** JOIN por rango de horas, `LEFT JOIN`, orden de un ENUM.
 
 ```sql
@@ -348,8 +349,8 @@ La alerta 2 (heladas, todo el lago) también se cruza con esta salida, pero es a
 - **Qué hay que saber explicar:** `LEFT JOIN` a subconsultas agrupadas, `FIND_IN_SET`.
 
 ```sql
-SELECT c.id, c.nombre, c.slug, c.distrito, c.provincia, c.idioma_originario, c.senal,
-       c.tiene_hospedaje, c.descripcion, c.foto_credito, c.latitud, c.longitud,
+SELECT c.id, c.nombre, c.slug, c.distrito, c.provincia, c.idioma_originario, c.pueblo,
+       c.senal, c.tiene_hospedaje, c.descripcion, c.foto_credito, c.latitud, c.longitud,
        COALESCE(f.familias, 0) AS familias,
        COALESCE(f.talleres, 0) AS talleres,
        COALESCE(r.rutas, 0)    AS rutas
@@ -371,7 +372,7 @@ ORDER BY c.nombre
 
 | Parte de la consulta | Qué hace y por qué |
 |---|---|
-| `SELECT c.id, c.nombre, …` | Los datos públicos de la comunidad, sin teléfonos ni responsables. |
+| `SELECT c.id, c.nombre, …` | Los datos públicos de la comunidad, sin teléfonos ni responsables. `c.pueblo` (v2.21) es el pueblo originario cuando no es el de su idioma: los Uros hablan aimara, pero son el pueblo Uro, y la página dice «Uro (habla aimara)». |
 | `COALESCE(f.familias, 0) AS familias, COALESCE(f.talleres, 0) AS talleres, COALESCE(r.rutas, 0) AS rutas` | Los conteos vienen de 2 subconsultas. COALESCE pone 0 a la comunidad que no aparece en ellas. |
 | `LEFT JOIN (SELECT comunidad_id, COUNT(*) AS familias, SUM(FIND_IN_SET('taller_textil', servicios) > 0) AS talleres FROM familia_anfitriona WHERE activa = 1 GROUP BY comunidad_id) f ON f.comunidad_id = c.id` | Subconsulta agrupada: una fila por comunidad, con cuántas familias activas tiene y cuántas ofrecen taller textil. `servicios` es un SET; `FIND_IN_SET` da la posición del valor (0 si no está), `> 0` lo vuelve 1 o 0, y SUM cuenta los 1. |
 | `LEFT JOIN (SELECT rp.comunidad_id, COUNT(DISTINCT rp.ruta_id) AS rutas FROM ruta_parada rp JOIN ruta ru ON ru.id = rp.ruta_id AND ru.activa = 1 GROUP BY rp.comunidad_id) r ON r.comunidad_id = c.id` | Por cuántas rutas activas se visita cada comunidad. `DISTINCT` cuenta cada ruta una vez. |
@@ -410,7 +411,7 @@ Ticonata no tiene familias ni rutas, pero aparece, gracias al LEFT JOIN y al COA
 ### 6. Reseñas publicadas de una ruta, con su promedio
 
 - **Pantalla:** `/salidas/<id>`, en la sección «Opiniones».
-- **Dónde está:** `resena.publicadas_de_ruta(ruta_id, limite=5)`, en [app/modelos/resena.py:141](../app/modelos/resena.py#L141).
+- **Dónde está:** `resena.publicadas_de_ruta(ruta_id, limite=5)`, en [app/modelos/resena.py:143](../app/modelos/resena.py#L143).
 - **Qué hay que saber explicar:** Funciones de ventana `AVG() OVER ()` y `COUNT(*) OVER ()`.
 
 ```sql
@@ -461,7 +462,7 @@ Las 2 filas llevan el mismo promedio (4.5) y el mismo total (2).
 ### 7. Mi reserva: ¿el documento es del titular?
 
 - **Pantalla:** `/mi-reserva`: el turista escribe su código y su documento.
-- **Dónde está:** `reserva.validar_acceso(codigo, numero_documento)`, en [app/modelos/reserva.py:524](../app/modelos/reserva.py#L524).
+- **Dónde está:** `reserva.validar_acceso(codigo, numero_documento)`, en [app/modelos/reserva.py:546](../app/modelos/reserva.py#L546).
 - **Qué hay que saber explicar:** JOIN, parámetros `%s` (sin inyección SQL).
 
 ```sql
@@ -506,7 +507,7 @@ Con el mismo código y otro documento, `validar_acceso('TV-TX69', '11111111')`, 
 ### 8. Reservar, paso 1: bloquear la salida (`FOR UPDATE`)
 
 - **Pantalla:** `/salidas/<id>/reservar`, al enviar «Confirmar reserva».
-- **Dónde está:** `reserva._crear_en_transaccion` (paso 1), en [app/modelos/reserva.py:250](../app/modelos/reserva.py#L250).
+- **Dónde está:** `reserva._crear_en_transaccion` (paso 1), en [app/modelos/reserva.py:267](../app/modelos/reserva.py#L267).
 - **Qué hay que saber explicar:** Bloqueo de fila, transacción (RN-02).
 
 ```sql
@@ -546,7 +547,7 @@ Es `const` por PRIMARY: encuentra una sola fila y bloquea solo esa. Si buscara s
 ### 9. Reservar, paso 2: contar los ocupados con lectura actual
 
 - **Pantalla:** `/salidas/<id>/reservar` (dentro de la misma transacción del paso 1).
-- **Dónde está:** `reserva._crear_en_transaccion` (paso 2; `salida.contar_ocupados` usa la misma), en [app/modelos/reserva.py:272](../app/modelos/reserva.py#L272).
+- **Dónde está:** `reserva._crear_en_transaccion` (paso 2; `salida.contar_ocupados` usa la misma), en [app/modelos/reserva.py:289](../app/modelos/reserva.py#L289).
 - **Qué hay que saber explicar:** `COUNT`, `JOIN`, `LOCK IN SHARE MODE` (RN-01).
 
 ```sql
@@ -592,7 +593,7 @@ Da 4, igual que la vista: la reserva TV-UKKR ya venció y no cuenta.
 ### 10. Reservar: ¿algún documento ya viaja en esa salida? (RN-09)
 
 - **Pantalla:** `/salidas/<id>/reservar` (dentro de la transacción).
-- **Dónde está:** `reserva._crear_en_transaccion` (RN-09), en [app/modelos/reserva.py:293](../app/modelos/reserva.py#L293).
+- **Dónde está:** `reserva._crear_en_transaccion` (RN-09), en [app/modelos/reserva.py:310](../app/modelos/reserva.py#L310).
 - **Qué hay que saber explicar:** `IN` de pares, marcas `%s` armadas en Python.
 
 ```sql
@@ -756,7 +757,7 @@ El hash se acorta aquí: es bcrypt con costo 12 (`$2b$12$…`).
 ### 13. Pagos por verificar (RN-06)
 
 - **Pantalla:** `/panel/pagos` (operador).
-- **Dónde está:** `pago.listar_por_verificar(actor)`, en [app/modelos/pago.py:38](../app/modelos/pago.py#L38).
+- **Dónde está:** `pago.listar_por_verificar(actor)`, en [app/modelos/pago.py:42](../app/modelos/pago.py#L42).
 - **Qué hay que saber explicar:** 4 JOIN, subconsulta con `SUM`, cola por fecha.
 
 ```sql
@@ -814,7 +815,7 @@ Hay un solo pago reportado: S/ 140 por Yape para TV-RQCP, que todavía está vig
 ### 14. Manifiesto: los pasajeros de una salida
 
 - **Pantalla:** `/panel/salidas/<id>/pasajeros`, el PDF del manifiesto y la lista para WhatsApp. El guía y el capitán solo ven sus salidas (◐).
-- **Dónde está:** `salida.pasajeros_de_salida(actor, salida_id)`, en [app/modelos/salida.py:659](../app/modelos/salida.py#L659).
+- **Dónde está:** `salida.pasajeros_de_salida(actor, salida_id)`, en [app/modelos/salida.py:713](../app/modelos/salida.py#L713).
 - **Qué hay que saber explicar:** `LEFT JOIN` (abordaje opcional), subconsulta agrupada, sin N+1.
 
 ```sql
@@ -943,7 +944,7 @@ Todo es `const`: `r` por `uk_reserva_codigo` y las demás por PRIMARY. Son 5 tab
 ### 16. ¿La lancha ya tiene otra salida en ese horario? (RN-07)
 
 - **Pantalla:** `/panel/salidas/nueva` y `/panel/salidas/<id>/editar` (operador).
-- **Dónde está:** `salida._validar_rn07` (la consulta del cruce), en [app/modelos/salida.py:325](../app/modelos/salida.py#L325).
+- **Dónde está:** `salida._validar_rn07` (la consulta del cruce), en [app/modelos/salida.py:379](../app/modelos/salida.py#L379).
 - **Qué hay que saber explicar:** Cruce de intervalos, `FOR UPDATE` de la lancha.
 
 ```sql
@@ -994,7 +995,7 @@ Choca con «Uros y Taquile», que zarpa a las 07:00 y vuelve a las 16:30. El for
 ### 17. Las salidas que afecta una alerta, para suspenderlas (RN-11)
 
 - **Pantalla:** `/panel/alertas/<id>` (el botón «Suspender las salidas afectadas»).
-- **Dónde está:** `alerta.salidas_afectadas(actor, alerta_id)`, en [app/modelos/alerta.py:107](../app/modelos/alerta.py#L107).
+- **Dónde está:** `alerta.salidas_afectadas(actor, alerta_id)`, en [app/modelos/alerta.py:110](../app/modelos/alerta.py#L110).
 - **Qué hay que saber explicar:** JOIN de una tabla con una vista por horario, `EXISTS`.
 
 ```sql

@@ -57,12 +57,14 @@
   <h2 id="titulo-devoluciones">Devoluciones por atender</h2>
   {% if devoluciones %}
     <p class="texto-suave">El turista pidió la devolución porque su salida se suspendió. El reembolso se hace a mano
-      (Yape, Plin o en la oficina); aquí se deja constancia de cómo se hizo.</p>
+      (Yape, Plin o en la oficina); aquí se deja constancia de cómo se hizo. Plazo: {{ dias_devolver }} días
+      desde que la pidió (el turista ve esa fecha en su reserva).</p>
     <ul class="lista-limpia pagos">
       {% for d in devoluciones %}
         <li class="tarjeta pago" id="devolucion-{{ d.reserva_id }}">
           <p><strong>{{ d.codigo }}</strong> · {{ d.nombres }} {{ d.apellidos }}{% if d.telefono %} · {{ d.telefono }}{% endif %}
-            · pedida el {{ d.creado_en | fecha_hora }} · <strong>devolver {{ d.pagado | soles }}</strong></p>
+            · pedida el {{ d.creado_en | fecha_hora }} · <strong>devolver {{ d.pagado | soles }}</strong>
+            · {% if d.atrasada %}<strong class="texto-alerta">plazo vencido el {{ d.devolver_hasta | fecha_hora }}</strong>{% else %}a más tardar el {{ d.devolver_hasta | fecha_hora }}{% endif %}</p>
           {% if errores_devolucion[d.reserva_id] %}<p class="campo__error" role="alert">{{ errores_devolucion[d.reserva_id] }}</p>{% endif %}
           {% if puede_revisar %}
             <form method="post" action="{{ url_for('panel.devolucion_atendida', reserva_id=d.reserva_id) }}" class="pago__rechazo">

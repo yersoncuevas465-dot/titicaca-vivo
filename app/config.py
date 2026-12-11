@@ -18,7 +18,7 @@ ENTORNO = os.getenv("ENTORNO", "desarrollo")
 
 
 class Config:
-    VERSION = "2.20.0"             # también sirve para que el navegador renueve CSS e imágenes
+    VERSION = "2.21.0"             # también sirve para que el navegador renueve CSS e imágenes
     ENTORNO = ENTORNO
     SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -37,6 +37,16 @@ class Config:
     # Máximo de pasajeros en una reserva (una familia anfitriona recibe hasta 10)
     MAX_PASAJEROS_POR_RESERVA = 10
     # Datos de cobro de la agencia que ve el turista al pagar con Yape o Plin
+    # v2.21 (observación de cinco compañeros): el pago universal. PAYPAL_MODO = sandbox (pruebas),
+    # live (de verdad) o vacío (no se ofrece); «simulado» solo vale en la PC. servicios/paypal.py
+    PAYPAL_MODO = os.getenv("PAYPAL_MODO", "").strip().lower()
+    PAYPAL_CLIENTE_ID = os.getenv("PAYPAL_CLIENTE_ID", "").strip()
+    PAYPAL_SECRETO = os.getenv("PAYPAL_SECRETO", "").strip()
+    # Si SUNAT no responde, este tipo de cambio (de compra) pasa los soles a dólares
+    PAYPAL_TIPO_CAMBIO_RESPALDO = os.getenv("PAYPAL_TIPO_CAMBIO_RESPALDO", "3.80")
+    # v2.21: la transferencia o el depósito bancario (vacío: no se ofrece). Por ejemplo:
+    # «BCP · Cuenta en soles 215-1234567-0-12 · CCI 00221500123456701234»
+    BANCO_DATOS = os.getenv("BANCO_DATOS", "").strip()
     YAPE_NUMERO = os.getenv("YAPE_NUMERO", "")
     PLIN_NUMERO = os.getenv("PLIN_NUMERO", "")
     TITULAR_COBRO = os.getenv("TITULAR_COBRO", "")
@@ -66,6 +76,15 @@ class Config:
     # v2.20 (D-133): «Enviar a mi correo», por reserva (no por IP): la bandeja del titular no se
     # llena aunque alguien con el código y el documento cambie de red.
     LIMITE_CORREOS_RESERVA = "3 per hour"
+    # v2.21: «¿Perdiste tu código?», por IP y por el correo o celular escrito (así nadie llena de
+    # avisos la bandeja o el WhatsApp de otra persona aunque cambie de red)
+    LIMITE_RECUPERAR_CODIGO = "5 per hour"
+    # v2.21 (observación de dos compañeros): plazos de la devolución cuando la agencia suspende
+    # una salida. El turista la pide hasta N días después de la fecha del viaje, y la agencia le
+    # devuelve el dinero en M días como máximo desde que la pide. Por confirmar con la agencia.
+    DIAS_PEDIR_DEVOLUCION = int(os.getenv("DIAS_PEDIR_DEVOLUCION", "30"))
+    DIAS_DEVOLVER = int(os.getenv("DIAS_DEVOLVER", "7"))
+    LIMITE_RECUPERAR_POR_CONTACTO = "3 per hour"
     # D-110: la sesión del personal se cierra sola tras estos minutos sin actividad.
     SESION_INACTIVA_MIN = int(os.getenv("SESION_INACTIVA_MIN", "30"))
     # Práctica 14: cuántos proxies hay delante (Render: 1). Con 0 no se cree en X-Forwarded-For.
@@ -105,6 +124,18 @@ class Config:
     # v2.18 (D-131): a dónde llegan las respuestas del turista (el remitente no tiene buzón).
     # Vacío: se usa AGENCIA_CORREO; si también está vacío, el correo sale sin «Responder a».
     CORREO_RESPONDER_A = os.getenv("CORREO_RESPONDER_A", "")
+
+    # v2.21 (observación de una compañera): los avisos al turista también por WhatsApp, con la API
+    # oficial de WhatsApp Cloud (Meta). Con WHATSAPP_SIMULAR=1 (por defecto) se escriben en la
+    # ventana del servidor, como el correo. Ver servicios/whatsapp_api.py.
+    WHATSAPP_SIMULAR = os.getenv("WHATSAPP_SIMULAR", "1") != "0"
+    WHATSAPP_TOKEN = os.getenv("WHATSAPP_TOKEN", "").strip()
+    WHATSAPP_NUMERO_ID = os.getenv("WHATSAPP_NUMERO_ID", "").strip()
+    WHATSAPP_PLANTILLA = os.getenv("WHATSAPP_PLANTILLA", "").strip()
+    WHATSAPP_PLANTILLA_BOLETO = os.getenv("WHATSAPP_PLANTILLA_BOLETO", "").strip()
+    WHATSAPP_IDIOMA_PLANTILLA = os.getenv("WHATSAPP_IDIOMA_PLANTILLA", "es").strip()
+    WHATSAPP_API_VERSION = os.getenv("WHATSAPP_API_VERSION", "v23.0").strip()
+    LIMITE_WHATSAPP_RESERVA = "3 per hour"           # «Enviar a mi WhatsApp», por reserva
 
     # D-116: respaldos de la base en la carpeta respaldos/ (fuera del ZIP de entrega y de git).
     RESPALDOS_CARPETA = Path(os.getenv("RESPALDOS_CARPETA") or RAIZ_PROYECTO / "respaldos")
@@ -160,6 +191,9 @@ class ConfigPruebas(Config):
     CORREO_SIMULAR = True                    # las pruebas nunca mandan correos de verdad
     DOMINIO_PRINCIPAL = ""                   # ni redirigen a otro dominio
     CORREO_RESPONDER_A = ""                  # ni toman un «Responder a» del .env
+    WHATSAPP_SIMULAR = True                  # v2.21: ni mandan un WhatsApp de verdad
+    PAYPAL_MODO = ""                         # ni cobran con PayPal (cada prueba lo prende)
+    BANCO_DATOS = ""
     APIS_EXTERNAS = False                    # ni salen a internet (test_apis.py las simula)
     # Los datos de la agencia no salen del .env de quien corre las pruebas: así dan lo mismo
     # en cualquier PC (cada prueba que los necesita los pone ella misma).

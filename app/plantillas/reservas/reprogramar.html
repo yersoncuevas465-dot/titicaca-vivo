@@ -27,11 +27,13 @@
   <section class="tarjeta" aria-labelledby="titulo-devolucion">
     <h2 id="titulo-devolucion">{{ t('Pedir la devolución') }}</h2>
     {% if r.pagado %}
-      <p>{{ t('La agencia te devolverá {monto} y se comunicará contigo por teléfono o correo.', monto=fuerte(r.pagado | soles)) }}</p>
+      <p>{{ t('La agencia te devolverá {monto} y se comunicará contigo por teléfono o correo.', monto=fuerte(r.pagado | soles)) }}
+        {{ t('Te lo devuelve en {dias} días como máximo desde que lo pides.', dias=dias_devolver) }}</p>
     {% else %}
       <p>{{ t('Todavía no tienes pagos verificados: tu reserva se cancelará sin costo.') }}</p>
     {% endif %}
-    <p class="texto-suave">{{ t('Tu reserva quedará cancelada y tu lugar se liberará.') }}</p>
+    <p class="texto-suave">{{ t('Tu reserva quedará cancelada y tu lugar se liberará.') }}
+      {{ t('Puedes pedirla hasta el {fecha}.', fecha=plazo_devolucion | fecha_larga) }}</p>
     <form method="post" action="{{ url_for('reservas.devolucion', codigo=r.codigo) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="boton boton--secundario boton--ancho" type="submit">{{ t('Cancelar mi reserva y pedir la devolución') }}</button>

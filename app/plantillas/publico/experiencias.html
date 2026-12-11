@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros_publico.html" import imagen_comunidad %}
+{% from "macros_publico.html" import imagen_comunidad, que_incluye %}
 {% block titulo %}{{ t('Experiencias en el lago') }}{% endblock %}
 
 {# Experiencias (v2.8): todo sale de la base (paradas, noche, servicios de las familias, señal) #}
@@ -23,7 +23,7 @@
       {{ imagen_comunidad(c, 'foto--tarjeta') }}
       <div class="experiencia__cuerpo">
         <h2 class="experiencia__nombre"><a href="{{ url_for('publico.detalle_comunidad', slug=c.slug) }}">{{ c.nombre }}</a></h2>
-        <p class="texto-suave">{{ c.idioma_originario | idioma }} · {{ c.senal | senal }}</p>
+        <p class="texto-suave">{{ c | lengua }} · {{ c.senal | senal }}</p>
         <ul class="lista-limpia experiencia__lista">
           {% if c.minutos_visita %}
             {% set visita %}{% if c.minutos_visita < 60 %}{{ c.minutos_visita }} min{% else %}{{ (c.minutos_visita / 60) | duracion }}{% endif %}{% endset %}
@@ -43,6 +43,23 @@
 {% else %}
   <p class="aviso aviso--info">{{ t('Ninguna comunidad ofrece todavía esa experiencia.') }}</p>
 {% endif %}
+
+{# v2.21 (observación de un compañero): el precio de cada experiencia y qué incluye, lado a lado #}
+<section class="bloque" aria-labelledby="titulo-precios-rutas">
+  <h2 id="titulo-precios-rutas">{{ t('Precios y qué incluye cada ruta') }}</h2>
+  <p class="texto-suave">{{ t('Precio por persona adulta. Niños, estudiantes y adultos mayores pagan menos, y los menores de 3 años viajan gratis: mira la tabla de cada salida.') }}</p>
+  <ul class="lista-limpia precios-rutas">
+    {% for r in rutas %}
+      <li class="tarjeta precio-ruta">
+        <h3 class="precio-ruta__nombre">{{ r.nombre }}</h3>
+        <p class="texto-suave">{{ r.paradas | map(attribute='nombre') | join(' → ') }} · {{ r.duracion_horas | duracion }}</p>
+        {% if r.desde %}<p class="precio-ruta__precio">{{ t('Adulto desde') }} <strong>{{ r.desde | soles }}</strong></p>{% endif %}
+        {{ que_incluye(r) }}
+        <p><a href="{{ url_for('publico.salidas', ruta=r.codigo) }}">{{ t('Ver salidas') }} →</a></p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
 
 <section class="tarjeta llamado" aria-labelledby="titulo-grupo">
   <h2 id="titulo-grupo">{{ t('¿Vienes en grupo?') }}</h2>

@@ -13,12 +13,18 @@
     <a href="{{ url_for('reservas.mi_reserva', codigo=r.codigo) }}">{{ t('Identifícate con el documento del titular') }}</a> {{ t('para verlos completos.') }}</p>
 {% endif %}
 
+{# v2.21 (observación de dos compañeros): la devolución tiene un plazo y el turista lo ve #}
+{% if devolucion %}
+  <p class="aviso aviso--info">{% if devolucion.atendida_en %}{{ t('La agencia te devolvió el dinero el {fecha}.', fecha=devolucion.atendida_en | fecha_larga) }}{% else %}{{ t('Pediste la devolución el {pedida}: la agencia te devuelve el dinero a más tardar el {fecha}.', pedida=devolucion.pedida_en | fecha_larga, fecha=devolucion.devolver_hasta | fecha_larga) }}{% endif %}</p>
+{% endif %}
+
 {% if r.salida_estado == 'suspendida' %}
   <section class="aviso aviso--error" aria-labelledby="titulo-suspendida">
     <h2 id="titulo-suspendida" class="aviso__titulo">{{ t('Tu salida está suspendida') }}</h2>
     <p>{{ r.motivo_estado or t('por seguridad en el lago') }}</p>
     {% if puede_reprogramar %}
-      <p>{{ t('Puedes pasar tu reserva a otra salida de la misma ruta, o pedir la devolución de tu dinero.') }}</p>
+      <p>{{ t('Puedes pasar tu reserva a otra salida de la misma ruta, o pedir la devolución de tu dinero.') }}
+        {{ t('Tienes hasta el {fecha} para elegir; la agencia te devuelve el dinero en {dias} días como máximo.', fecha=plazo_devolucion | fecha_larga, dias=dias_devolver) }}</p>
       {% if acceso %}
         <p><a class="boton" href="{{ url_for('reservas.reprogramar', codigo=r.codigo) }}">{{ t('Reprogramar o pedir la devolución') }}</a></p>
       {% else %}
@@ -40,8 +46,18 @@
         {{ t('Paga {monto} por {metodo}', monto=saldo | soles, metodo=r.metodo_pago_elegido | metodo_pago) }}
         {% if r.metodo_pago_elegido == 'yape' and config.YAPE_NUMERO %}{{ t('al') }} <strong>{{ config.YAPE_NUMERO }}</strong>{% endif %}
         {% if r.metodo_pago_elegido == 'plin' and config.PLIN_NUMERO %}{{ t('al') }} <strong>{{ config.PLIN_NUMERO }}</strong>{% endif %}
+        {% if r.metodo_pago_elegido == 'transferencia' and config.BANCO_DATOS %}{{ t('a') }} <strong>{{ config.BANCO_DATOS }}</strong>{% endif %}
         {% if config.TITULAR_COBRO %}({{ config.TITULAR_COBRO }}){% endif %}
-        {{ t('y luego repórtalo aquí.') }}</p>
+        {% if r.metodo_pago_elegido != 'paypal' %}{{ t('y luego repórtalo aquí.') }}{% endif %}</p>
+      {# v2.21 (observación de cinco compañeros): con tarjeta o PayPal se paga aquí mismo, desde
+         cualquier país, y el pago queda verificado solo #}
+      {% if en_linea and acceso %}
+        <form method="post" action="{{ url_for('reservas.paypal_pagar', codigo=r.codigo) }}" class="pago-en-linea">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="boton" type="submit">{{ t('Pagar con tarjeta o PayPal') }}</button>
+          <span class="texto-suave">{{ t('{dolares} en dólares, con el tipo de cambio de SUNAT. Al pagar, tu reserva queda pagada al instante.', dolares=fuerte('US$ ' ~ dolares)) }}</span>
+        </form>
+      {% endif %}
       {# v2.16: el QR de la agencia, a la vista apenas reserva (antes, solo en «Reportar mi pago») #}
       {% set medio = r.metodo_pago_elegido %}
       {% if medio in ('yape', 'plin') and hay_qr(medio) %}
@@ -52,7 +68,7 @@
         </figure>
       </div>
       {% endif %}
-      {% if acceso %}<p><a class="boton" href="{{ url_for('reservas.pago', codigo=r.codigo) }}">{{ t('Reportar mi pago') }}</a></p>{% endif %}
+      {% if acceso and r.metodo_pago_elegido != 'paypal' %}<p><a class="boton{% if en_linea %} boton--secundario{% endif %}" href="{{ url_for('reservas.pago', codigo=r.codigo) }}">{{ t('Reportar mi pago') }}</a></p>{% endif %}
     </section>
   {% else %}
     <p class="aviso aviso--error">{{ t('El plazo para pagar ya pasó y el lugar se liberó. Puedes hacer una reserva nueva.') }}</p>
@@ -73,7 +89,7 @@
       <div><dt>{{ t('Fecha') }}</dt><dd>{{ r.fecha_hora_zarpe | fecha_larga }}</dd></div>
       <div><dt>{{ t('Zarpe') }}</dt><dd>{{ r.fecha_hora_zarpe | hora }}</dd></div>
       <div><dt>{{ t('Vuelve') }}</dt><dd>{{ r.fecha_hora_retorno | fecha_hora }}</dd></div>
-      <div><dt>{{ t('Sale de') }}</dt><dd>{{ r.muelle_salida }}</dd></div>
+      <div><dt>{{ t('Sale de') }}</dt><dd>{{ t(r.muelle_salida) }}</dd></div>
       <div><dt>{{ t('Lancha') }}</dt><dd>{{ r.embarcacion_nombre }}</dd></div>
     </dl>
     {% for h in hospedajes %}
@@ -102,8 +118,8 @@
         {% for p in pasajeros %}
           <tr>
             <td>{% if acceso %}{{ p.nombres }} {{ p.apellidos }}{% else %}{{ p.nombres | oculta_nombre }} {{ p.apellidos | oculta_nombre }}{% endif %}</td>
-            <td>{{ p.tipo_documento }} {% if acceso %}{{ p.numero_documento }}{% else %}{{ p.numero_documento | oculta_documento }}{% endif %}</td>
-            <td>{{ p.tipo }}</td>
+            <td>{{ p.tipo_documento | tipo_documento }} {% if acceso %}{{ p.numero_documento }}{% else %}{{ p.numero_documento | oculta_documento }}{% endif %}</td>
+            <td>{{ t(p.tipo) }}</td>
             <td>{{ p.precio_aplicado | soles }}</td>
           </tr>
         {% endfor %}
@@ -134,7 +150,13 @@
     <a class="boton" href="{{ url_for('reservas.boleto', codigo=r.codigo) }}">{{ t('Ver mi boleto con QR') }}</a>
   {% endif %}
   {% if acceso %}{# v2.16: a sí mismo o a su grupo, con el código, el viaje y el enlace #}
-    <a class="boton boton--secundario" href="{{ enlace_whatsapp }}" rel="noopener noreferrer" target="_blank">{{ t('Enviar por WhatsApp') }}</a>
+    <a class="boton boton--secundario" href="{{ enlace_whatsapp }}" rel="noopener noreferrer" target="_blank">{{ t('Compartir por WhatsApp') }}</a>
+  {% endif %}
+  {% if acceso and puede_mandar_whatsapp %}{# v2.21: el servidor la manda al celular guardado #}
+    <form method="post" action="{{ url_for('reservas.mandar_whatsapp', codigo=r.codigo) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="boton boton--secundario" type="submit">{{ t('Enviar a mi WhatsApp') }}</button>
+    </form>
   {% endif %}
   {% if acceso and puede_mandar_correo %}{# v2.20: al correo que ya tiene guardado, nunca a otro #}
     <form method="post" action="{{ url_for('reservas.mandar_correo', codigo=r.codigo) }}">

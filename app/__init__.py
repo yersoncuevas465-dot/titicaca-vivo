@@ -51,7 +51,9 @@ def crear_app(config_clase=Config):
         estaticos,
         formato,
         fotos,
+        fuentes,
         imagenes,
+        paypal,
         qr_cobro,
         textos,
         whatsapp,
@@ -103,9 +105,13 @@ def crear_app(config_clase=Config):
                                  fondo_de_pagina=imagenes.fondo_de_pagina,
                                  estado_visible=formato.estado_visible,
                                  t=textos.t, fuerte=textos.fuerte, contador=textos.contador,
-                                 idioma_actual=textos.idioma,
+                                 idioma_actual=textos.idioma, idiomas=textos.IDIOMAS,
                                  anio_actual=anio_actual, whatsapp_agencia=whatsapp_agencia,
-                                 hay_qr=qr_cobro.hay, cliente_actual=seguridad.cliente_actual)
+                                 hay_qr=qr_cobro.hay, cliente_actual=seguridad.cliente_actual,
+                                 aviso_oficial=fuentes.aviso_oficial,           # v2.21
+                                 fuentes_oficiales=fuentes.PAGINAS,
+                                 pago_en_linea=paypal.disponible,
+                                 idioma_en_espanol=lambda c: textos.EN_ESPANOL.get(c, c))
 
     @app.before_request
     def fijar_idioma():

@@ -5,6 +5,8 @@ F6: reprogramar o pedir la devolución si la salida se suspende (RN-11) y dejar 
 Todo POST lleva CSRF y sigue el patrón POST → redirect (303) → GET.
 """
 
+import re
+
 from flask import (
     Blueprint,
     Response,
@@ -23,6 +25,7 @@ from flask_login import current_user
 from app.formularios.reserva import (
     SIN_ELEGIR,
     FormularioMiReserva,
+    FormularioOlvideCodigo,
     FormularioPago,
     FormularioPasajero,
     FormularioReprogramar,
@@ -31,11 +34,24 @@ from app.formularios.reserva import (
 )
 from app.modelos import ErrorNegocio, ErrorValidacion, salida, tarifa
 from app.modelos import cliente as modelo_cliente
+from app.modelos import pago as modelo_pago
 from app.modelos import reprogramacion as modelo_reprogramacion
 from app.modelos import resena as modelo_resena
 from app.modelos import reserva as modelo_reserva
 from app.seguridad import cliente_actual, ip_cliente, limitador
-from app.servicios import avisos, formato, paises, pdf, qr, reniec, textos, tipo_cambio, whatsapp
+from app.servicios import (
+    avisos,
+    formato,
+    paises,
+    paypal,
+    pdf,
+    qr,
+    reniec,
+    textos,
+    tipo_cambio,
+    whatsapp,
+    whatsapp_api,
+)
 from app.servicios.textos import mensaje, t, texto_plano, traducir_formulario
 
 bp = Blueprint("reservas", __name__)
@@ -93,6 +109,20 @@ def _pedir_acceso(datos):
 
 # --- Reservar --------------------------------------------------------------------------------
 
+def metodos_de_pago():
+    """v2.21 (observación de cinco compañeros): todas las formas de pagar que la agencia tiene
+    listas. La tarjeta o PayPal (cualquier país, se verifica solo) y la transferencia aparecen
+    solo si están configuradas."""
+    opciones = [("yape", "Yape"), ("plin", "Plin")]
+    if paypal.disponible():
+        opciones.append(("paypal", "Tarjeta de crédito o débito, o PayPal: en línea, desde "
+                                   "cualquier país"))
+    if current_app.config["BANCO_DATOS"]:
+        opciones.append(("transferencia", "Transferencia o depósito bancario"))
+    opciones.append(("muelle", "En el muelle, antes de subir (efectivo o tarjeta)"))
+    return opciones
+
+
 def _poner_errores(formulario, errores):
     """Pone cada error del modelo junto a su campo. Devuelve los que no tienen campo."""
     sueltos = []
@@ -140,11 +170,15 @@ def reservar(salida_id):
         abort(404)
     reservable = datos_salida["estado_publico"] in ("disponible", "pocos_cupos")
     precios = tarifa.precios_para_salida(salida_id)
+    # v2.21: el tipo en el idioma de la página (observación de un compañero) y «Gratis» para el
+    # menor de 3 años
     opciones = [SIN_ELEGIR] + [
-        (p["tipo_pasajero_id"], f"{p['nombre']} · {formato.soles(p['precio'])}") for p in precios]
+        (p["tipo_pasajero_id"], f"{t(p['nombre'])} · {formato.precio(p['precio'])}")
+        for p in precios]
     maximo = current_app.config["MAX_PASAJEROS_POR_RESERVA"]
 
     formulario = FormularioReserva()
+    formulario.metodo_pago.choices = metodos_de_pago()
     cliente = None if _vende_el_operador() else cliente_actual()
     if request.method == "GET":
         formulario.token_envio.data = modelo_reserva.generar_token()
@@ -219,9 +253,10 @@ def reservar(salida_id):
         "reservas/reservar.html", s=datos_salida, f=formulario, plantilla=plantilla,
         precios=precios, reservable=reservable, errores_sueltos=errores_sueltos,
         paises=paises.opciones(), maximo=maximo,
-        minutos_pago=current_app.config["MINUTOS_VENCIMIENTO_PAGO"],
+        minutos_pago=current_app.config["MINUTOS_VENCIMIENTO_PAGO"], en_linea=paypal.disponible(),
         venta=venta, canales=CANALES_DEL_OPERADOR, canal=canal,
         consulta_dni=reniec.disponible(), cambio=tipo_cambio.del_dia(),     # APIs (v2.2)
+        alertas=salida.alertas_que_la_afectan(salida_id) if reservable else [],   # v2.21
     ), codigo_http
 
 
@@ -231,6 +266,9 @@ def reservar(salida_id):
 def ver(codigo):
     datos = _reserva_o_404(codigo)
     para_resena = modelo_resena.para_la_reserva(datos["codigo"])
+    en_linea = _se_puede_pagar_en_linea(datos)
+    if en_linea and paypal.modo() != "simulado":
+        g.formularios_hacia = paypal.DOMINIOS      # el botón de pago termina en PayPal
     return render_template(
         "reservas/reserva.html", r=datos, acceso=_tiene_acceso(datos["codigo"]),
         pasajeros=modelo_reserva.pasajeros(datos["id"]),
@@ -238,10 +276,116 @@ def ver(codigo):
         hospedajes=modelo_reserva.hospedajes(datos["id"]),
         con_boleto=datos["estado"] in ESTADOS_CON_BOLETO,
         puede_reprogramar=modelo_reprogramacion.puede(datos),
+        # v2.21: hasta cuándo puede pedir la devolución y, si ya la pidió, hasta cuándo se la dan
+        plazo_devolucion=modelo_reprogramacion.plazo_para_pedir(datos["fecha_hora_zarpe"]),
+        dias_devolver=current_app.config["DIAS_DEVOLVER"],
+        devolucion=(modelo_reprogramacion.devolucion_de(datos["id"])
+                    if datos["estado"] == "cancelada" else None),
         puede_resenar=modelo_resena.por_que_no(para_resena) is None,
         enlace_whatsapp=_whatsapp_del_turista(datos),
         puede_mandar_correo=_se_puede_mandar_por_correo(datos),
+        # v2.21: el servidor se la manda a su WhatsApp (si dejó celular y la agencia lo tiene listo)
+        puede_mandar_whatsapp=_se_puede_mandar_por_whatsapp(datos),
+        # v2.21: pagar con tarjeta o PayPal (cuánto en dólares, con el cambio de SUNAT)
+        en_linea=en_linea, dolares=(paypal.en_dolares(_saldo(datos), tipo_cambio.del_dia())[0]
+                                    if en_linea else None),
     )
+
+
+def _saldo(datos):
+    return max(datos["total"] - datos["pagado"] - datos["reportado"], 0)
+
+
+def _se_puede_pagar_en_linea(datos):
+    return (paypal.disponible() and datos["estado"] == "pendiente_pago" and bool(datos["vigente"])
+            and _saldo(datos) > 0)
+
+
+# --- v2.21: pagar con tarjeta o PayPal (observación de cinco compañeros) ----------------------
+
+@bp.route("/reservas/<codigo>/paypal", methods=["POST"])
+def paypal_pagar(codigo):
+    """Crea la orden en PayPal por lo que falta pagar y lleva al turista a pagarla. El lugar se
+    guarda 30 minutos más mientras paga."""
+    datos = _reserva_o_404(codigo)
+    if not _tiene_acceso(datos["codigo"]):
+        return _pedir_acceso(datos)
+    if not _se_puede_pagar_en_linea(datos):
+        flash(t("Esta reserva no está esperando un pago."), "info")
+        return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
+    try:
+        _, destino, _, _ = paypal.crear_orden(datos["codigo"], _saldo(datos), tipo_cambio.del_dia())
+    except paypal.PagoNoDisponible as error:
+        current_app.logger.error("PayPal no creó la orden de %s: %s", datos["codigo"], error)
+        flash(t("El pago en línea no responde ahora. Inténtalo en unos minutos o elige otro "
+                "medio."), "error")
+        return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
+    modelo_reserva.guardar_lugar_mientras_paga(datos["codigo"])
+    return redirect(destino, code=303)
+
+
+@bp.route("/reservas/<codigo>/paypal/volver")
+def paypal_volver(codigo):
+    """PayPal trae de vuelta al turista con su orden (?token=). Aquí se cobra y se revisa que sea
+    de esta reserva y por su monto. No pide el documento: quien llega aquí ya pagó en PayPal, y la
+    orden dice de qué reserva es (lo puso el servidor). Si la reserva ya no se podía pagar, se le
+    devuelve el dinero."""
+    datos = _reserva_o_404(codigo)
+    orden = request.args.get("token", "")
+    if not re.fullmatch(r"[A-Z0-9]{8,40}", orden):
+        abort(400)
+    ver_reserva = redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
+    try:
+        cobro = paypal.capturar(orden)
+    except paypal.PagoNoDisponible as error:
+        current_app.logger.error("PayPal no confirmó la orden de %s: %s", datos["codigo"], error)
+        flash(t("No pudimos confirmar tu pago con PayPal. Si se te cobró, escríbenos con tu código "
+                "y lo revisamos."), "error")
+        return ver_reserva
+    if cobro["estado"] != "COMPLETED" or cobro["codigo"] != datos["codigo"]:
+        flash(t("El pago no se completó. Puedes intentarlo otra vez o elegir otro medio."), "error")
+        return ver_reserva
+    try:
+        resultado = modelo_pago.registrar_pago_en_linea(
+            datos["codigo"], cobro["captura"], cobro["soles"],
+            f"Pagado en línea con PayPal: US$ {cobro['dolares']}", ip_cliente())
+    except ErrorNegocio:
+        devuelto = paypal.devolver(cobro["captura"])
+        current_app.logger.warning("Pago en línea de %s que ya no se esperaba (devuelto: %s)",
+                                   datos["codigo"], devuelto)
+        flash(t("Tu reserva ya no esperaba ese pago (venció o se canceló): te devolvimos el dinero "
+                "en PayPal.") if devuelto else
+              t("Tu reserva ya no esperaba ese pago. Escríbenos con tu código para devolverte el "
+                "dinero."), "error")
+        return ver_reserva
+    if resultado["pagada"] and not resultado["repetido"]:
+        avisos.pago_verificado(datos["codigo"], resultado["familia"])
+    if resultado["pagada"]:
+        flash(t("¡Pago recibido! Tu reserva {codigo} quedó pagada y tu boleto ya está listo.",
+                codigo=datos["codigo"]), "exito")
+    else:
+        flash(t("Pago recibido. Falta pagar el resto antes del zarpe."), "exito")
+    return ver_reserva
+
+
+@bp.route("/reservas/<codigo>/paypal/cancelado")
+def paypal_cancelado(codigo):
+    datos = _reserva_o_404(codigo)
+    flash(t("No se hizo ningún cobro. Tu reserva sigue esperando el pago hasta el {plazo}.",
+            plazo=formato.fecha_hora(datos["vence_en"])) if datos["vence_en"] else
+          t("No se hizo ningún cobro."), "info")
+    return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
+
+
+@bp.route("/reservas/<codigo>/paypal/simulado")
+def paypal_simulado(codigo):
+    """La pasarela de práctica (PAYPAL_MODO=simulado): solo en la PC, nunca en internet."""
+    if paypal.modo() != "simulado":
+        abort(404)
+    datos = _reserva_o_404(codigo)
+    orden = request.args.get("token", "")
+    return render_template("reservas/paypal_simulado.html", r=datos, orden=orden,
+                           saldo=_saldo(datos))
 
 
 def _whatsapp_del_turista(datos):
@@ -290,6 +434,68 @@ def mandar_correo(codigo):
     flash(t("Te enviamos tu reserva a {correo}. Si no la ves, revisa también la carpeta de spam.",
             correo=datos["correo"]), "exito")
     return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
+
+
+# --- v2.21: «Enviar a mi WhatsApp» (observación de una compañera) -----------------------------
+
+def _se_puede_mandar_por_whatsapp(datos):
+    """Como el correo, pero al celular que dejó, y solo si el WhatsApp de la agencia está listo."""
+    return (bool(datos["telefono"]) and whatsapp_api.disponible()
+            and _se_puede_mandar_por_correo({**datos, "correo": datos["telefono"]}))
+
+
+@bp.route("/reservas/<codigo>/whatsapp", methods=["POST"])
+@limitador.limit(lambda: current_app.config["LIMITE_WHATSAPP_RESERVA"],
+                 key_func=lambda: "whatsapp:" + _clave_del_correo_de_la_reserva())
+def mandar_whatsapp(codigo):
+    """El servidor le manda la reserva (y el boleto en PDF, si ya lo tiene) al celular que ya tiene
+    guardado, nunca a otro: el formulario no lleva ningún número."""
+    datos = _reserva_o_404(codigo)
+    if not _tiene_acceso(datos["codigo"]):
+        return _pedir_acceso(datos)
+    if not _se_puede_mandar_por_whatsapp(datos):
+        flash(t("Esta reserva no se puede enviar por WhatsApp."), "info")
+        return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
+    modelo_reserva.anotar_envio_por_correo(datos["id"], datos["codigo"], ip_cliente(),
+                                           accion="reserva_por_whatsapp")
+    avisos.reserva_registrada(datos["codigo"], reenvio=True, canales=("whatsapp",))
+    flash(t("Te enviamos tu reserva por WhatsApp al celular que terminas en {final}.",
+            final=datos["telefono"][-3:]), "exito")
+    return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
+
+
+# --- v2.21: «¿Perdiste tu código?» (observación de un compañero) -------------------------------
+
+def _clave_del_contacto():
+    """El freno por destino: el correo o celular escrito (así nadie le llena la bandeja o el
+    WhatsApp a otra persona aunque cambie de red)."""
+    return "contacto:" + " ".join((request.form.get("contacto") or "").lower().split())
+
+
+@bp.route("/mi-reserva/olvide", methods=["GET", "POST"])
+@limitador.limit(lambda: current_app.config["LIMITE_RECUPERAR_CODIGO"], methods=["POST"])
+@limitador.limit(lambda: current_app.config["LIMITE_RECUPERAR_POR_CONTACTO"], methods=["POST"],
+                 key_func=_clave_del_contacto)
+def olvide_codigo():
+    formulario = FormularioOlvideCodigo()
+    codigo_http = 200
+    if formulario.is_submitted():
+        if not formulario.validate():
+            codigo_http = 422
+        else:
+            try:
+                correo, telefono = modelo_reserva.limpiar_contacto(formulario.contacto.data)
+            except ErrorValidacion as error:
+                formulario.contacto.errors = [mensaje(error.errores["contacto"])]
+                codigo_http = 422
+            else:
+                avisos.codigos_perdidos(correo, telefono)
+                # El mismo mensaje haya o no reservas con ese dato (no se da pista de quién reservó)
+                flash(t("Si hay reservas con ese dato, te enviamos sus códigos. Revisa tu correo "
+                        "(también la carpeta de spam) o tu WhatsApp."), "info")
+                return redirect(url_for("reservas.mi_reserva"), code=303)
+    traducir_formulario(formulario)
+    return render_template("reservas/olvide_codigo.html", f=formulario), codigo_http
 
 
 def _acceso_fallido(respuesta):
@@ -360,6 +566,8 @@ def pago(codigo):
         flash(t("Ya reportaste el total. La agencia está verificando tu pago."), "info")
         return redirect(url_for("reservas.ver", codigo=datos["codigo"]))
     formulario = FormularioPago()
+    formulario.metodo.choices = [(clave, nombre) for clave, nombre in metodos_de_pago()
+                                 if clave in modelo_reserva.METODOS_QUE_SE_REPORTAN]
     if request.method == "GET":
         formulario.metodo.data = datos["metodo_pago_elegido"]
         formulario.monto.data = f"{saldo:.2f}"
@@ -418,7 +626,10 @@ def reprogramar(codigo):
                 return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
     traducir_formulario(formulario)
     return render_template("reservas/reprogramar.html", r=datos, f=formulario, sueltos=sueltos,
-                           personas=len(modelo_reserva.pasajeros(datos["id"]))), codigo_http
+                           personas=len(modelo_reserva.pasajeros(datos["id"])),
+                           plazo_devolucion=modelo_reprogramacion.plazo_para_pedir(
+                               datos["fecha_hora_zarpe"]),
+                           dias_devolver=current_app.config["DIAS_DEVOLVER"]), codigo_http
 
 
 @bp.route("/reservas/<codigo>/devolucion", methods=["POST"])
@@ -432,8 +643,10 @@ def devolucion(codigo):
         flash(mensaje(error.mensaje), "error")
         return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)
     if monto:
-        flash(t("Tu reserva quedó cancelada. La agencia te devolverá {monto} y se comunicará "
-                "contigo.", monto=formato.soles(monto)), "exito")
+        hasta = modelo_reprogramacion.plazo_para_devolver(modelo_reprogramacion._ahora())
+        flash(t("Tu reserva quedó cancelada. La agencia te devolverá {monto} a más tardar el "
+                "{fecha} y se comunicará contigo.", monto=formato.soles(monto),
+                fecha=formato.fecha_larga(hasta)), "exito")
     else:
         flash(t("Tu reserva quedó cancelada, sin costo."), "exito")
     return redirect(url_for("reservas.ver", codigo=datos["codigo"]), code=303)

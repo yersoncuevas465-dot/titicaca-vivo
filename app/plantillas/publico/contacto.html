@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import campo, resumen_errores %}
 {% block titulo %}{{ t('Contacto') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/contacto.css') }}">{% endblock %}
 
 {% block contenido %}
 <h1>{{ t('Contacto') }}</h1>

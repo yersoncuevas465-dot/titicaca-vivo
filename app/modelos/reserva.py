@@ -25,22 +25,31 @@ from app.modelos import (
     exigir_rol,
     hospedaje,
     tarifa,
+    validacion,
 )
 from app.servicios import paises
 
 ALFABETO_CODIGO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"     # sin 0, O, 1, I ni L
 PATRON_CODIGO = re.compile(r"^TV-[A-HJKMNP-Z2-9]{4}$")
 PATRON_TOKEN = re.compile(r"^[0-9a-f]{32}$")
-METODOS_PAGO = ("yape", "plin", "muelle")
-TIPOS_DOCUMENTO = ("DNI", "CE", "PASAPORTE")
+METODOS_PAGO = ("yape", "plin", "muelle", "transferencia", "paypal")   # v2.21: + transferencia y
+METODOS_QUE_SE_REPORTAN = ("yape", "plin", "transferencia")          # tarjeta o PayPal en línea
+# v2.21 (observación de un compañero: «una cédula de extranjería no la reconoce, solo el DNI del
+# Perú»): la cédula o el DNI de otro país (los turistas de la CAN y del Mercosur viajan con ella)
+# y el carné de extranjería de 9 a 12 caracteres, como lo acepta SUNAT.
+TIPOS_DOCUMENTO = ("DNI", "CE", "PASAPORTE", "CEDULA")
 PATRONES_DOCUMENTO = {
-    "DNI": (re.compile(r"^\d{8}$"), "El DNI tiene 8 dígitos."),
-    "CE": (re.compile(r"^\d{9}$"), "El carné de extranjería tiene 9 dígitos."),
+    "DNI": (re.compile(r"^\d{8}$"), "El DNI peruano tiene 8 dígitos. Si tu documento es de otro "
+                                    "país, elige «Cédula o DNI de otro país» o pasaporte."),
+    "CE": (re.compile(r"^[A-Z0-9]{9,12}$"),
+           "El carné de extranjería tiene de 9 a 12 letras o números."),
     "PASAPORTE": (re.compile(r"^[A-Z0-9]{6,12}$"),
                   "El pasaporte tiene de 6 a 12 letras o números."),
+    "CEDULA": (re.compile(r"^[A-Z0-9]{5,12}$"),
+               "La cédula tiene de 5 a 12 letras o números, sin guiones."),
 }
 PATRON_TELEFONO = re.compile(r"^(9\d{8}|\+\d{7,15})$")
-PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PATRON_CORREO = validacion.PATRON_CORREO               # v2.21: la regla estricta, una sola
 # Letras (con tildes y ñ) separadas por espacio, apóstrofo, punto o guion: "María José", "O'Neill"
 PATRON_NOMBRE = re.compile(r"^[^\W\d_]+(?:[ '.\-][^\W\d_]+)*\.?$")
 PATRON_OPERACION = re.compile(r"^[A-Za-z0-9-]{4,30}$")
@@ -140,13 +149,21 @@ def _validar_persona(persona, prefijo, errores):
         elif len(valor) > 80 or not PATRON_NOMBRE.match(valor):
             errores[f"{prefijo}{campo}"] = "Usa solo letras, espacios, apóstrofos o guiones."
     if persona.tipo_documento not in TIPOS_DOCUMENTO:
-        errores[f"{prefijo}tipo_documento"] = "Elige DNI, CE o pasaporte."
+        errores[f"{prefijo}tipo_documento"] = "Elige DNI, CE, cédula o pasaporte."
     else:
         patron, mensaje = PATRONES_DOCUMENTO[persona.tipo_documento]
         if not patron.match(persona.numero_documento):
             errores[f"{prefijo}numero_documento"] = mensaje
     if not paises.es_valido(persona.nacionalidad):
         errores[f"{prefijo}nacionalidad"] = "Elige un país de la lista."
+    # v2.21: el documento tiene que ir con el país. El DNI solo lo tienen los peruanos; la cédula
+    # de otro país y el carné de extranjería, los que no lo son.
+    elif persona.tipo_documento == "DNI" and persona.nacionalidad != "PE":
+        errores[f"{prefijo}tipo_documento"] = (
+            "El DNI es del Perú: con otro país elige «Cédula o DNI de otro país», carné de "
+            "extranjería o pasaporte.")
+    elif persona.tipo_documento in ("CEDULA", "CE") and persona.nacionalidad == "PE":
+        errores[f"{prefijo}tipo_documento"] = "Si eres del Perú, elige DNI."
 
 
 def validar(solicitud):
@@ -311,10 +328,16 @@ def _crear_en_transaccion(cur, solicitud, token, ip, usuario_id):
     turista_id = _guardar_titular(cur, solicitud)
 
     # RN-04: precio de cada pasajero = tarifa vigente × (1 + recargo de temporada). Es una foto.
-    precios = {p["tipo_pasajero_id"]: p["precio"] for p in tarifa.precios_para_salida(salida["id"])}
+    tarifas = tarifa.precios_para_salida(salida["id"])
+    precios = {p["tipo_pasajero_id"]: p["precio"] for p in tarifas}
     for p in pasajeros:
         if p.tipo_pasajero_id not in precios:
             raise ErrorNegocio("Uno de los tipos de pasajero no tiene precio para esta salida.")
+    # v2.21: el menor de 3 años viaja gratis, pero con alguien mayor en la misma reserva
+    gratis = {p["tipo_pasajero_id"] for p in tarifas if p["codigo"] == tarifa.GRATIS}
+    if all(p.tipo_pasajero_id in gratis for p in pasajeros):
+        raise ErrorNegocio("Un menor de 3 años viaja con un adulto: agrega en la reserva a quien "
+                           "lo acompaña.", campo="pasajeros")
     total = sum((precios[p.tipo_pasajero_id] for p in pasajeros), Decimal("0.00"))
 
     # RN-05: Yape/Plin queda pendiente de pago (vence en N minutos); en el muelle, confirmada.
@@ -536,8 +559,8 @@ def validar_acceso(codigo, numero_documento):
 def reportar_pago(codigo, metodo, monto, numero_operacion, ip=None):
     """Registra un pago Yape/Plin como 'reportado'. El operador lo verifica en el panel (F5)."""
     errores = {}
-    if metodo not in ("yape", "plin"):
-        errores["metodo"] = "Elige Yape o Plin."
+    if metodo not in METODOS_QUE_SE_REPORTAN:
+        errores["metodo"] = "Elige Yape, Plin o transferencia."
     try:
         monto = Decimal(str(monto)).quantize(Decimal("0.01"))
         if monto <= 0:
@@ -766,17 +789,94 @@ def para_avisar_suspension(salida_id):
 
 # --- v2.20 (D-133): el titular se manda la reserva a su correo ----------------------------------
 
-def anotar_envio_por_correo(reserva_id, codigo, ip):
-    """Deja en la bitácora (RN-14) que el titular pidió su reserva por correo desde su página.
-    Si la bitácora falla, el correo ya salió: se anota en el registro y la página sigue."""
+def anotar_envio_por_correo(reserva_id, codigo, ip, accion="reserva_por_correo"):
+    """Deja en la bitácora (RN-14) que el titular pidió su reserva por correo (o, v2.21, por
+    WhatsApp) desde su página. Si la bitácora falla, el aviso ya salió: se anota en el registro y
+    la página sigue."""
+    if accion not in ("reserva_por_correo", "reserva_por_whatsapp"):
+        raise ValueError(accion)
     try:
         with bd.transaccion() as cur:
             cur.execute(
                 """
                 INSERT INTO bitacora (usuario_id, accion, tabla_afectada, registro_id, detalle, ip)
-                VALUES (NULL, 'reserva_por_correo', 'reserva', %s, %s, %s)
+                VALUES (NULL, %s, 'reserva', %s, %s, %s)
                 """,
-                (reserva_id, json.dumps({"reserva": codigo}), ip),
+                (accion, reserva_id, json.dumps({"reserva": codigo}), ip),
             )
     except pymysql.MySQLError:
         current_app.logger.exception("No se pudo anotar el envío por correo de %s", codigo)
+
+
+# --- v2.21: «¿Perdiste tu código?» (observación de un compañero) -----------------------------
+
+def codigos_por_contacto(correo=None, telefono=None):
+    """Las reservas de quien dejó ese correo o ese celular al reservar: las de los últimos 30 días
+    y las que vienen (las vencidas no), para mandarle sus códigos si los perdió."""
+    # Devuelve hasta 10 reservas cuyo titular tiene ese correo o ese celular, con su viaje y el
+    # idioma y el correo del titular (para escribirle en su idioma). Si no se escribió un dato,
+    # su parámetro va en NULL y esa condición no cuenta.
+    return bd.consultar(
+        """
+        SELECT r.codigo, s.fecha_hora_zarpe, ru.nombre AS ruta_nombre,
+               t.nombres, t.correo, t.idioma
+        FROM reserva r
+        JOIN turista t ON t.id = r.turista_id
+        JOIN salida s  ON s.id = r.salida_id
+        JOIN ruta ru   ON ru.id = s.ruta_id
+        WHERE ((%s IS NOT NULL AND t.correo = %s) OR (%s IS NOT NULL AND t.telefono = %s))
+          AND r.estado <> 'vencida'
+          AND s.fecha_hora_zarpe >= NOW() - INTERVAL 30 DAY
+        ORDER BY s.fecha_hora_zarpe
+        LIMIT 10
+        """,
+        (correo, correo, telefono, telefono),
+    )
+
+
+def limpiar_contacto(texto):
+    """'Rosa@Correo.com ' → ('rosa@correo.com', None); '987 654 321' → (None, '987654321').
+    Lanza ErrorValidacion si no es ni un correo ni un celular."""
+    texto = (texto or "").strip()
+    if "@" in texto:
+        correo = texto.lower()
+        if not PATRON_CORREO.match(correo):
+            raise ErrorValidacion({"contacto": "Escribe un correo válido, por ejemplo "
+                                               "nombre@correo.com."})
+        return correo, None
+    telefono = re.sub(r"[\s\-()]", "", texto)
+    if not PATRON_TELEFONO.match(telefono):
+        raise ErrorValidacion({"contacto": "Escribe el correo o el celular que dejaste al "
+                                           "reservar (9 dígitos, o +código del país)."})
+    return None, telefono
+
+
+def guardar_lugar_mientras_paga(codigo, minutos=30):
+    """v2.21: al ir a pagar en línea, el lugar se guarda al menos `minutos` más (así no vence
+    mientras el turista escribe su tarjeta en PayPal)."""
+    with bd.transaccion() as cur:
+        # Alarga el plazo solo de una reserva que todavía espera su pago y no venció.
+        cur.execute(
+            """
+            UPDATE reserva
+            SET vence_en = GREATEST(vence_en, NOW() + INTERVAL %s MINUTE)
+            WHERE codigo = %s AND estado = 'pendiente_pago' AND vence_en > NOW()
+            """,
+            (minutos, codigo),
+        )
+
+
+def anotar_codigos_enviados(cantidad, por, ip):
+    """RN-14: deja en la bitácora que se mandaron códigos perdidos (cuántos y si se pidió con un
+    correo o un celular; nunca cuál). Si la bitácora falla, los avisos ya salieron."""
+    try:
+        with bd.transaccion() as cur:
+            cur.execute(
+                """
+                INSERT INTO bitacora (usuario_id, accion, tabla_afectada, registro_id, detalle, ip)
+                VALUES (NULL, 'codigos_recuperados', 'reserva', NULL, %s, %s)
+                """,
+                (json.dumps({"reservas": cantidad, "por": por}), ip),
+            )
+    except pymysql.MySQLError:
+        current_app.logger.exception("No se pudo anotar el envío de códigos perdidos")

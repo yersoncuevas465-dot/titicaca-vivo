@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}{{ t('Pago en línea (práctica)') }}{% endblock %}
+
+{# v2.21: la pasarela de PRÁCTICA (PAYPAL_MODO=simulado): solo existe en la PC, para mostrar el
+   recorrido sin una cuenta de PayPal. No cobra nada. En internet esta página da 404. #}
+{% block contenido %}
+<section class="tarjeta tarjeta--angosta">
+  <h1>{{ t('Pago en línea (práctica)') }}</h1>
+  <p class="aviso aviso--info">{{ t('Esta es la pasarela de práctica de la PC: no cobra nada. En internet aquí está la página de PayPal, donde se paga con tarjeta o con una cuenta de PayPal.') }}</p>
+  <dl class="datos">
+    <div><dt>{{ t('Reserva') }}</dt><dd>{{ r.codigo }}</dd></div>
+    <div><dt>{{ t('Monto') }}</dt><dd>{{ saldo | soles }}</dd></div>
+  </dl>
+  <p><a class="boton boton--ancho" href="{{ url_for('reservas.paypal_volver', codigo=r.codigo, token=orden) }}">{{ t('Pagar (práctica)') }}</a></p>
+  <p><a class="boton boton--secundario boton--ancho" href="{{ url_for('reservas.paypal_cancelado', codigo=r.codigo, token=orden) }}">{{ t('Cancelar') }}</a></p>
+</section>
+{% endblock %}

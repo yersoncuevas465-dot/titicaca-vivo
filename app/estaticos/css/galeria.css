@@ -1,0 +1,29 @@
+/* La galería de fotos y su visor (v2.21: antes en estilos.css; solo los usa /galeria). */
+.galeria {
+  display: grid; gap: 0.6rem; margin-bottom: 1rem; grid-auto-flow: dense;
+  grid-template-columns: repeat(2, 1fr); grid-auto-rows: 8.5rem;
+}
+.galeria__item:first-child { grid-column: span 2; grid-row: span 2; }
+.galeria__item:last-child:nth-child(even) { grid-column: span 2; }
+.galeria__enlace {
+  position: relative; display: block; height: 100%; overflow: hidden;
+  border-radius: var(--radio); box-shadow: var(--sombra); color: #fff; text-decoration: none;
+}
+.galeria__enlace img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.galeria__enlace:hover img, .galeria__enlace:focus-visible img { transform: scale(1.05); }
+.galeria__enlace:focus-visible { outline: 3px solid var(--terracota); outline-offset: 2px; }
+.galeria__leyenda {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+  padding: 1.75rem 0.8rem 0.55rem; background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0.72) 100%);
+}
+.galeria__nombre { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+.galeria__idioma { font-size: 0.85rem; }
+.galeria__credito { font-size: 0.68rem; opacity: 0.92; }
+.visor { width: min(42rem, 94vw); max-height: 94vh; padding: 0; border: 0; border-radius: var(--radio); background: var(--superficie); color: var(--tinta); }
+.visor::backdrop { background: rgb(20 8 15 / 0.85); }
+.visor__figura { margin: 0; }
+.visor__imagen { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.visor__leyenda { padding: 0.8rem 1.1rem 0; }
+.visor__titulo { font-size: 1.35rem; margin: 0 0 0.25rem; }
+.visor__texto { margin: 0 0 0.35rem; }
+.visor__botones { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; padding: 0.8rem 1.1rem 1.1rem; }

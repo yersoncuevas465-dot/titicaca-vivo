@@ -2,6 +2,7 @@
 {% from "macros.html" import campo, resumen_errores %}
 {% from "autenticacion/_acceso.html" import panel_marca %}
 {% block titulo %}{{ t('Crea tu cuenta') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/cuenta.css') }}">{% endblock %}
 
 {# v2.14 (D-124): la cuenta del turista. Con ella reserva con sus datos ya escritos y ve todas
    sus reservas juntas. No es la cuenta del personal (esa es /entrar). #}

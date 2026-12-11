@@ -50,7 +50,7 @@ def validar(datos):
     datos["numero_documento"] = normalizar_documento(datos.get("numero_documento"))
     patron = PATRONES_DOCUMENTO.get(datos.get("tipo_documento"))
     if patron is None:
-        errores["tipo_documento"] = "Elige DNI, CE o pasaporte."
+        errores["tipo_documento"] = "Elige DNI, CE, cédula o pasaporte."
     elif not patron[0].match(datos["numero_documento"]):
         errores["numero_documento"] = patron[1]
     _texto(datos, "domicilio", (5, 200), "Escribe tu domicilio (entre 5 y 200 caracteres).",

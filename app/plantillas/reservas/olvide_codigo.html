@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, resumen_errores %}
+{% block titulo %}{{ t('¿Perdiste tu código?') }}{% endblock %}
+
+{# v2.21 (observación de un compañero): recuperar el código con el correo o el celular que se
+   dejó al reservar. La respuesta es la misma haya o no reservas: no se da pista de quién reservó. #}
+{% block contenido %}
+<section class="tarjeta tarjeta--angosta">
+  <img class="tarjeta__sello" src="{{ estatico('img/logo-isotipo.svg') }}" width="72" height="72" alt="">
+  <h1>{{ t('¿Perdiste tu código?') }}</h1>
+  <p class="texto-suave">{{ t('Escribe el correo o el celular que dejaste al reservar. Si hay reservas con ese dato, te enviamos sus códigos ahí mismo: al correo o, si es un celular, por WhatsApp.') }}</p>
+  {{ resumen_errores(f) }}
+  <form method="post" novalidate>
+    {{ f.csrf_token }}
+    {{ campo(f.contacto) }}
+    {{ f.enviar(class_='boton boton--ancho') }}
+  </form>
+  <p class="ayuda-codigo"><a href="{{ url_for('reservas.mi_reserva') }}">{{ t('← Volver a «Mi reserva»') }}</a></p>
+</section>
+{% endblock %}

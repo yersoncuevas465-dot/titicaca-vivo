@@ -5,6 +5,9 @@
 {% block contenido %}
 <h1>{{ t('Alertas del lago') }}</h1>
 <p class="texto-suave">{{ t('Avisos de SENAMHI, de la Capitanía de Puerto, de la agencia y de las comunidades. Con alerta naranja o roja, las salidas afectadas pueden suspenderse.') }}</p>
+{# v2.21 (observación de un compañero): cada aviso se puede verificar en su fuente oficial #}
+<p class="fuentes-oficiales">{{ t('Verifica en la fuente oficial:') }}
+  {% for fuente, (url, texto) in fuentes_oficiales.items() %}<a href="{{ url }}" rel="noopener noreferrer">{{ t(texto) }} ↗</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
 
 <section class="bloque" aria-labelledby="titulo-vigentes">
   <h2 id="titulo-vigentes">{{ t('Vigentes ahora') }}</h2>

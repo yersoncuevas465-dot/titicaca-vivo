@@ -1,6 +1,7 @@
 """Alertas del lago: lo que ve el público (F3) y, en el panel (F6), registrarlas y suspender
 en un solo paso las salidas que afectan (RN-11). Se registran a mano: sin scraping de SENAMHI."""
 
+import re
 from datetime import datetime
 
 from app import bd
@@ -13,8 +14,8 @@ def vigentes():
     # (un ENUM se ordena por su posición: verde=1 ... rojo=4, por eso DESC).
     return bd.consultar(
         """
-        SELECT a.id, a.tipo, a.nivel, a.titulo, a.descripcion, a.fuente, a.vigente_hasta,
-               COALESCE(c.nombre, 'Todo el lago') AS lugar, c.slug
+        SELECT a.id, a.tipo, a.nivel, a.titulo, a.descripcion, a.fuente, a.enlace,
+               a.vigente_hasta, COALESCE(c.nombre, 'Todo el lago') AS lugar, c.slug
         FROM alerta_lago a
         LEFT JOIN comunidad c ON c.id = a.comunidad_id
         WHERE a.vigente_desde <= NOW() AND a.vigente_hasta > NOW()
@@ -28,7 +29,7 @@ def para_pagina_publica(dias_atras=30):
     # cada una con su grupo (CASE) para mostrarlas en tres listas.
     return bd.consultar(
         """
-        SELECT a.id, a.tipo, a.nivel, a.titulo, a.descripcion, a.fuente,
+        SELECT a.id, a.tipo, a.nivel, a.titulo, a.descripcion, a.fuente, a.enlace,
                a.vigente_desde, a.vigente_hasta,
                COALESCE(c.nombre, 'Todo el lago') AS lugar, c.slug,
                CASE WHEN a.vigente_desde <= NOW() AND a.vigente_hasta > NOW() THEN 'vigente'
@@ -51,6 +52,7 @@ TIPOS = ("oleaje", "tormenta", "helada", "neblina", "granizo", "otro")
 NIVELES = ("verde", "amarillo", "naranja", "rojo")
 NIVELES_QUE_AFECTAN = ("naranja", "rojo")
 FUENTES = ("SENAMHI", "Capitania", "Agencia", "Comunidad")
+PATRON_ENLACE = re.compile(r"^https://[^\s<>\"']+$")
 
 
 def listar_panel(actor):
@@ -86,7 +88,7 @@ def buscar_panel(actor, alerta_id):
     # Devuelve una alerta para verla o editarla, con su lugar y si sigue vigente o por venir.
     return bd.consultar_uno(
         """
-        SELECT a.id, a.tipo, a.nivel, a.titulo, a.descripcion, a.fuente, a.comunidad_id,
+        SELECT a.id, a.tipo, a.nivel, a.titulo, a.descripcion, a.fuente, a.enlace, a.comunidad_id,
                a.vigente_desde, a.vigente_hasta, COALESCE(c.nombre, 'Todo el lago') AS lugar,
                (a.vigente_hasta > NOW()) AS sin_terminar
         FROM alerta_lago a
@@ -136,6 +138,11 @@ def guardar(actor, alerta_id, datos, ip=None):
     nivel = v.opcion(datos, "nivel", e, NIVELES)
     fuente = v.opcion(datos, "fuente", e, FUENTES)
     titulo = v.texto(datos, "titulo", e, 5, 120, nombre="el título")
+    # v2.21 (observación de un compañero): el enlace al aviso oficial, para que el turista lo
+    # verifique. Vacío: la página enlaza a la sección de avisos de la fuente (servicios/fuentes).
+    enlace = (datos.get("enlace") or "").strip() or None
+    if enlace and (len(enlace) > 300 or not PATRON_ENLACE.match(enlace)):
+        e["enlace"] = "Pega la dirección completa del aviso, que empiece con https://"
     descripcion = v.texto_largo(datos, "descripcion", e, 2000)
     comunidad_id = datos.get("comunidad_id") or None               # vacío = todo el lago
     desde = datos.get("vigente_desde")
@@ -156,18 +163,19 @@ def guardar(actor, alerta_id, datos, ip=None):
             if not cur.fetchone()["hay"]:
                 raise ErrorValidacion(
                     {"comunidad_id": "Elige una comunidad activa o todo el lago."})
-        valores = (tipo, nivel, titulo, descripcion, fuente, comunidad_id, desde, hasta)
+        valores = (tipo, nivel, titulo, descripcion, fuente, enlace, comunidad_id, desde, hasta)
         return catalogo.escribir(
             cur, actor, ip, "alerta_lago", alerta_id,
             insertar=("""
-                INSERT INTO alerta_lago (tipo, nivel, titulo, descripcion, fuente, comunidad_id,
-                                         vigente_desde, vigente_hasta, registrada_por)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO alerta_lago (tipo, nivel, titulo, descripcion, fuente, enlace,
+                                         comunidad_id, vigente_desde, vigente_hasta,
+                                         registrada_por)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, (*valores, actor.id)),
             actualizar=("""
                 UPDATE alerta_lago
                 SET tipo = %s, nivel = %s, titulo = %s, descripcion = %s, fuente = %s,
-                    comunidad_id = %s, vigente_desde = %s, vigente_hasta = %s
+                    enlace = %s, comunidad_id = %s, vigente_desde = %s, vigente_hasta = %s
                 WHERE id = %s
                 """, (*valores, alerta_id)),
             duplicados={},

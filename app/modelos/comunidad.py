@@ -15,8 +15,8 @@ def listar_publicas():
     # Cada LEFT JOIN es contra una subconsulta ya agrupada: así se evita una consulta por comunidad.
     return bd.consultar(
         """
-        SELECT c.id, c.nombre, c.slug, c.distrito, c.provincia, c.idioma_originario, c.senal,
-               c.tiene_hospedaje, c.descripcion, c.foto_credito, c.latitud, c.longitud,
+        SELECT c.id, c.nombre, c.slug, c.distrito, c.provincia, c.idioma_originario, c.pueblo,
+               c.senal, c.tiene_hospedaje, c.descripcion, c.foto_credito, c.latitud, c.longitud,
                COALESCE(f.familias, 0) AS familias,
                COALESCE(f.talleres, 0) AS talleres,
                COALESCE(r.rutas, 0)    AS rutas
@@ -47,8 +47,9 @@ def experiencias():
     # tiene y sus servicios juntos (GROUP_CONCAT de cada SET).
     filas = bd.consultar(
         """
-        SELECT c.id, c.nombre, c.slug, c.idioma_originario, c.senal, c.descripcion, c.foto_credito,
-               COALESCE(p.minutos, 0) AS minutos_visita, COALESCE(p.noche, 0) AS noche,
+        SELECT c.id, c.nombre, c.slug, c.idioma_originario, c.pueblo, c.senal, c.descripcion,
+               c.foto_credito, COALESCE(p.minutos, 0) AS minutos_visita,
+               COALESCE(p.noche, 0) AS noche,
                COALESCE(f.familias, 0) AS familias, f.servicios
         FROM comunidad c
         LEFT JOIN (SELECT rp.comunidad_id, MAX(rp.minutos_estadia) AS minutos,
@@ -75,8 +76,8 @@ def buscar_por_slug(slug):
     # Devuelve la comunidad activa con ese slug (solo columnas públicas), o None.
     return bd.consultar_uno(
         """
-        SELECT c.id, c.nombre, c.slug, c.distrito, c.provincia, c.idioma_originario, c.senal,
-               c.tiene_hospedaje, c.descripcion, c.foto_credito, c.latitud, c.longitud
+        SELECT c.id, c.nombre, c.slug, c.distrito, c.provincia, c.idioma_originario, c.pueblo,
+               c.senal, c.tiene_hospedaje, c.descripcion, c.foto_credito, c.latitud, c.longitud
         FROM comunidad c
         WHERE c.slug = %s AND c.activa = 1
         """,
@@ -159,8 +160,9 @@ def buscar_panel(actor, comunidad_id):
     # Devuelve todas las columnas de una comunidad para editarla.
     return bd.consultar_uno(
         """
-        SELECT id, nombre, slug, distrito, provincia, idioma_originario, senal, whatsapp_contacto,
-               descripcion, foto_credito, latitud, longitud, tiene_hospedaje, activa
+        SELECT id, nombre, slug, distrito, provincia, idioma_originario, pueblo, senal,
+               whatsapp_contacto, descripcion, foto_credito, latitud, longitud, tiene_hospedaje,
+               activa
         FROM comunidad
         WHERE id = %s
         """,
@@ -184,6 +186,8 @@ def guardar(actor, comunidad_id, datos, ip=None):
     distrito = v.texto(datos, "distrito", e, 2, 60, nombre="el distrito")
     provincia = v.texto(datos, "provincia", e, 2, 60, nombre="la provincia")
     idioma = v.opcion(datos, "idioma_originario", e, IDIOMAS)
+    # v2.21: el pueblo, si no es el del idioma (los Uros hablan aimara, pero son el pueblo Uro)
+    pueblo = v.texto(datos, "pueblo", e, 2, 40, obligatorio=False, nombre="el pueblo")
     senal = v.opcion(datos, "senal", e, SENALES)
     whatsapp = v.telefono(datos, "whatsapp_contacto", e)
     descripcion = v.texto_largo(datos, "descripcion", e, 2000)
@@ -218,20 +222,21 @@ def guardar(actor, comunidad_id, datos, ip=None):
                                         "sin hospedaje.")
             if e:
                 raise ErrorValidacion(e)
-        valores = (nombre, slug, distrito, provincia, idioma, senal, whatsapp, descripcion, credito,
-                   latitud, longitud, hospedaje, activa)
+        valores = (nombre, slug, distrito, provincia, idioma, pueblo, senal, whatsapp, descripcion,
+                   credito, latitud, longitud, hospedaje, activa)
         return catalogo.escribir(
             cur, actor, ip, "comunidad", comunidad_id,
             insertar=("""
-                INSERT INTO comunidad (nombre, slug, distrito, provincia, idioma_originario, senal,
-                                       whatsapp_contacto, descripcion, foto_credito, latitud,
-                                       longitud, tiene_hospedaje, activa)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO comunidad (nombre, slug, distrito, provincia, idioma_originario,
+                                       pueblo, senal, whatsapp_contacto, descripcion, foto_credito,
+                                       latitud, longitud, tiene_hospedaje, activa)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, valores),
             actualizar=("""
                 UPDATE comunidad
                 SET nombre = %s, slug = %s, distrito = %s, provincia = %s, idioma_originario = %s,
-                    senal = %s, whatsapp_contacto = %s, descripcion = %s, foto_credito = %s,
+                    pueblo = %s, senal = %s, whatsapp_contacto = %s, descripcion = %s,
+                    foto_credito = %s,
                     latitud = %s, longitud = %s, tiene_hospedaje = %s, activa = %s
                 WHERE id = %s
                 """, (*valores, comunidad_id)),

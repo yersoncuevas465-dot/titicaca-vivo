@@ -33,6 +33,10 @@ class FormularioProducto(FormularioBase):
                         validators=[DataRequired("Escribe dónde lo encuentran."), Length(max=160)],
                         description="Por ejemplo: tienda comunal de la plaza, o mi casa junto al "
                                     "muelle.")
+    whatsapp = StringField("WhatsApp para consultas (opcional)", filters=[_sin_espacios],
+                           validators=[Length(max=20)], render_kw={"inputmode": "tel"},
+                           description="El turista te escribe aquí para saber si lo tienes. "
+                                       "Vacío: le escribe a la agencia.")
     # D-121: la revisa servicios/fotos.py (que de verdad sea una imagen) y la deja en 640×400
     foto = FileField("Foto del producto (opcional)",
                      description="Una foto clara del producto: JPG, PNG o WebP de hasta 8 MB.",

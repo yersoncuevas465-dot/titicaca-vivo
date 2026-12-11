@@ -6,7 +6,7 @@
 {% block contenido %}
 <article class="legal" aria-labelledby="titulo-legal">
   <h1 id="titulo-legal">{{ t('Condiciones del servicio') }}</h1>
-  {% if idioma_actual() == 'en' %}<p class="aviso aviso--info">{{ t('Este texto solo está en español.') }}</p>{% endif %}
+  {% if idioma_actual() != 'es' %}<p class="aviso aviso--info">{{ t('Este texto solo está en español.') }}</p>{% endif %}
   <div lang="es">
     <p class="texto-suave">Lo que aceptas al reservar una salida en lancha. Son las mismas reglas con las
       que trabaja el sistema.</p>
@@ -44,6 +44,9 @@
         seguridad.</li>
       <li>Con la salida suspendida puedes reprogramar a otra salida de la misma ruta o pedir la devolución,
         desde «Mi reserva».</li>
+      <li>Puedes elegir hasta {{ dias_pedir }} días después de la fecha del viaje. La agencia te devuelve lo
+        que pagaste, por el mismo medio o el que acuerden, en {{ dias_devolver }} días calendario como máximo
+        desde que pides la devolución, y en tu reserva ves la fecha límite.</li>
     </ul>
 
     <h2>Opiniones</h2>

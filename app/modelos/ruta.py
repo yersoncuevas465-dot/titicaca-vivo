@@ -16,6 +16,12 @@ from app.modelos import validacion as v
 PATRON_CODIGO_RUTA = re.compile(r"^[A-Z0-9-]{3,12}$")
 
 
+def _lista(texto):
+    """'Lancha\n\n  Guía ' → 'Lancha\nGuía' (o None si no queda nada)."""
+    lineas = [" ".join(linea.split()) for linea in (texto or "").splitlines()]
+    return "\n".join(linea for linea in lineas if linea) or None
+
+
 def listar_activas():
     # Devuelve las rutas activas con el precio de ADULTO más bajo vigente hoy (el "Adulto desde
     # S/"), no el de niño ni el de estudiante (observación del docente, Práctica 9).
@@ -23,7 +29,7 @@ def listar_activas():
     return bd.consultar(
         """
         SELECT r.id, r.codigo, r.nombre, r.descripcion, r.duracion_horas, r.incluye_pernocte,
-               MIN(t.precio_base) AS desde
+               r.incluye, r.no_incluye, MIN(t.precio_base) AS desde
         FROM ruta r
         LEFT JOIN tarifa t ON t.ruta_id = r.id
                           AND t.vigente_desde <= CURDATE()
@@ -32,7 +38,8 @@ def listar_activas():
                               SELECT tp.id FROM tipo_pasajero tp
                               WHERE tp.codigo IN ('adulto_nacional', 'adulto_extranjero'))
         WHERE r.activa = 1
-        GROUP BY r.id, r.codigo, r.nombre, r.descripcion, r.duracion_horas, r.incluye_pernocte
+        GROUP BY r.id, r.codigo, r.nombre, r.descripcion, r.duracion_horas, r.incluye_pernocte,
+                 r.incluye, r.no_incluye
         ORDER BY r.duracion_horas, r.nombre
         """
     )
@@ -43,7 +50,7 @@ def paradas(ruta_id):
     return bd.consultar(
         """
         SELECT rp.orden, rp.minutos_estadia, rp.es_pernocte,
-               c.nombre, c.slug, c.idioma_originario, c.senal
+               c.nombre, c.slug, c.idioma_originario, c.pueblo, c.senal
         FROM ruta_parada rp
         JOIN comunidad c ON c.id = rp.comunidad_id
         WHERE rp.ruta_id = %s
@@ -107,8 +114,8 @@ def buscar_panel(actor, ruta_id):
     # Devuelve una ruta para editarla.
     return bd.consultar_uno(
         """
-        SELECT id, codigo, nombre, descripcion, duracion_horas, incluye_pernocte, muelle_salida,
-               activa
+        SELECT id, codigo, nombre, descripcion, incluye, no_incluye, duracion_horas,
+               incluye_pernocte, muelle_salida, activa
         FROM ruta
         WHERE id = %s
         """,
@@ -124,6 +131,9 @@ def guardar(actor, ruta_id, datos, ip=None):
         e["codigo"] = "De 3 a 12 letras mayúsculas, números o guiones (por ejemplo URO-TAQ)."
     nombre = v.texto(datos, "nombre", e, 3, 100, nombre="el nombre")
     descripcion = v.texto_largo(datos, "descripcion", e, 2000)
+    # v2.21: qué incluye el precio y qué se paga aparte, una cosa por línea (sin líneas vacías)
+    incluye = _lista(v.texto_largo(datos, "incluye", e, 1000))
+    no_incluye = _lista(v.texto_largo(datos, "no_incluye", e, 1000))
     duracion = v.decimal(datos, "duracion_horas", e, "0.5", "99.9", decimales=1)
     pernocte = v.booleano(datos, "incluye_pernocte")
     muelle = v.texto(datos, "muelle_salida", e, 3, 100, nombre="el muelle de salida")
@@ -152,18 +162,19 @@ def guardar(actor, ruta_id, datos, ip=None):
                                "o espera a que pasen antes de desactivarla.")
             if e:
                 raise ErrorValidacion(e)
-        valores = (codigo, nombre, descripcion, duracion, pernocte, muelle, activa)
+        valores = (codigo, nombre, descripcion, incluye, no_incluye, duracion, pernocte, muelle,
+                   activa)
         return catalogo.escribir(
             cur, actor, ip, "ruta", ruta_id,
             insertar=("""
-                INSERT INTO ruta (codigo, nombre, descripcion, duracion_horas, incluye_pernocte,
-                                  muelle_salida, activa)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO ruta (codigo, nombre, descripcion, incluye, no_incluye, duracion_horas,
+                                  incluye_pernocte, muelle_salida, activa)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """, valores),
             actualizar=("""
                 UPDATE ruta
-                SET codigo = %s, nombre = %s, descripcion = %s, duracion_horas = %s,
-                    incluye_pernocte = %s, muelle_salida = %s, activa = %s
+                SET codigo = %s, nombre = %s, descripcion = %s, incluye = %s, no_incluye = %s,
+                    duracion_horas = %s, incluye_pernocte = %s, muelle_salida = %s, activa = %s
                 WHERE id = %s
                 """, (*valores, ruta_id)),
             duplicados={"uk_ruta_codigo": ("codigo", "Ya hay una ruta con ese código.")},

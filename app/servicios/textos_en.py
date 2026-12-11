@@ -950,6 +950,310 @@ EN = {
     "Libre": "Free",
     "Los asientos no van numerados: al subir eliges dónde sentarte.":
         "Seats are not numbered: you choose where to sit when you board.",
+
+    # --- v2.21: observaciones de los compañeros -----------------------------------------------
+    "Más": "More",
+    "En cuatro idiomas": "In four languages",
+    "Idioma": "Language",
+    "Lugar": "Place",
+    "Tipo de producto": "Type of product",
+    "Finalizada": "Finished",
+    "Gratis": "Free",
+    "Uro": "Uro",
+    "{pueblo} (habla {idioma})": "{pueblo} ({idioma}-speaking)",
+    "Suspendida por {motivo}": "Suspended: {motivo}",
+    "Suspendida por {motivo} hasta el {fecha}": "Suspended: {motivo} until {fecha}",
+    "Alerta {nivel} por {tipo} hasta el {fecha}: esta salida puede suspenderse.":
+        "{nivel} alert for {tipo} until {fecha}: this trip may be suspended.",
+    "Alerta {nivel} por {tipo} hasta el {fecha}: sus salidas pueden suspenderse.":
+        "{nivel} alert for {tipo} until {fecha}: its trips may be suspended.",
+    "Hay una alerta {nivel} por {tipo} para este horario: si la salida se suspende, podrás pasar tu reserva a otra fecha o pedir la devolución.":
+        "There is a {nivel} alert for {tipo} at this time: if the trip is suspended, you can move "
+        "your booking to another date or ask for a refund.",
+    "La próxima es el {fecha} →": "The next one is on {fecha} →",
+    "Esta salida ya terminó: volvió a Puno.": "This trip is over: it is back in Puno.",
+    "Esta salida ya zarpó: está en el lago.": "This trip has left: it is out on the lake.",
+    "Ver las próximas salidas de esta ruta →": "See the next trips on this route →",
+    "El precio incluye": "The price includes",
+    "Se paga aparte": "Paid separately",
+    "Incluye:": "Includes:",
+    "Compara los precios y qué incluye cada ruta →": "Compare the prices and what each route includes →",
+    "Precios y qué incluye cada ruta": "Prices and what each route includes",
+    "Precio por persona adulta. Niños, estudiantes y adultos mayores pagan menos, y los menores de 3 años viajan gratis: mira la tabla de cada salida.":
+        "Price per adult. Children, students and seniors pay less, and children under 3 travel "
+        "free: see the table of each trip.",
+    "Los menores de 3 años viajan gratis con un adulto. Agrégalos como acompañantes: así van en la lista de pasajeros que pide la Capitanía.":
+        "Children under 3 travel free with an adult. Add them as companions, so they are on the "
+        "passenger list the Harbour Master requires.",
+    "Un menor de 3 años viaja con un adulto: agrega en la reserva a quien lo acompaña.":
+        "A child under 3 travels with an adult: add the person travelling with them to the booking.",
+    "Consultar a quien lo vende": "Ask the seller",
+    "Consultar disponibilidad": "Ask if it is available",
+    "Hola, vi «{producto}» ({precio}) en la página de Titicaca Vivo. ¿Todavía lo tienen?":
+        "Hello, I saw \"{producto}\" ({precio}) on the Titicaca Vivo website. Do you still have it?",
+    "Verifica en la fuente oficial:": "Check the official source:",
+    "Ver los avisos de SENAMHI": "See SENAMHI's warnings",
+    "Ver la página de la Capitanía (DICAPI)": "See the Harbour Master's website (DICAPI)",
+    "Ver el aviso oficial": "See the official warning",
+    "Todo el lago": "The whole lake",
+    "Cédula": "ID card",
+    "Tarjeta o PayPal": "Card or PayPal",
+
+    # --- v2.21: datos de la base que ve el turista (observación de un compañero) ---------------
+    # Rutas: el itinerario, el muelle y qué incluye cada una
+    "Medio día en las islas flotantes de totora.": "Half a day on the floating reed islands.",
+    "Día completo: Uros por la mañana y Taquile con almuerzo comunitario.":
+        "Full day: the Uros in the morning and Taquile, with a community lunch.",
+    "2 días y 1 noche: Uros, noche con una familia de Amantaní y Taquile al volver.":
+        "2 days and 1 night: the Uros, a night with a family on Amantaní and Taquile on the way back.",
+    "2 días y 1 noche en Llachón, con parada en los Uros.":
+        "2 days and 1 night in Llachón, with a stop at the Uros.",
+    "Día completo: Uros y la comunidad aimara de Luquina Chico.":
+        "Full day: the Uros and the Aymara community of Luquina Chico.",
+    "Muelle de Puno": "Puno pier",
+    "Transporte en lancha, ida y vuelta": "Return boat trip",
+    "Transporte en lancha los dos días": "Boat trip on both days",
+    "Capitán con licencia y chaleco salvavidas": "Licensed captain and life jacket",
+    "Visita a una isla flotante y a sus familias": "Visit to a floating island and its families",
+    "Visita a los Uros y a Taquile": "Visit to the Uros and Taquile",
+    "Almuerzo comunitario en Taquile": "Community lunch on Taquile",
+    "Visita a los Uros, Amantaní y Taquile": "Visit to the Uros, Amantaní and Taquile",
+    "Una noche en casa de una familia de Amantaní": "A night at a family's home on Amantaní",
+    "Visita a los Uros y a Llachón": "Visit to the Uros and Llachón",
+    "Una noche en casa de una familia de Llachón": "A night at a family's home in Llachón",
+    "Cena y desayuno con la familia": "Dinner and breakfast with the family",
+    "Visita a los Uros y a Luquina Chico": "Visit to the Uros and Luquina Chico",
+    "Paseo en balsa de totora (se paga en la isla)": "Reed boat ride (paid on the island)",
+    "Comidas, bebidas y artesanías": "Meals, drinks and crafts",
+    "Bebidas y artesanías": "Drinks and crafts",
+    "Almuerzos, bebidas y artesanías": "Lunches, drinks and crafts",
+    "Almuerzo, bebidas y artesanías": "Lunch, drinks and crafts",
+    # Tipos de pasajero (la tabla de precios)
+    "Adulto nacional": "Adult (Peruvian)",
+    "Adulto extranjero": "Adult (foreign)",
+    "Estudiante (con carné)": "Student (with student card)",
+    "Niño o niña": "Child",
+    "Adulto mayor": "Senior",
+    "Menor de 3 años": "Child under 3",
+    # Temporadas
+    "Temporada alta 2026": "High season 2026",
+    "Semana Jubilar de Puno 2026": "Puno Jubilee Week 2026",
+    "Fiestas de fin de año": "End-of-year holidays",
+    "Virgen de la Candelaria 2027": "Virgen de la Candelaria 2027",
+    "Semana Santa 2027": "Holy Week 2027",
+    "Temporada baja 2027 (promoción)": "Low season 2027 (special offer)",
+    "Temporada alta 2027": "High season 2027",
+    # Alertas de la semilla
+    "Oleaje fuerte en el sector de Amantaní": "Strong waves around Amantaní",
+    "Vientos del oeste con oleaje de más de 1 m. Se recomienda no navegar a Amantaní.":
+        "West winds with waves over 1 m. Sailing to Amantaní is not advised.",
+    "Heladas en la madrugada": "Frost before dawn",
+    "Temperaturas bajo cero antes del amanecer. Llevar abrigo para las salidas tempranas.":
+        "Below-zero temperatures before sunrise. Bring warm clothes for early trips.",
+    "Tormenta eléctrica sobre el lago": "Thunderstorm over the lake",
+    "La Capitanía cerró la navegación durante la tarde.":
+        "The Harbour Master closed the lake to boats in the afternoon.",
+    "Neblina densa en la bahía de Puno": "Thick fog in the bay of Puno",
+    "Poca visibilidad cerca de los Uros; las lanchas salieron con retraso.":
+        "Low visibility near the Uros; the boats left late.",
+    "Granizada en Taquile": "Hailstorm on Taquile",
+    "Aviso de la comunidad: caminos resbalosos hacia la plaza.":
+        "Notice from the community: slippery paths up to the square.",
+    "Fiesta comunal en Llachón": "Community festival in Llachón",
+    "Habrá mucha gente en el muelle; el desembarco será por el muelle principal.":
+        "The pier will be crowded; boats will land at the main pier.",
+    # Comunidades
+    "Islas flotantes construidas con capas de totora, muy cerca del muelle de Puno. Paseos en balsa de totora y bordados.":
+        "Floating islands built from layers of totora reed, very close to the Puno pier. Reed boat "
+        "rides and embroidery.",
+    "Isla quechua conocida por su arte textil, reconocido por la UNESCO como Patrimonio Cultural Inmaterial. Caminata a la plaza y almuerzo comunitario.":
+        "Quechua island known for its textile art, recognised by UNESCO as Intangible Cultural "
+        "Heritage. A walk up to the square and a community lunch.",
+    "Una de las islas más grandes del lado peruano. Las familias reciben visitantes en sus casas; desde Pachatata y Pachamama se ve el atardecer.":
+        "One of the largest islands on the Peruvian side. Families welcome visitors into their "
+        "homes; you can watch the sunset from Pachatata and Pachamama.",
+    "Comunidad de la península de Capachica, pionera del turismo vivencial en el lago: playas, andenes y casas de adobe.":
+        "Community on the Capachica peninsula, a pioneer of homestay tourism on the lake: beaches, "
+        "terraces and adobe houses.",
+    "Comunidad aimara de la península de Chucuito que ofrece turismo vivencial y labores del campo con las familias.":
+        "Aymara community on the Chucuito peninsula offering homestays and farm work with the "
+        "families.",
+    "Pequeña isla frente a la península de Capachica con turismo vivencial a cargo de la comunidad.":
+        "Small island off the Capachica peninsula with homestays run by the community.",
+    # Productos
+    "Chalina de baby alpaca": "Baby alpaca scarf",
+    "Tejida en telar de pedal, 180 × 30 cm. Colores naturales: beige, gris y marrón. Suave y abrigadora para las noches en el lago.":
+        "Woven on a treadle loom, 180 × 30 cm. Natural colours: beige, grey and brown. Soft and "
+        "warm for the nights on the lake.",
+    "Mate de muña de las islas": "Muña tea from the islands",
+    "Bolsa de 50 g de muña seca, cosechada por las familias anfitrionas. Se toma como infusión: ideal para la altura.":
+        "50 g bag of dried muña, harvested by the host families. Drink it as a tea: good for the "
+        "altitude.",
+    "Postales del lago Titicaca": "Lake Titicaca postcards",
+    "Juego de 6 postales con fotos de los Uros, Taquile y Amantaní, impresas en papel reciclado.":
+        "Set of 6 postcards with photos of the Uros, Taquile and Amantaní, printed on recycled paper.",
+    "Chullo tejido a mano": "Hand-knitted chullo hat",
+    "Gorro de lana de oveja teñida con plantas, tejido con agujas finas por los varones de la isla. Sus colores dicen si quien lo usa es soltero o casado.":
+        "Sheep's wool hat dyed with plants, knitted with fine needles by the island's men. Its "
+        "colours tell whether the wearer is single or married.",
+    "Chumpi: faja calendario": "Chumpi: calendar belt",
+    "Faja de 1 m tejida en telar por las mujeres de Taquile. Sus figuras cuentan los meses del año agrícola. Pieza única.":
+        "1 m belt woven on a loom by the women of Taquile. Its figures tell the months of the "
+        "farming year. One of a kind.",
+    "Tapiz de lana de oveja": "Sheep's wool tapestry",
+    "Tapiz de 60 × 40 cm con el cerro Pachatata y las terrazas de la isla. Tintes naturales; hecho por la familia Cari.":
+        "60 × 40 cm tapestry showing Pachatata hill and the island's terraces. Natural dyes; made "
+        "by the Cari family.",
+    "Pachatata tallado en piedra": "Pachatata carved in stone",
+    "Réplica de 12 cm del templo del cerro, tallada en piedra de la isla. Pesa poco y viaja bien en la mochila.":
+        "12 cm replica of the hilltop temple, carved in the island's stone. Light and easy to carry "
+        "in a backpack.",
+    "Quinua de Amantaní": "Amantaní quinoa",
+    "Bolsa de 1 kg de quinua blanca de las terrazas de la isla, lavada y lista para cocinar.":
+        "1 kg bag of white quinoa from the island's terraces, washed and ready to cook.",
+    "Bordado de los Uros": "Uros embroidery",
+    "Tela de 40 × 40 cm bordada a mano con escenas del lago: totora, aves y balsas. Colores vivos.":
+        "40 × 40 cm cloth embroidered by hand with lake scenes: reeds, birds and boats. Bright "
+        "colours.",
+    "Balsa de totora en miniatura": "Miniature reed boat",
+    "Balsa de 30 cm hecha con totora seca del lago, con proa de puma. Liviana y fácil de llevar.":
+        "30 cm boat made of dried lake reeds, with a puma-head bow. Light and easy to carry.",
+    "Oficina de la agencia en el puerto de Puno y a bordo de la lancha":
+        "The agency's office at the port of Puno, and on board the boat",
+    "Oficina de la agencia en el puerto de Puno": "The agency's office at the port of Puno",
+    "Tienda comunal de la plaza principal (pregunta por Juana)":
+        "Community shop on the main square (ask for Juana)",
+    "Casa de la familia Cari, a 10 minutos del muelle principal":
+        "The Cari family's house, 10 minutes from the main pier",
+    "Feria artesanal junto al muelle principal": "Craft market next to the main pier",
+    "Puesto de artesanías de la isla donde atraca la lancha":
+        "Craft stall on the island where the boat docks",
+
+    # --- v2.21: el DNI, la cédula de otro país, el correo y el código perdido -------------------
+    "El DNI peruano tiene 8 dígitos. Si tu documento es de otro país, elige «Cédula o DNI de otro país» o pasaporte.":
+        "A Peruvian DNI has 8 digits. If your document is from another country, choose "
+        "\"ID card from another country\" or passport.",
+    "El carné de extranjería tiene de 9 a 12 letras o números.":
+        "A foreigner's ID card (carné de extranjería) has 9 to 12 letters or numbers.",
+    "La cédula tiene de 5 a 12 letras o números, sin guiones.":
+        "An ID card number has 5 to 12 letters or numbers, without dashes.",
+    "Elige DNI, CE, cédula o pasaporte.": "Choose DNI, CE, ID card or passport.",
+    "El DNI es del Perú: con otro país elige «Cédula o DNI de otro país», carné de extranjería o pasaporte.":
+        "The DNI is Peruvian: for another country choose \"ID card from another country\", "
+        "foreigner's ID card or passport.",
+    "Si eres del Perú, elige DNI.": "If you are from Peru, choose DNI.",
+    "DNI (Perú)": "DNI (Peru)",
+    "Carné de extranjería (Perú)": "Foreigner's ID card (Peru)",
+    "Cédula o DNI de otro país": "ID card from another country",
+    "Con DNI peruano comprobamos con RENIEC que el nombre sea el del DNI, sin mostrar datos de nadie. ¿Eres de otro país? Elige tu cédula, tu carné de extranjería o tu pasaporte.":
+        "With a Peruvian DNI we check with RENIEC that the name matches the DNI, without showing "
+        "anyone's details. From another country? Choose your ID card, foreigner's ID card or "
+        "passport.",
+    "Comprobando el nombre con RENIEC…": "Checking the name with RENIEC…",
+    "✓ El nombre coincide con el DNI (RENIEC).": "✓ The name matches the DNI (RENIEC).",
+    "El nombre no coincide con ese DNI en RENIEC: revisa el número y cómo lo escribiste.":
+        "The name does not match that DNI at RENIEC: check the number and how you wrote it.",
+    "No pudimos comprobar el DNI ahora: se revisa en el muelle.":
+        "We couldn't check the DNI now: it will be checked at the pier.",
+    "Escribe los nombres y los apellidos para comprobarlos.":
+        "Write the first names and surnames so we can check them.",
+    "No encontramos ese DNI en RENIEC: revisa el número.":
+        "We couldn't find that DNI at RENIEC: check the number.",
+    "Revisa el correo: debe ser como nombre@correo.com, sin puntos al inicio ni al final.":
+        "Check the email: it must look like name@mail.com, with no dot at the start or the end.",
+    "¿Perdiste tu código?": "Lost your code?",
+    "¿Perdiste tu código? Te lo enviamos a tu correo o a tu WhatsApp":
+        "Lost your code? We'll send it to your email or WhatsApp",
+    "Escribe el correo o el celular que dejaste al reservar. Si hay reservas con ese dato, te enviamos sus códigos ahí mismo: al correo o, si es un celular, por WhatsApp.":
+        "Write the email or mobile number you gave when booking. If there are bookings with it, we "
+        "send their codes there: to the email or, for a mobile number, by WhatsApp.",
+    "Correo o celular que dejaste al reservar": "Email or mobile number you gave when booking",
+    "Escribe tu correo o tu celular.": "Write your email or mobile number.",
+    "Enviarme mis códigos": "Send me my codes",
+    "← Volver a «Mi reserva»": "← Back to \"My booking\"",
+    "Escribe el correo o el celular que dejaste al reservar (9 dígitos, o +código del país).":
+        "Write the email or mobile number you gave when booking (9 digits, or +country code).",
+    "Si hay reservas con ese dato, te enviamos sus códigos. Revisa tu correo (también la carpeta de spam) o tu WhatsApp.":
+        "If there are bookings with that, we have sent their codes. Check your email (also the "
+        "spam folder) or your WhatsApp.",
+    "Titicaca Vivo · Los códigos de tus reservas": "Titicaca Vivo · Your booking codes",
+    "Nos pediste los códigos de tus reservas. Son estos:":
+        "You asked us for your booking codes. Here they are:",
+    "{codigo} · {ruta} · {fecha}, zarpe {hora}": "{codigo} · {ruta} · {fecha}, departs {hora}",
+    "Ábrelas en «Mi reserva» con el código y el documento del titular:":
+        "Open them in \"My booking\" with the code and the lead traveller's document:",
+    "Si no lo pediste tú, no hagas nada: tus reservas siguen igual.":
+        "If you didn't ask for this, do nothing: your bookings stay the same.",
+    "Enviar a mi WhatsApp": "Send to my WhatsApp",
+    "Compartir por WhatsApp": "Share on WhatsApp",
+    "Esta reserva no se puede enviar por WhatsApp.": "This booking can't be sent by WhatsApp.",
+    "Te enviamos tu reserva por WhatsApp al celular que terminas en {final}.":
+        "We sent your booking by WhatsApp to the mobile number ending in {final}.",
+
+    # --- v2.21: el pago universal (tarjeta o PayPal) y la transferencia -------------------------
+    "Tarjeta de crédito o débito, o PayPal: en línea, desde cualquier país":
+        "Credit or debit card, or PayPal: online, from any country",
+    "Transferencia o depósito bancario": "Bank transfer or deposit",
+    "En el muelle, antes de subir (efectivo o tarjeta)": "At the pier, before boarding (cash or card)",
+    "Elige Yape, Plin o transferencia.": "Choose Yape, Plin or bank transfer.",
+    "Yape, Plin, tarjeta o PayPal desde cualquier país, o en el muelle antes de subir.":
+        "Yape, Plin, card or PayPal from any country, or at the pier before boarding.",
+    "Lo ves en el comprobante de Yape, de Plin o de tu banco.":
+        "You'll find it on the Yape, Plin or bank receipt.",
+    "Pago en línea (práctica)": "Online payment (practice)",
+    "Esta es la pasarela de práctica de la PC: no cobra nada. En internet aquí está la página de PayPal, donde se paga con tarjeta o con una cuenta de PayPal.":
+        "This is the computer's practice gateway: it charges nothing. On the internet, the PayPal "
+        "page is here, where you pay with a card or a PayPal account.",
+    "Reserva": "Booking",
+    "Monto": "Amount",
+    "Pagar (práctica)": "Pay (practice)",
+    "Cancelar": "Cancel",
+    "a": "to",
+    "Pagar con tarjeta o PayPal": "Pay by card or PayPal",
+    "{dolares} en dólares, con el tipo de cambio de SUNAT. Al pagar, tu reserva queda pagada al instante.":
+        "{dolares} in US dollars, at the SUNAT exchange rate. Once you pay, your booking is paid "
+        "at once.",
+    "Con tarjeta o PayPal pagas en línea al terminar, desde cualquier país, y tu reserva queda pagada al instante.":
+        "With a card or PayPal you pay online when you finish, from any country, and your booking "
+        "is paid at once.",
+    "El pago en línea no responde ahora. Inténtalo en unos minutos o elige otro medio.":
+        "Online payment isn't responding right now. Try again in a few minutes or choose another "
+        "method.",
+    "No pudimos confirmar tu pago con PayPal. Si se te cobró, escríbenos con tu código y lo revisamos.":
+        "We couldn't confirm your PayPal payment. If you were charged, write to us with your code "
+        "and we'll check it.",
+    "El pago no se completó. Puedes intentarlo otra vez o elegir otro medio.":
+        "The payment wasn't completed. You can try again or choose another method.",
+    "Tu reserva ya no esperaba ese pago (venció o se canceló): te devolvimos el dinero en PayPal.":
+        "Your booking was no longer waiting for that payment (it expired or was cancelled): we "
+        "refunded the money to your PayPal.",
+    "Tu reserva ya no esperaba ese pago. Escríbenos con tu código para devolverte el dinero.":
+        "Your booking was no longer waiting for that payment. Write to us with your code so we "
+        "can refund you.",
+    "¡Pago recibido! Tu reserva {codigo} quedó pagada y tu boleto ya está listo.":
+        "Payment received! Your booking {codigo} is paid and your ticket is ready.",
+    "Pago recibido. Falta pagar el resto antes del zarpe.":
+        "Payment received. The rest must be paid before departure.",
+    "No se hizo ningún cobro. Tu reserva sigue esperando el pago hasta el {plazo}.":
+        "Nothing was charged. Your booking is still waiting for payment until {plazo}.",
+    "No se hizo ningún cobro.": "Nothing was charged.",
+    "Falta tu pago: {monto}. Págalo con tarjeta o PayPal desde tu reserva antes del {plazo}; si no, el lugar se libera.":
+        "Your payment is pending: {monto}. Pay by card or PayPal from your booking before {plazo}; "
+        "otherwise the seat is released.",
+    "Cuenta: {cuenta}": "Account: {cuenta}",
+
+    # --- v2.21: los plazos de la devolución -----------------------------------------------------
+    "Te lo devuelve en {dias} días como máximo desde que lo pides.":
+        "It is refunded within {dias} days at most from your request.",
+    "Puedes pedirla hasta el {fecha}.": "You can ask for it until {fecha}.",
+    "La agencia te devolvió el dinero el {fecha}.": "The agency refunded your money on {fecha}.",
+    "Pediste la devolución el {pedida}: la agencia te devuelve el dinero a más tardar el {fecha}.":
+        "You asked for a refund on {pedida}: the agency will refund you by {fecha} at the latest.",
+    "Tienes hasta el {fecha} para elegir; la agencia te devuelve el dinero en {dias} días como máximo.":
+        "You have until {fecha} to choose; the agency refunds your money within {dias} days at most.",
+    "Tu reserva quedó cancelada. La agencia te devolverá {monto} a más tardar el {fecha} y se comunicará contigo.":
+        "Your booking was cancelled. The agency will refund {monto} by {fecha} at the latest and "
+        "will contact you.",
 }
 
 # Mensajes con partes variables (números, códigos): se reconocen con un patrón.
@@ -973,4 +1277,8 @@ PATRONES = [
     (re.compile(r"De (\d+) a (\d+) caracteres\."), "Between {0} and {1} characters."),
     (re.compile(r"Al menos (\d+) caracteres \(tiene (\d+)\)\."), "At least {0} characters (it has {1})."),
     (re.compile(r"Máximo (\d+) bytes\."), "Maximum {0} bytes."),
+    # v2.21: el plazo para pedir la devolución
+    (re.compile(r"La devolución se pide cuando la salida está suspendida, hasta (\d+) días después "
+                r"de la fecha del viaje\."),
+     "A refund can be requested when the trip is suspended, up to {0} days after the trip date."),
 ]

@@ -75,23 +75,41 @@ def _rutas_con_paradas(rutas, paradas, comunidades):
     return tarjetas
 
 
+def _avisos_de_rutas(rutas, alertas):
+    """v2.21 (observación de una compañera): cada ruta con la alerta naranja o roja vigente que
+    toca alguna de sus paradas (o todo el lago), y si esa alerta dejó suspendidas todas sus salidas
+    que vienen mientras dura: así la tarjeta dice «Suspendida por oleaje» o avisa que sus salidas
+    pueden suspenderse, y el turista no reserva sin saberlo."""
+    graves = [a for a in alertas if a["nivel"] in alerta.NIVELES_QUE_AFECTAN]
+    proximas = salida.proximas_hasta(max(a["vigente_hasta"] for a in graves)) if graves else []
+    for r in rutas:
+        slugs = {c["slug"] for c in r["paradas"]}
+        grave = next((a for a in graves if a["slug"] is None or a["slug"] in slugs), None)
+        r["aviso"] = None
+        if grave:
+            suyas = [s for s in proximas if s["ruta_codigo"] == r["codigo"]
+                     and s["fecha_hora_zarpe"] < grave["vigente_hasta"]]
+            r["aviso"] = {**grave, "suspendida": bool(suyas) and all(
+                s["estado"] == "suspendida" for s in suyas)}
+    return rutas
+
+
 @bp.route("/")
 def inicio():
     hoy = hoy_en_lima()
     comunidades = comunidad.listar_publicas()
     paradas = ruta.paradas_para_mapa()               # una sola vez: el mapa y las tarjetas
+    alertas = alerta.vigentes()
     return render_template(
         "publico/inicio.html",
         hoy=hoy,
         manana=hoy + timedelta(days=1),
-        salidas=salida.listar_publicas(hoy),
-        alertas=alerta.vigentes(),
-        rutas=_rutas_con_paradas(ruta.listar_activas(), paradas, comunidades),
+        salidas=salida.poner_alertas(salida.listar_publicas(hoy)),
+        alertas=alertas,
+        rutas=_avisos_de_rutas(_rutas_con_paradas(ruta.listar_activas(), paradas, comunidades),
+                               alertas),
         comunidades=comunidades,
         mapa=mapa.construir(comunidades, paradas),
-        # v2.3: la comunidad de la foto grande de la portada (con su nombre y crédito)
-        portada=next((c for c in comunidades if c["slug"] == imagenes.FOTO_PORTADA
-                      and imagenes.foto_comunidad(c["slug"])), None),
         productos=producto.destacados(3),          # v2.9: lo último de las islas
     )
 
@@ -120,15 +138,18 @@ def salidas():
     if errores:
         # Con un dato mal escrito se muestra el error y, debajo, las salidas de hoy.
         fecha, codigo_ruta = hoy, None
-    lista = salida.listar_publicas(fecha, codigo_ruta)
+    lista = salida.poner_alertas(salida.listar_publicas(fecha, codigo_ruta))
 
-    # Los próximos 7 días, con cuántas salidas tiene cada uno (0 si ninguna)
-    por_dia = {f["dia"]: f["salidas"] for f in salida.dias_con_salidas(7)}
+    # Los próximos 7 días, con cuántas salidas tiene cada uno (0 si ninguna). v2.21: de la ruta
+    # elegida, si hay una (antes contaba todas las rutas).
+    por_dia = {f["dia"]: f["salidas"] for f in salida.dias_con_salidas(7, codigo_ruta)}
     dias = [(hoy + timedelta(days=i), por_dia.get(hoy + timedelta(days=i), 0)) for i in range(7)]
+    # Sin salidas ese día: el próximo día que sí tiene (para ofrecerlo en el aviso)
+    proximo = next((dia for dia, cantidad in dias if cantidad and dia > fecha), None)
 
     pagina = render_template("publico/salidas.html", salidas=lista, fecha=fecha, hoy=hoy,
                              dias=dias, rutas=rutas, codigo_ruta=codigo_ruta, errores=errores,
-                             texto_fecha=texto_fecha,
+                             texto_fecha=texto_fecha, proximo=proximo,
                              feriados=feriados.de_las_fechas([d for d, _ in dias] + [fecha]))
     return pagina, (422 if errores else 200)
 
@@ -202,7 +223,7 @@ def _texto_del_correo(datos, asunto, idioma):
         f"Correo: {datos['correo'] or '—'}",
         f"Celular o WhatsApp: {datos['telefono'] or '—'}",
         f"Asunto: {asunto}",
-        f"Idioma de la página: {'inglés' if idioma == 'en' else 'español'}",
+        f"Idioma de la página: {textos.EN_ESPANOL.get(idioma, 'español')}",
         "",
         "Mensaje:",
         datos["mensaje"],
@@ -274,7 +295,10 @@ def condiciones():
     return render_template(
         "publico/condiciones.html", minutos_pago=current_app.config["MINUTOS_VENCIMIENTO_PAGO"],
         maximo=current_app.config["MAX_PASAJEROS_POR_RESERVA"],
-        abre=abordaje.MINUTOS_ANTES, cierra=abordaje.MINUTOS_DESPUES)
+        abre=abordaje.MINUTOS_ANTES, cierra=abordaje.MINUTOS_DESPUES,
+        # v2.21: los plazos de la devolución (observación de dos compañeros)
+        dias_pedir=current_app.config["DIAS_PEDIR_DEVOLUCION"],
+        dias_devolver=current_app.config["DIAS_DEVOLVER"])
 
 
 @bp.route("/alertas")
@@ -284,9 +308,12 @@ def alertas():
     return render_template("publico/alertas.html", grupos=grupos)
 
 
-@bp.route("/idioma/<any(es, en):codigo>")
+@bp.route("/idioma/<codigo>")
 def idioma(codigo):
-    """Español o inglés para el turista (8.9). Se guarda en la sesión y vuelve a la misma página."""
+    """El idioma del turista (8.9; v2.21: más de dos). Se guarda en la sesión y vuelve a la misma
+    página. Un código que no está en la lista no existe (404)."""
+    if codigo not in textos.IDIOMAS:
+        abort(404)
     session["idioma"] = codigo
     return redirect(destino_seguro(request.args.get("volver")) or url_for("publico.inicio"))
 

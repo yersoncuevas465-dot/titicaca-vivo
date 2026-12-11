@@ -28,7 +28,7 @@
   <script src="{{ estatico('js/intro.js') }}"></script>
   <script src="{{ estatico('js/animaciones.js') }}" defer></script>{% endif %}
 </head>
-<body>
+<body data-error-correo="{{ t('Revisa el correo: debe ser como nombre@correo.com, sin puntos al inicio ni al final.') }}">
   {# Foto de la sección como marca de agua (D-109): muy tenue, detrás de todo y solo en pantallas
      anchas. loading="lazy" + display:none en el celular = en el celular ni se descarga. #}
   {% set fondo = fondo_de_pagina() %}
@@ -56,13 +56,17 @@
         </button>
         {% set del_turista = request.blueprint in ('publico', 'reservas', 'cuenta') %}
         {% if not sin_menu and del_turista %}
-          {# Cambio de idioma: solo en las páginas del turista (el panel queda en español) #}
+          {# v2.21: idiomas de las páginas del turista (el panel queda en español). Una lista
+             desplegable sin JavaScript; en el celular se ve el código (ES) para que quepa. #}
           {% set volver = request.full_path.rstrip('?') %}
-          {% if idioma_actual() == 'en' %}
-            <a class="idioma-cambio" href="{{ url_for('publico.idioma', codigo='es', volver=volver) }}" lang="es" hreflang="es">Español</a>
-          {% else %}
-            <a class="idioma-cambio" href="{{ url_for('publico.idioma', codigo='en', volver=volver) }}" lang="en" hreflang="en">English</a>
-          {% endif %}
+          <details class="idiomas">
+            <summary><span class="visualmente-oculto">{{ t('Idioma') }}: </span><span class="solo-ancho">{{ idiomas[idioma_actual()] }}</span><span class="solo-celular">{{ idioma_actual() | upper }}</span></summary>
+            <ul class="lista-limpia idiomas__lista">
+              {% for codigo, nombre in idiomas.items() if codigo != idioma_actual() %}
+              <li><a href="{{ url_for('publico.idioma', codigo=codigo, volver=volver) }}" lang="{{ codigo }}" hreflang="{{ codigo }}">{{ nombre }}</a></li>
+              {% endfor %}
+            </ul>
+          </details>
         {% endif %}
         {% if not sin_menu and current_user.is_authenticated %}
           <div class="sesion">

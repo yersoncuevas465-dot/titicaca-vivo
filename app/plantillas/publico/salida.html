@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "macros.html" import barra_cupos, clima_zarpe, mapa_asientos %}
-{% from "macros_publico.html" import tarjeta_alerta %}
+{% from "macros_publico.html" import tarjeta_alerta, que_incluye %}
 {% from "publico/_mapa.html" import mapa_lago %}
 {% block titulo %}{{ s.ruta_nombre }} · {{ s.fecha_hora_zarpe | fecha_corta }}{% endblock %}
 {% block estilos %}<link rel="stylesheet" href="{{ estatico('css/pista.css') }}">{% endblock %}
@@ -35,13 +35,13 @@
   <section class="pista bloque" aria-labelledby="titulo-recorrido">
     <div class="pista__pegada">
       <h2 id="titulo-recorrido">{{ t('Recorrido') }}</h2>
-      {% if s.ruta_descripcion %}<p>{{ s.ruta_descripcion }}</p>{% endif %}
+      {% if s.ruta_descripcion %}<p>{{ t(s.ruta_descripcion) }}</p>{% endif %}
       <div class="pista__marco">
         <ol class="paradas pista__lista">
           {% for p in paradas %}
-            <li class="pista__parada" data-cursor="{{ t('Explorar') }}">
+            <li class="pista__parada" data-cursor>
               <a href="{{ url_for('publico.detalle_comunidad', slug=p.slug) }}">{{ p.nombre }}</a>
-              <span class="texto-suave">{{ p.idioma_originario | idioma }}
+              <span class="texto-suave">{{ p | lengua }}
                 {% if p.es_pernocte %}· <strong>{{ t('noche con una familia') }}</strong>{% else %}· {{ p.minutos_estadia }} min{% endif %}</span>
             </li>
           {% endfor %}
@@ -53,13 +53,23 @@
   <div class="dos-columnas bloque">
     <section aria-labelledby="titulo-cupos">
       <h2 id="titulo-cupos">{{ t('Lugares') }}</h2>
-      {{ barra_cupos(s) }}
-      {{ mapa_asientos(s) }}
+      {# v2.21 (observación de un compañero): la que ya zarpó o volvió no muestra lugares libres #}
+      {% if s.estado_publico in ('zarpo', 'finalizada') %}
+        <p class="aviso aviso--info">{{ t('Esta salida ya terminó: volvió a Puno.') if s.estado_publico == 'finalizada' else t('Esta salida ya zarpó: está en el lago.') }}
+          <a href="{{ url_for('publico.salidas', ruta=s.ruta_codigo) }}">{{ t('Ver las próximas salidas de esta ruta →') }}</a></p>
+      {% elif s.estado_publico != 'cancelada' %}
+        {{ barra_cupos(s) }}
+        {{ mapa_asientos(s) }}
+      {% endif %}
       <dl class="datos">
         <div><dt>{{ t('Lancha') }}</dt><dd>{{ s.embarcacion_nombre }}</dd></div>
-        <div><dt>{{ t('Sale de') }}</dt><dd>{{ s.muelle_salida }}</dd></div>
+        <div><dt>{{ t('Sale de') }}</dt><dd>{{ t(s.muelle_salida) }}</dd></div>
         <div><dt>{{ t('Duración') }}</dt><dd>{{ s.duracion_horas | duracion }}</dd></div>
       </dl>
+      {% if alertas and s.estado_publico in ('disponible', 'pocos_cupos') %}
+        {% set a = alertas[0] %}
+        <p class="aviso aviso--alerta">{{ t('Hay una alerta {nivel} por {tipo} para este horario: si la salida se suspende, podrás pasar tu reserva a otra fecha o pedir la devolución.', nivel=a.nivel | nivel_alerta | lower, tipo=a.tipo | tipo_alerta | lower) }}</p>
+      {% endif %}
       {% if puede_reservar and s.estado_publico in ('disponible', 'pocos_cupos') %}
         <p><a class="boton boton--ancho" href="{{ url_for('reservas.reservar', salida_id=s.salida_id) }}">{{ t('Reservar') }}</a></p>
       {% elif s.estado_publico in ('disponible', 'pocos_cupos') %}
@@ -78,14 +88,15 @@
 
   <section class="bloque" aria-labelledby="titulo-precios">
     <h2 id="titulo-precios">{{ t('Precios por persona') }}</h2>
+    {{ que_incluye(s) }}
     {% if precios %}
       {% set temporada = precios[0].temporada %}
       {% if temporada and precios[0].recargo_porcentaje < 0 %}
         <p class="aviso aviso--exito">{{ t('Esta fecha tiene la promoción {temporada}: los precios tienen un descuento de {descuento}.',
-          temporada=fuerte(temporada), descuento=(-precios[0].recargo_porcentaje) | porcentaje) }}</p>
+          temporada=fuerte(t(temporada)), descuento=(-precios[0].recargo_porcentaje) | porcentaje) }}</p>
       {% elif temporada %}
         <p class="aviso aviso--info">{{ t('Esta fecha cae en la temporada {temporada}: los precios incluyen un recargo de {recargo}.',
-          temporada=fuerte(temporada), recargo=precios[0].recargo_porcentaje | porcentaje) }}</p>
+          temporada=fuerte(t(temporada)), recargo=precios[0].recargo_porcentaje | porcentaje) }}</p>
       {% endif %}
       <div class="tabla-desplazable" role="region" aria-labelledby="titulo-precios" tabindex="0">
         <table class="tabla">
@@ -94,16 +105,19 @@
           <tbody>
             {% for p in precios %}
               <tr>
-                <th scope="row">{{ p.nombre }}</th>
+                <th scope="row">{{ t(p.nombre) }}</th>
                 <td>{% if p.edad_maxima %}{{ t('{min} a {max} años', min=p.edad_minima, max=p.edad_maxima) }}{% else %}{{ t('{min} años o más', min=p.edad_minima) }}{% endif %}</td>
-                <td><strong>{{ p.precio | soles }}</strong></td>
-                {% if cambio %}<td>≈ {{ p.precio | dolares(cambio) }}</td>{% endif %}
+                <td><strong>{{ p.precio | precio }}</strong></td>
+                {% if cambio %}<td>{% if p.precio %}≈ {{ p.precio | dolares(cambio) }}{% else %}—{% endif %}</td>{% endif %}
               </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
       <p class="texto-suave">{{ t('El tipo de pasajero se verifica con el documento en el muelle.') }}</p>
+      {% if precios | selectattr('codigo', 'equalto', 'infante') | list %}
+        <p class="texto-suave">{{ t('Los menores de 3 años viajan gratis con un adulto. Agrégalos como acompañantes: así van en la lista de pasajeros que pide la Capitanía.') }}</p>
+      {% endif %}
       {% if cambio %}
         <p class="texto-suave">{{ t('En dólares, con el tipo de cambio de SUNAT del {fecha} (S/ {venta} por dólar). Es referencial: se paga en soles.', fecha=cambio.fecha | fecha_corta, venta=cambio.venta | numero) }}</p>
       {% endif %}

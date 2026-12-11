@@ -134,7 +134,7 @@ def boleto(reserva, pasajeros, qr_png):
     zarpe = reserva["fecha_hora_zarpe"]
     y = _texto(c, 14, y - 2, formato.inicial_mayuscula(formato.fecha_larga(zarpe)), ancho=150)
     y = _texto(c, 14, y, t("Zarpe: {hora}  ·  {muelle}").format(
-        hora=formato.hora(zarpe), muelle=reserva["muelle_salida"]), ancho=150)
+        hora=formato.hora(zarpe), muelle=t(reserva["muelle_salida"])), ancho=150)
     y = _texto(c, 14, y, t("Lancha: {nombre}").format(nombre=reserva["embarcacion_nombre"]),
                ancho=150)
     c.drawImage(ImageReader(io.BytesIO(qr_png)), ancho - 130, alto - 196, 116, 116)
@@ -148,8 +148,9 @@ def boleto(reserva, pasajeros, qr_png):
     y = _texto(c, 14, y - 6, t("Pasajeros ({n})").format(n=len(pasajeros)), "Helvetica-Bold",
                10, CIRUELA)
     for p in pasajeros:
-        documento = f"{p['tipo_documento']} ···{p['numero_documento'][-3:]}"
-        linea = f"{p['nombres']} {p['apellidos']}  ·  {documento}"
+        tipo = t(formato.TIPOS_DOCUMENTO.get(p["tipo_documento"], p["tipo_documento"]))
+        documento = f"{tipo} ···{p['numero_documento'][-3:]}"
+        linea = f"{p['nombres']} {p['apellidos']}  ·  {t(p['tipo'])}  ·  {documento}"
         y = _texto(c, 18, y, linea, "Helvetica", 8.5, TINTA, ancho=ancho - 36)
 
     # Pago y avisos

@@ -1,29 +1,37 @@
 {% extends "base.html" %}
-{% from "macros_publico.html" import tarjeta_producto %}
+{% from "macros_publico.html" import tarjeta_producto, ICONOS_PRODUCTO %}
 {% block titulo %}{{ t('Productos y artesanías') }}{% endblock %}
 
 {# Productos (v2.9): todo sale de la base; los publican la agencia y los residentes de cada isla #}
 {% block contenido %}
 <h1>{{ t('Productos y artesanías') }}</h1>
 <p class="texto-suave">{{ t('Lo que hacen y venden las familias de las islas y la agencia, con su precio, sus características y dónde encontrarlo.') }}</p>
-{% if idioma_actual() == 'en' %}<p class="texto-suave">{{ t('Las descripciones las escriben la agencia y los residentes, en español.') }}</p>{% endif %}
+{% if idioma_actual() != 'es' %}<p class="texto-suave">{{ t('Las descripciones las escriben la agencia y los residentes, en español.') }}</p>{% endif %}
 
-<nav class="filtro-galeria" aria-label="{{ t('Filtrar por lugar') }}">
-  <a class="filtro-galeria__opcion" href="{{ url_for('publico.productos', categoria=categoria) }}"
-     {% if not lugar %}aria-current="true"{% endif %}>{{ t('Todos los lugares') }} ({{ total }})</a>
-  {% for clave, (nombre, cuantos) in lugares.items() %}
-    <a class="filtro-galeria__opcion" href="{{ url_for('publico.productos', lugar=clave, categoria=categoria) }}"
-       {% if lugar == clave %}aria-current="true"{% endif %}>{{ nombre }} ({{ cuantos }})</a>
-  {% endfor %}
-</nav>
-<nav class="filtro-galeria" aria-label="{{ t('Filtrar por tipo') }}">
-  <a class="filtro-galeria__opcion" href="{{ url_for('publico.productos', lugar=lugar) }}"
-     {% if not categoria %}aria-current="true"{% endif %}>{{ t('Todo') }} ({{ en_el_lugar }})</a>
-  {% for clave, etiqueta in categorias.items() if por_categoria[clave] %}
-    <a class="filtro-galeria__opcion" href="{{ url_for('publico.productos', lugar=lugar, categoria=clave) }}"
-       {% if categoria == clave %}aria-current="true"{% endif %}>{{ t(etiqueta) }} ({{ por_categoria[clave] }})</a>
-  {% endfor %}
-</nav>
+{# v2.21: cada grupo de filtros con su título (antes las dos filas se veían iguales y no se sabía
+   cuál era el lugar y cuál el tipo); el tipo lleva además su ícono. #}
+<div class="filtro-grupo">
+  <p class="filtro-grupo__titulo" id="filtro-lugar">{{ t('Lugar') }}</p>
+  <nav class="filtro-galeria" aria-labelledby="filtro-lugar">
+    <a class="filtro-galeria__opcion" href="{{ url_for('publico.productos', categoria=categoria) }}"
+       {% if not lugar %}aria-current="true"{% endif %}>{{ t('Todos los lugares') }} ({{ total }})</a>
+    {% for clave, (nombre, cuantos) in lugares.items() %}
+      <a class="filtro-galeria__opcion" href="{{ url_for('publico.productos', lugar=clave, categoria=categoria) }}"
+         {% if lugar == clave %}aria-current="true"{% endif %}>{{ nombre }} ({{ cuantos }})</a>
+    {% endfor %}
+  </nav>
+</div>
+<div class="filtro-grupo">
+  <p class="filtro-grupo__titulo" id="filtro-tipo">{{ t('Tipo de producto') }}</p>
+  <nav class="filtro-galeria filtro-galeria--tipo" aria-labelledby="filtro-tipo">
+    <a class="filtro-galeria__opcion" href="{{ url_for('publico.productos', lugar=lugar) }}"
+       {% if not categoria %}aria-current="true"{% endif %}>{{ t('Todo') }} ({{ en_el_lugar }})</a>
+    {% for clave, etiqueta in categorias.items() if por_categoria[clave] %}
+      <a class="filtro-galeria__opcion" href="{{ url_for('publico.productos', lugar=lugar, categoria=clave) }}"
+         {% if categoria == clave %}aria-current="true"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{{ ICONOS_PRODUCTO[clave] | safe }}</svg>{{ t(etiqueta) }} ({{ por_categoria[clave] }})</a>
+    {% endfor %}
+  </nav>
+</div>
 
 {% if productos %}
 <ul class="lista-limpia productos">

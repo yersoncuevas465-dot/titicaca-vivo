@@ -1,4 +1,7 @@
-"""RENIEC (v2.2): con el número de DNI se completan los nombres y apellidos del formulario.
+"""RENIEC (v2.2): con el número de DNI se comprueba que el nombre escrito sea el de ese DNI.
+
+v2.21: ya no completa los nombres (mostraba los de cualquier DNI que alguien escribiera): la
+persona escribe los suyos y aquí solo se compara (coincide()).
 
 API pública de graphperu: GET <RENIEC_API_URL>/<dni>. Responde, por ejemplo (datos ficticios):
     {"documentID": "12345678", "names": "ROSA ELENA", "paternalLastName": "QUISPE",
@@ -10,6 +13,7 @@ la persona revisó y confirmó en el formulario.
 """
 
 import re
+import unicodedata
 
 from flask import current_app
 
@@ -35,6 +39,22 @@ def nombre_propio(texto):
     palabras = " ".join(str(texto or "").split()).lower().split(" ")
     return " ".join(p if i and p in _PARTICULAS else p[:1].upper() + p[1:]
                     for i, p in enumerate(palabras) if p)
+
+
+def _palabras(texto):
+    """'José  PÉREZ' → {'jose', 'perez'}: para comparar sin tildes ni mayúsculas."""
+    descompuesto = unicodedata.normalize("NFKD", texto or "")
+    sin_marcas = "".join(c for c in descompuesto if not unicodedata.combining(c))
+    return set(re.findall(r"[a-zñ']+", sin_marcas.lower()))
+
+
+def coincide(persona, nombres, apellidos):
+    """True si lo escrito es el nombre de ese DNI. Basta una parte de cada uno: «Rosa» y
+    «Quispe» coinciden con ROSA ELENA QUISPE MAMANI (mucha gente usa un solo nombre)."""
+    escritos_n, escritos_a = _palabras(nombres), _palabras(apellidos)
+    return (bool(escritos_n) and bool(escritos_a)
+            and escritos_n <= _palabras(persona["nombres"])
+            and escritos_a <= _palabras(persona["apellidos"]))
 
 
 def _persona(dni, datos):

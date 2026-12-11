@@ -14,6 +14,7 @@
     {{ campo(f.numero_documento) }}
     {{ f.enviar(class_='boton boton--ancho') }}
   </form>
+  <p class="ayuda-codigo"><a href="{{ url_for('reservas.olvide_codigo') }}">{{ t('¿Perdiste tu código? Te lo enviamos a tu correo o a tu WhatsApp') }}</a></p>
   <p class="ayuda-codigo">{{ t('¿Todavía no tienes código? Lo recibes al terminar tu reserva y también está en tu boleto.') }}
     <a href="{{ url_for('publico.salidas') }}">{{ t('Elegir una salida') }}</a></p>
 </section>

@@ -13,6 +13,7 @@
       boton.setAttribute("aria-expanded", si);
       boton.textContent = si ? boton.dataset.cerrar : texto;
       nav.classList.toggle("subnav--abierto", si);
+      nav.querySelectorAll("details").forEach((grupo) => { grupo.open = si; });
       raiz.classList.toggle("menu-abierto", si);
       if (si) enlaces[0].focus();
     };
@@ -34,8 +35,9 @@
     d.querySelectorAll(selector).forEach((el) => ojo.observe(el));
   };
 
-  // Títulos: cada palabra sube desde su renglón. El texto entero queda en aria-label.
-  d.querySelectorAll(".portada h1, .bloque > h2, .pista h2").forEach((h) => {
+  // Títulos de sección: cada palabra sube desde su renglón. El texto entero queda en
+  // aria-label. El de la portada no: así se ve completo apenas se abre la página.
+  d.querySelectorAll(".bloque > h2, .pista h2").forEach((h) => {
     let i = 0;
     h.setAttribute("aria-label", h.textContent.replace(/\s+/g, " ").trim());
     [...h.childNodes].forEach((nodo) => {
@@ -97,12 +99,11 @@
   if (!matchMedia("(pointer: fine)").matches) return;
   raiz.classList.add("con-mouse");
 
-  // Cursor propio con retraso suave (lerp); sobre data-cursor crece y dice la palabra
-  const cursor = d.createElement("div"), etiqueta = d.createElement("span");
+  // Cursor propio con retraso suave (lerp): un aro que crece sobre data-cursor (lo que se abre).
+  // No lleva texto ni relleno, para no tapar lo que hay debajo.
+  const cursor = d.createElement("div");
   cursor.className = "cursor cursor--oculto";
   cursor.setAttribute("aria-hidden", "true");
-  etiqueta.className = "cursor__texto";
-  cursor.append(etiqueta);
   d.body.append(cursor);
   let mx = -99, my = -99, cx = mx, cy = my, ex = 0, ey = 0;
   addEventListener("pointermove", (e) => {
@@ -112,7 +113,6 @@
   raiz.addEventListener("mouseleave", () => cursor.classList.add("cursor--oculto"));
   d.addEventListener("pointerover", (e) => {
     const zona = e.target.closest("[data-cursor]");
-    etiqueta.textContent = zona ? zona.dataset.cursor : "";
     cursor.classList.toggle("cursor--grande", !!zona);
     cursor.classList.toggle("cursor--enlace", !zona && !!e.target.closest("a, button, select, label"));
   });

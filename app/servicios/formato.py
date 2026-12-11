@@ -17,6 +17,21 @@ DIAS_LARGOS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", 
 MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic")
 MESES_LARGOS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
                 "setiembre", "octubre", "noviembre", "diciembre")
+# v2.21: francés y portugués (observación de un compañero)
+NOMBRES_FECHA = {
+    "fr": (("lun", "mar", "mer", "jeu", "ven", "sam", "dim"),
+           ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"),
+           ("janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov",
+            "déc"),
+           ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
+            "octobre", "novembre", "décembre")),
+    "pt": (("seg", "ter", "qua", "qui", "sex", "sáb", "dom"),
+           ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira",
+            "sábado", "domingo"),
+           ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"),
+           ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
+            "setembro", "outubro", "novembro", "dezembro")),
+}
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 LONG_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -29,8 +44,11 @@ ESTADOS_PUBLICOS = {
     "llena": "Llena",
     "suspendida": "Suspendida",
     "zarpo": "Zarpó",
+    "finalizada": "Finalizada",          # v2.21: ya volvió a Puno (antes seguía diciendo «Zarpó»)
     "cancelada": "Cancelada",
 }
+# v2.21: estados en los que la salida ya no recibe reservas por el tiempo: no se muestran cupos
+YA_SALIO = ("zarpo", "finalizada")
 
 ESTADOS_RESERVA = {
     "pendiente_pago": "Pendiente de pago",
@@ -43,9 +61,11 @@ ESTADOS_RESERVA = {
 }
 METODOS_PAGO = {"yape": "Yape", "plin": "Plin", "muelle": "En el muelle",
                 "efectivo_muelle": "Efectivo en el muelle", "transferencia": "Transferencia",
-                "pos": "Tarjeta (POS)"}
+                "pos": "Tarjeta (POS)", "paypal": "Tarjeta o PayPal"}
 ESTADOS_PAGO = {"reportado": "Por verificar", "verificado": "Verificado", "rechazado": "Rechazado"}
 
+# v2.21: el tipo de documento como lo lee el turista (la base guarda el código)
+TIPOS_DOCUMENTO = {"DNI": "DNI", "CE": "CE", "PASAPORTE": "Pasaporte", "CEDULA": "Cédula"}
 NIVELES_ALERTA = {"verde": "Verde", "amarillo": "Amarilla", "naranja": "Naranja", "rojo": "Roja"}
 TIPOS_ALERTA = {"oleaje": "Oleaje", "tormenta": "Tormenta", "helada": "Helada",
                 "neblina": "Neblina", "granizo": "Granizo", "otro": "Aviso"}
@@ -72,6 +92,7 @@ ACCIONES_BITACORA = {
     "cambio_estado": "Cambio de estado",
     "pago_reportado": "Pago reportado",
     "cobro_muelle": "Cobro en el muelle",
+    "pago_en_linea": "Pago en línea (tarjeta o PayPal), verificado por la pasarela",   # v2.21
     "abordaje": "Abordaje",
     "asignacion": "Familia asignada",
     "reasignacion": "Familia reasignada",
@@ -80,6 +101,8 @@ ACCIONES_BITACORA = {
     "reprogramacion": "Reprogramación",
     "devolucion_solicitada": "Devolución pedida",
     "reserva_por_correo": "El titular pidió su reserva por correo",
+    "reserva_por_whatsapp": "El titular pidió su reserva por WhatsApp",          # v2.21
+    "codigos_recuperados": "Se enviaron códigos perdidos al titular",             # v2.21
     "devolucion_atendida": "Devolución atendida",
     "mensaje_contacto": "Mensaje de contacto recibido",
     "reclamacion": "Hoja de reclamación registrada",
@@ -110,13 +133,19 @@ def _ingles():
     return textos.idioma() == "en"
 
 
+def _nombres():
+    """(días, días largos, meses, meses largos) del idioma de la página: es, fr o pt."""
+    return NOMBRES_FECHA.get(textos.idioma(), (DIAS, DIAS_LARGOS, MESES, MESES_LARGOS))
+
+
 def fecha_corta(valor):
-    """lun 19 oct (en inglés: Mon Oct 19)"""
+    """lun 19 oct (en inglés: Mon Oct 19; en francés: lun 19 oct; en portugués: seg 19 out)"""
     if valor is None:
         return ""
     if _ingles():
         return f"{DAYS[valor.weekday()]} {MONTHS[valor.month - 1]} {valor.day}"
-    return f"{DIAS[valor.weekday()]} {valor.day} {MESES[valor.month - 1]}"
+    dias, _, meses, _ = _nombres()
+    return f"{dias[valor.weekday()]} {valor.day} {meses[valor.month - 1]}"
 
 
 def hora(valor):
@@ -130,14 +159,19 @@ def fecha_larga(valor):
         return ""
     if _ingles():
         return f"{LONG_DAYS[valor.weekday()]}, {LONG_MONTHS[valor.month - 1]} {valor.day}"
-    return f"{DIAS_LARGOS[valor.weekday()]} {valor.day} de {MESES_LARGOS[valor.month - 1]}"
+    _, dias, _, meses = _nombres()
+    if textos.idioma() == "fr":                       # mardi 20 octobre
+        return f"{dias[valor.weekday()]} {valor.day} {meses[valor.month - 1]}"
+    if textos.idioma() == "pt":                       # terça-feira, 20 de outubro
+        return f"{dias[valor.weekday()]}, {valor.day} de {meses[valor.month - 1]}"
+    return f"{dias[valor.weekday()]} {valor.day} de {meses[valor.month - 1]}"
 
 
 def mes_y_anio(valor):
     """oct 2026 (en inglés: Oct 2026)"""
     if valor is None:
         return ""
-    return f"{(MONTHS if _ingles() else MESES)[valor.month - 1]} {valor.year}"
+    return f"{(MONTHS if _ingles() else _nombres()[2])[valor.month - 1]} {valor.year}"
 
 
 def inicial_mayuscula(texto):
@@ -153,7 +187,8 @@ def duracion(horas):
     minutos = round(float(horas) * 60)
     if minutos >= 24 * 60:
         dias = -(-minutos // (24 * 60))
-        return f"{dias} days" if _ingles() else f"{dias} días"
+        palabra = {"en": "days", "fr": "jours", "pt": "dias"}.get(textos.idioma(), "días")
+        return f"{dias} {palabra}"
     h, m = divmod(minutos, 60)
     return f"{h} h" + (f" {m} min" if m else "")
 
@@ -163,6 +198,27 @@ def servicios(valor):
     if not valor:
         return []
     return [t(SERVICIOS.get(s, s)) for s in str(valor).split(",") if s]
+
+
+def lengua(comunidad):
+    """v2.21 (observación de una compañera): el idioma de la comunidad y, si su pueblo es otro,
+    los dos: «Uro (habla aimara)»; si no, «Quechua» o «Aimara», como antes."""
+    idioma = t(IDIOMAS.get(comunidad.get("idioma_originario"), comunidad.get("idioma_originario")))
+    if comunidad.get("pueblo"):
+        return t("{pueblo} (habla {idioma})", pueblo=t(comunidad["pueblo"]), idioma=idioma.lower())
+    return idioma
+
+
+def precio(valor):
+    """v2.21: el precio de un pasajero; 0 es «Gratis» (el menor de 3 años), no «S/ 0,00»."""
+    if valor is not None and Decimal(valor) == 0:
+        return t("Gratis")
+    return soles(valor)
+
+
+def lineas(texto):
+    """v2.21: 'Lancha\nGuía' → ['Lancha', 'Guía'] (qué incluye una ruta), cada una traducida."""
+    return [t(linea.strip()) for linea in (texto or "").splitlines() if linea.strip()]
 
 
 def fecha_hora(valor):
@@ -246,6 +302,7 @@ def registrar(app):
         fecha_corta=fecha_corta, fecha_larga=fecha_larga, hora=hora, fecha_hora=fecha_hora,
         mes_y_anio=mes_y_anio, inicial_mayuscula=inicial_mayuscula,
         soles=soles, porcentaje=porcentaje, numero=numero, dolares=dolares, duracion=duracion,
+        precio=precio, lengua=lengua, lineas=lineas,
         servicios=servicios,
         detalle_bitacora=detalle_bitacora,
         categoria_producto=lambda v: t(CATEGORIAS_PRODUCTO.get(v, v)),     # v2.9
@@ -258,6 +315,7 @@ def registrar(app):
         senal=lambda v: t(SENALES.get(v, v)),
         estado_reserva=estado_reserva,
         metodo_pago=lambda v: t(METODOS_PAGO.get(v, v)),
+        tipo_documento=lambda v: t(TIPOS_DOCUMENTO.get(v, v)),
         estado_pago=lambda v: t(ESTADOS_PAGO.get(v, v)),
         pais=paises.nombre,
         oculta_nombre=privacidad.nombre, oculta_documento=privacidad.documento,

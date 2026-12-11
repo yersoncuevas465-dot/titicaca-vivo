@@ -7,6 +7,7 @@ from app.modelos import ROLES_CATALOGO, ErrorValidacion, catalogo, exigir_rol
 from app.modelos import validacion as v
 
 CENTIMO = Decimal("0.01")
+GRATIS = "infante"            # v2.21: el menor de 3 años viaja gratis (precio 0), con un adulto
 
 
 def calcular_precio(precio_base, recargo_porcentaje):
@@ -98,7 +99,8 @@ def guardar(actor, tarifa_id, datos, ip=None):
     e = {}
     ruta_id = v.entero(datos, "ruta_id", e, 1, 4294967295)
     tipo_id = v.entero(datos, "tipo_pasajero_id", e, 1, 4294967295)
-    precio = v.decimal(datos, "precio_base", e, "0.01", "999999.99")
+    # v2.21: 0 (gratis) solo para el menor de 3 años; se revisa abajo, con su código
+    precio = v.decimal(datos, "precio_base", e, "0.00", "999999.99")
     desde = v.fecha(datos, "vigente_desde", e)
     hasta = v.fecha(datos, "vigente_hasta", e, obligatorio=False)
     if desde and hasta and hasta < desde:
@@ -110,7 +112,7 @@ def guardar(actor, tarifa_id, datos, ip=None):
         cur.execute(
             """
             SELECT (SELECT COUNT(*) FROM ruta WHERE id = %s) AS ruta,
-                   (SELECT COUNT(*) FROM tipo_pasajero WHERE id = %s) AS tipo
+                   (SELECT codigo FROM tipo_pasajero WHERE id = %s) AS tipo
             """,
             (ruta_id, tipo_id),
         )
@@ -119,6 +121,9 @@ def guardar(actor, tarifa_id, datos, ip=None):
             e["ruta_id"] = "Elige una ruta."
         if not existen["tipo"]:
             e["tipo_pasajero_id"] = "Elige un tipo de pasajero."
+        elif precio == 0 and existen["tipo"] != GRATIS:
+            e["precio_base"] = ("Solo el menor de 3 años viaja gratis: escribe un precio mayor "
+                                "que 0.")
         if e:
             raise ErrorValidacion(e)
         valores = (ruta_id, tipo_id, precio, desde, hasta)

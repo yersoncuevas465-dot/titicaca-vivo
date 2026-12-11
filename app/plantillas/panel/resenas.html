@@ -23,7 +23,7 @@
       <p><span class="estrellas" aria-label="{{ r.puntuacion }} de 5 estrellas">{{ '★' * r.puntuacion }}{{ '☆' * (5 - r.puntuacion) }}</span>
         <span class="insignia">{{ r.estado | capitalize }}</span>
         <span class="texto-suave">· {{ r.codigo }} · {{ r.ruta_nombre }} · {{ r.fecha_hora_zarpe | fecha_corta }} · {{ r.nacionalidad | pais }}
-          · {{ 'inglés' if r.idioma == 'en' else 'español' }}</span></p>
+          · {{ idioma_en_espanol(r.idioma) }}</span></p>
       {% if r.comentario %}<p lang="{{ r.idioma }}">{{ r.comentario }}</p>{% endif %}
       {% if r.moderada_por %}<p class="texto-suave">Moderada por {{ r.moderada_por }}</p>{% endif %}
       {% if puede and r.estado == 'pendiente' %}

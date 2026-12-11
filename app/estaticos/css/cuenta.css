@@ -19,3 +19,25 @@
 /* Borrar la cuenta: el botón en rojo de error (contraste AA sobre blanco, D-27) */
 .boton--peligro { background: var(--error); border-color: var(--error); }
 .boton--peligro:hover { background: var(--error-hover); border-color: var(--error-hover); }
+
+/* Las pantallas de entrar y crear cuenta (v2.21: antes en estilos.css). */
+.acceso { display: grid; gap: 1.25rem; max-width: 60rem; margin: 0.5rem auto 1rem; }
+.acceso__tarjeta { margin: 0; }
+.acceso__tarjeta h1 { text-align: center; }
+.acceso__paso {
+  text-align: center; margin: 0 0 0.25rem; font-size: 0.85rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--naranja);
+}
+.acceso__intro { text-align: center; }
+.acceso__olvido { margin: -0.25rem 0 0.25rem; text-align: right; }
+.acceso__olvido a { font-weight: 700; display: inline-flex; min-height: 3rem; align-items: center; }
+.acceso__nota { margin: 1rem 0 0; font-size: 0.88rem; color: var(--suave); text-align: center; }
+.acceso__demo { margin-top: 1rem; font-size: 0.92rem; }
+.acceso__otras { border-top: 1px solid var(--arena); margin-top: 1.25rem; padding-top: 0.9rem; font-size: 0.95rem; }
+.acceso__otras h2 { font-size: 1.05rem; }
+.acceso__otras ul { margin: 0.25rem 0 0.75rem; padding-left: 1.2rem; }
+.acceso__marca { display: none; }
+.acceso__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.acceso__logo { width: 13rem; height: auto; margin-bottom: auto; }
+.acceso__titulo { color: var(--crema); font-size: 1.6rem; margin: 1.5rem 0 0.5rem; }
+.acceso__puntos { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; }

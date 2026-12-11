@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block titulo %}{{ t('Galería del lago') }}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="{{ estatico('css/galeria.css') }}">{% endblock %}
 
 {% block contenido %}
 <h1>{{ t('Galería del lago') }}</h1>
@@ -23,12 +24,12 @@
     <li class="galeria__item">
       <a class="galeria__enlace" href="{{ url_for('publico.detalle_comunidad', slug=c.slug) }}"
          data-foto="{{ foto }}" data-alt="{{ t('Vista de {nombre}', nombre=c.nombre) }}"
-         data-nombre="{{ c.nombre }}" data-texto="{{ c.descripcion or '' }}" data-credito="{{ c.foto_credito or '' }}">
+         data-nombre="{{ c.nombre }}" data-texto="{{ t(c.descripcion) if c.descripcion else '' }}" data-credito="{{ c.foto_credito or '' }}">
         <img src="{{ foto }}" alt="{{ t('Vista de {nombre}', nombre=c.nombre) }}" width="640" height="400"
              loading="{{ 'eager' if loop.first else 'lazy' }}" decoding="async">
         <span class="galeria__leyenda">
           <span class="galeria__nombre">{{ c.nombre }}</span>
-          <span class="galeria__idioma">{{ c.idioma_originario | idioma }}</span>
+          <span class="galeria__idioma">{{ c | lengua }}</span>
           {% if c.foto_credito %}<span class="galeria__credito">{{ c.foto_credito }}</span>{% endif %}
         </span>
       </a>

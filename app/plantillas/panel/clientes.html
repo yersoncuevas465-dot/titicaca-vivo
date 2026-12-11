@@ -29,7 +29,7 @@
         <tr>
           <td>{{ c.nombres }} {{ c.apellidos }}<br><span class="texto-suave">Creada el {{ c.creado_en | fecha_corta }}</span></td>
           <td>{{ c.correo }}{% if c.telefono %}<br><span class="texto-suave">{{ c.telefono }}</span>{% endif %}</td>
-          <td>{{ c.nacionalidad | pais if c.nacionalidad else '—' }} · {{ 'inglés' if c.idioma == 'en' else 'español' }}</td>
+          <td>{{ c.nacionalidad | pais if c.nacionalidad else '—' }} · {{ idioma_en_espanol(c.idioma) }}</td>
           <td>{% if c.correo_confirmado_en %}<span class="insignia insignia--verde">Confirmado</span>{% else %}<span class="insignia insignia--amarillo">Sin confirmar</span>{% endif %}</td>
           <td>{{ c.reservas }}</td>
           <td>{% if c.activo %}<span class="insignia insignia--verde">Activa</span>{% else %}<span class="insignia insignia--rojo">Desactivada</span>{% endif %}</td>

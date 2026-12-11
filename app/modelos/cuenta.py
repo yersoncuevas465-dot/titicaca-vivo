@@ -28,7 +28,7 @@ from app.servicios import correo
 
 LARGO_MINIMO = 10
 MAX_BYTES_BCRYPT = 72          # bcrypt 5 da error con contraseñas más largas
-PATRON_CORREO = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+PATRON_CORREO = v.PATRON_CORREO                        # v2.21: la regla estricta, una sola
 PATRON_CODIGO = re.compile(r"^\d{6}$")
 CODIGO_INCORRECTO = "El código no es correcto."
 # Lo que «Mi cuenta» muestra como «tus últimos movimientos»

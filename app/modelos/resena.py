@@ -11,6 +11,7 @@ from app.modelos import (
     bitacora,
     exigir_rol,
 )
+from app.servicios import textos
 
 DECISIONES = ("publicada", "rechazada")
 LARGO_COMENTARIO = 1000
@@ -81,7 +82,7 @@ def crear(codigo, puntuacion, comentario, idioma="es", ip=None):
                 INSERT INTO resena (reserva_id, puntuacion, comentario, idioma, estado)
                 VALUES (%s, %s, %s, %s, 'pendiente')
                 """,
-                (fila["id"], puntuacion, comentario, "en" if idioma == "en" else "es"),
+                (fila["id"], puntuacion, comentario, idioma if idioma in textos.IDIOMAS else "es"),
             )
         except pymysql.err.IntegrityError as error:
             if error.args[0] == ERROR_DUPLICADO:          # UNIQUE: una reseña por reserva
