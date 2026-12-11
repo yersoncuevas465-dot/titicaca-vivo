@@ -4,7 +4,10 @@ v2.11: portada a lo ancho y movimiento al bajar, solo con CSS.
 v2.12 (estilo de estudio): la portada es una escena del lago en capas (SVG: Cordillera Real,
 Inti, olas y una balsa de totora) que reacciona al mouse y cambia de luz al bajar; cursor propio,
 botones magnéticos, titulares que suben, menú a pantalla completa en el celular, comunidades en
-lista grande con su foto flotante, cortina entre páginas y una pista horizontal con las paradas.
+lista grande con su foto flotante y una pista horizontal con las paradas.
+v2.21 (observaciones de los compañeros): el cambio de página es un fundido suave en todas las
+páginas (antes, un telón), el cursor es un aro que no tapa nada, la portada muestra el título
+entero y el buscador apenas se abre, y el menú deja a la vista lo principal y el resto en «Más».
 Todo en js/animaciones.js y css/animaciones.css, solo en las páginas públicas, quieto con
 «reducir movimiento» y sin cursor ni imán en pantallas táctiles. La escena reemplaza a la foto:
 así la portada sigue bajo los 100 KB.
@@ -32,7 +35,11 @@ def test_fr02_el_movimiento_respeta_reducir_movimiento_y_navegadores_sin_soporte
     antes, movimiento = css.split("@media (prefers-reduced-motion:no-preference)", 1)
     assert "animation" not in antes and "transition" not in antes   # fuera de ese bloque, quieto
     assert "@supports (animation-timeline:view())" in movimiento     # al bajar: solo donde existe
-    assert "@view-transition" in movimiento                          # la cortina entre páginas
+    # v2.21: el cambio de página suave vale para todas (estilos.css) y respeta «reducir movimiento»
+    todo = cliente.get("/estaticos/css/estilos.css").get_data(True)
+    antes, suave = todo.split("@view-transition{navigation:auto}", 1)
+    assert antes.rstrip().endswith("@media (prefers-reduced-motion:no-preference){")
+    assert "view-transition-name:cabecera" in suave and "cortina" not in todo
 
 
 def test_fr03_solo_las_paginas_publicas_cargan_el_movimiento(cliente, salida_prueba):
@@ -59,12 +66,28 @@ def test_fr05_el_menu_del_celular_es_accesible_y_sin_javascript_queda_como_antes
     assert 'id="menu-publico"' in html
 
 
-def test_fr06_una_palabra_del_titulo_va_en_una_pildora_y_las_comunidades_en_lista_grande(cliente):
+def test_fr06_la_portada_muestra_el_titulo_entero_y_el_buscador_y_el_cursor_no_tapa(cliente):
+    """Observaciones de los compañeros (2/12): el título se veía cortado, no se sabía por dónde
+    empezar y el cursor tapaba las tarjetas con la palabra «Zarpar»."""
     html = cliente.get("/").get_data(True)
-    titulo = html.split('id="titulo-portada">', 1)[1].split("</h1>", 1)[0]
-    assert titulo.startswith("Vive el lago <span class=\"pildora\"")
-    assert 'alt=""' in titulo and titulo.endswith("con las comunidades que lo habitan")
-    assert html.count('class="comunidad-fila"') == 6 and html.count('data-cursor="Explorar"') == 6
+    portada = html.split('class="portada ', 1)[1].split("</section>", 1)[0]
+    assert '<h1 id="titulo-portada">Vive el lago con las comunidades que lo habitan</h1>' in portada
+    assert 'class="tarjeta buscador"' in portada and 'id="buscar-fecha"' in portada
+    assert html.count('class="comunidad-fila"') == 6 and html.count('data-cursor="') == 0
+    js = cliente.get("/estaticos/js/animaciones.js").get_data(True)
+    css = cliente.get("/estaticos/css/animaciones.css").get_data(True)
+    assert "cursor__texto" not in js + css and "pildora" not in css
+    assert '".bloque > h2, .pista h2"' in js               # el título de la portada no se parte
+
+
+def test_fr08_el_menu_deja_lo_principal_a_la_vista_y_lo_demas_en_mas(cliente):
+    html = cliente.get("/").get_data(True)
+    fila = html.split('class="contenedor subnav__fila">', 1)[1].split("</nav>", 1)[0]
+    a_la_vista, en_mas = fila.split('<details class="subnav__mas">', 1)
+    assert [t in a_la_vista for t in (">Salidas<", ">Comunidades<", ">Productos<", ">Alertas<",
+                                      ">Mi reserva<")] == [True] * 5
+    assert a_la_vista.count("<a ") == 5 and en_mas.count("<a ") == 5
+    assert "Más: Experiencias" in cliente.get("/experiencias").get_data(True)
 
 
 def test_fr07_el_javascript_respeta_reducir_movimiento_y_las_pantallas_tactiles(cliente):

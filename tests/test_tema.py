@@ -82,7 +82,10 @@ def test_te03_las_ilustraciones_y_el_boleto_se_ven_igual_en_los_dos_modos():
     # título de las paradas se veían oscuros sobre oscuro cuando se fijaba todo .mapa o .pista.
     assert not {".mapa", ".pista"} & fijas
     # El boleto es papel claro: pone su propia letra, si no heredaría la clara del modo oscuro.
-    boleto = CSS[CSS.index(".boleto {"):]
+    # (v2.21: su regla vive en boleto.css, que solo carga la página del boleto)
+    hoja = (Path(__file__).resolve().parent.parent / "app" / "estaticos" / "css" / "boleto.css")
+    boleto = hoja.read_text(encoding="utf-8")
+    boleto = boleto[boleto.index(".boleto {"):]
     boleto = boleto[:boleto.index("}")]
     assert "background: var(--superficie)" in boleto and "color: var(--tinta)" in boleto
 
@@ -131,11 +134,13 @@ def test_te08_dos_errores_de_contraste_que_ya_estaban(cliente):
     assert ".bloque--oscuro a:not(.boton){color:#FFD9B8}" in animaciones
     # 2. El crédito de la foto de cada ruta (portada) va en letra blanca sobre la foto, pero una
     #    regla del movimiento le ponía fondo crema: blanco sobre crema, no se leía.
-    assert ".foto--tarjeta :where(.foto__credito){" in animaciones
-    assert ".foto--tarjeta .foto__credito{" not in animaciones
-    credito = CSS[CSS.index(".ruta-tarjeta .foto__credito {"):]
+    #    v2.21 (observación de dos compañeros): el crédito va sobre la foto en TODAS las tarjetas,
+    #    en una sola línea, y el movimiento ya no le cambia el fondo.
+    assert ".foto__credito" not in animaciones
+    credito = CSS[CSS.index(":is(.ruta-tarjeta, .comunidad-tarjeta, .experiencia, .producto) .foto__credito {"):]
     credito = credito[:credito.index("}")]
     assert "position: absolute" in credito and "color: #fff" in credito and "linear-gradient" in credito
+    assert "white-space: nowrap" in credito and "text-overflow: ellipsis" in credito
 
 
 def test_te09_el_css_baja_sin_los_espacios_que_no_cambian_nada(cliente):
@@ -150,4 +155,6 @@ def test_te09_el_css_baja_sin_los_espacios_que_no_cambian_nada(cliente):
         b'@media (min-width:48em){.d{content:"a: b; c"}}')
     servido = cliente.get("/estaticos/css/estilos.css").get_data()
     assert b"\n" not in servido and b"/*" not in servido
-    assert b".foto--tarjeta :where(" in cliente.get("/estaticos/css/animaciones.css").get_data()
+    for hoja in ("animaciones", "galeria", "boleto", "contacto", "cuenta", "panel"):     # v2.21
+        servido = cliente.get(f"/estaticos/css/{hoja}.css").get_data()
+        assert b"\n" not in servido and b"/*" not in servido, hoja

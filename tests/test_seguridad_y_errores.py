@@ -34,6 +34,10 @@ def test_las_plantillas_no_usan_estilos_ni_scripts_en_linea(cliente):
         compartir = re.findall(r'<meta property="og:image" content="([^"]+)">', html)
         assert all(d.startswith("http://localhost/estaticos/") for d in compartir), url
         sin_meta = re.sub(r'<meta property="og:image" content="[^"]+">', "", html)
+        # v2.21: los enlaces que llevan al aviso oficial de una alerta (SENAMHI, la Capitanía) son
+        # para que el turista navegue allá, no recursos que la página baje: esos sí valen.
+        oficiales = r'<a href="https://www\.(senamhi\.gob\.pe|dicapi\.mil\.pe)/[^"]*" rel="noopener noreferrer">'
+        sin_meta = re.sub(oficiales, "", sin_meta)
         assert "http://" not in sin_meta and "https://" not in sin_meta, url
 
 

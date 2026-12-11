@@ -119,8 +119,41 @@ def test_vista_disponibilidad_cuenta_solo_lo_que_ocupa_lugar(cur):
     assert vista[8]["libres"] == 3            # 15 de 18
     assert vista[9]["estado_publico"] == "suspendida"
     assert vista[5]["estado_publico"] == "cancelada"
-    assert vista[2]["estado_publico"] == "zarpo"
+    # v2.21 (observación de un compañero): la que ya volvió a Puno dice «Finalizada», no «Zarpó»
+    assert vista[2]["estado_publico"] == "finalizada"
     assert all(f["libres"] >= 0 for f in vista.values())
+
+
+def test_v221_la_vista_distingue_en_el_lago_finalizada_y_suspendida(cur):
+    """Zarpó (ya salió y no vuelve), Finalizada (ya volvió) y Suspendida aunque su hora pase."""
+    # Una salida cuya lancha y cuyo capitán están libres alrededor de ahora (así los triggers de
+    # cruce de horario no frenan el cambio de hora)
+    cur.execute(
+        """
+        SELECT s.id FROM salida s
+        WHERE s.estado = 'programada'
+          AND NOT EXISTS (SELECT 1 FROM salida o
+                          WHERE o.id <> s.id AND o.estado <> 'cancelada'
+                            AND (o.embarcacion_id = s.embarcacion_id OR o.capitan_id = s.capitan_id)
+                            AND o.fecha_hora_zarpe < NOW() + INTERVAL 3 HOUR
+                            AND o.fecha_hora_retorno > NOW() - INTERVAL 6 HOUR)
+        ORDER BY s.id DESC LIMIT 1
+        """
+    )
+    salida_id = cur.fetchone()["id"]
+    estado = "SELECT estado_publico AS e FROM v_disponibilidad_salida WHERE salida_id = %s"
+    cur.execute("UPDATE salida SET fecha_hora_zarpe = NOW() - INTERVAL 1 HOUR, "
+                "fecha_hora_retorno = NOW() + INTERVAL 2 HOUR WHERE id = %s", (salida_id,))
+    cur.execute(estado, (salida_id,))
+    assert cur.fetchone()["e"] == "zarpo"
+    cur.execute("UPDATE salida SET fecha_hora_zarpe = NOW() - INTERVAL 5 HOUR, "
+                "fecha_hora_retorno = NOW() - INTERVAL 1 HOUR WHERE id = %s", (salida_id,))
+    cur.execute(estado, (salida_id,))
+    assert cur.fetchone()["e"] == "finalizada"
+    cur.execute("UPDATE salida SET estado = 'suspendida', motivo_estado = 'Oleaje fuerte' "
+                "WHERE id = %s", (salida_id,))
+    cur.execute(estado, (salida_id,))
+    assert cur.fetchone()["e"] == "suspendida"
 
 
 def test_vista_ingresos_familia_solo_suma_lo_cumplido(cur):

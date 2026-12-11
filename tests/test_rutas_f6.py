@@ -182,7 +182,9 @@ def test_cambiar_a_ingles_y_volver(cliente):
 
 def test_el_idioma_solo_vuelve_a_paginas_internas(cliente):
     assert cliente.get("/idioma/en?volver=https://otro.example").headers["Location"] == "/"
-    assert cliente.get("/idioma/fr").status_code == 404
+    # v2.21: el francés y el portugués existen; un código que no está en la lista, no
+    assert cliente.get("/idioma/fr").status_code == 302
+    assert cliente.get("/idioma/de").status_code == 404
 
 
 def test_el_panel_queda_en_espanol(cliente):
@@ -205,7 +207,7 @@ def test_formulario_y_errores_del_modelo_en_ingles(cliente, salida_prueba):
         "titular_numero_documento": "123", "titular_nacionalidad": "PE", "telefono": "987654321",
         "titular_viaja": "y", "titular_tipo_pasajero_id": "1", "metodo_pago": "muelle"})
     assert respuesta.status_code == 422
-    assert "A DNI has 8 digits." in respuesta.get_data(True)          # mensaje del modelo traducido
+    assert "A Peruvian DNI has 8 digits." in respuesta.get_data(True)  # mensaje del modelo traducido
 
 
 def test_pagina_de_error_en_ingles(cliente):

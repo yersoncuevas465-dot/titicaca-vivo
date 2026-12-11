@@ -73,9 +73,12 @@ def pronostico_de_ejemplo(dia, rafagas=25):
                       "sunset": [f"{dia}T17:58"]}}
 
 
-def pedir_dni(cliente, numero, salida_id=10):
+def pedir_dni(cliente, numero, salida_id=10, nombres="Rosa", apellidos="Quispe"):
+    """v2.21: se manda el DNI con el nombre que escribió la persona; la respuesta solo dice si
+    coinciden (antes devolvía los nombres de cualquier DNI)."""
     csrf = token_csrf(cliente.get(f"/salidas/{salida_id}/reservar"))
-    return cliente.post("/api/dni", data={"dni": numero, "csrf_token": csrf})
+    return cliente.post("/api/dni", data={"dni": numero, "nombres": nombres, "apellidos": apellidos,
+                                          "csrf_token": csrf})
 
 
 # --- Sin APIs (las pruebas, o sin internet) no sale nada --------------------------------------
@@ -147,7 +150,7 @@ def test_una_api_caida_no_se_vuelve_a_pedir_en_cada_pagina(app, apis):
     assert sum("tipo-cambio" in u for u in apis.pedidas) == 1      # la falla también se guarda
 
 
-# --- RENIEC: el DNI completa nombres y apellidos ---------------------------------------------
+# --- RENIEC: ¿el nombre escrito es el de ese DNI? (v2.21: nunca devuelve un nombre) ----------
 
 def test_nombre_propio_como_en_el_documento():
     assert reniec.nombre_propio("MARÍA DEL CARMEN") == "María del Carmen"
@@ -158,21 +161,39 @@ def test_nombre_propio_como_en_el_documento():
 def test_el_formulario_pide_primero_el_documento_y_trae_la_consulta(app, apis):
     html = app.test_client().get("/salidas/10/reservar").get_data(True)
     assert 'data-dni-url="/api/dni"' in html and re.search(r'src="/estaticos/js/dni\.js\?v=[^"]+" defer', html)
-    assert "Con DNI peruano, escribe primero el número" in html
+    assert "Con DNI peruano comprobamos con RENIEC que el nombre sea el del DNI" in html
+    assert "data-dni-coincide=" in html and "data-dni-listo" not in html
     assert html.index('id="titular_numero_documento"') < html.index('id="titular_nombres"')
     plantilla = html[html.index('id="plantilla-acompanante"'):]
     assert plantilla.index("numero_documento") < plantilla.index("-nombres")
     assert problemas(html) == []
 
 
-def test_el_dni_devuelve_nombres_y_apellidos(app, cliente, apis):
+def test_el_dni_solo_dice_si_el_nombre_coincide_y_nunca_devuelve_un_nombre(app, cliente, apis):
+    """Observación de un compañero (2/12): al escribir un DNI cualquiera se veían los nombres de
+    esa persona. Ahora la respuesta es solo «coincide» o «no coincide»."""
     apis.respuestas[f"/api/query/{DNI}"] = PERSONA_FICTICIA
-    respuesta = pedir_dni(cliente, " 12.345.678 ")
+    respuesta = pedir_dni(cliente, " 12.345.678 ", nombres="rosa", apellidos="Quispe De La Cruz")
     assert respuesta.status_code == 200
-    assert respuesta.get_json() == {"ok": True, "nombres": "Rosa Elena", "apellidos": "Quispe de la Cruz"}
+    assert respuesta.get_json() == {"ok": True, "coincide": True}
     assert respuesta.headers["Cache-Control"] == "no-store"
-    assert pedir_dni(cliente, DNI).status_code == 200
-    assert sum("/api/query/" in u for u in apis.pedidas) == 1        # la segunda vez, de la caché
+    # Un solo nombre y un solo apellido también coinciden (mucha gente usa uno); otro nombre, no
+    assert pedir_dni(cliente, DNI, nombres="Elena", apellidos="Quispe").get_json()["coincide"] is True
+    otro = pedir_dni(cliente, DNI, nombres="María", apellidos="Quispe")
+    assert otro.get_json() == {"ok": True, "coincide": False}
+    assert "ROSA" not in otro.get_data(True).upper()                 # nunca el nombre del DNI
+    assert sum("/api/query/" in u for u in apis.pedidas) == 1        # las demás, de la caché
+    # Sin el nombre escrito no hay nada que comparar (y no se consulta)
+    sin_nombre = pedir_dni(cliente, DNI, nombres="", apellidos="")
+    assert sin_nombre.status_code == 422 and "nombres" in sin_nombre.get_json()["error"]
+
+
+def test_reniec_coincide_sin_tildes_ni_mayusculas():
+    persona = {"nombres": "María José", "apellidos": "Núñez del Águila"}
+    assert reniec.coincide(persona, "MARIA", "nunez")
+    assert reniec.coincide(persona, "maría josé", "Núñez del Águila")
+    assert not reniec.coincide(persona, "Mario", "Núñez")
+    assert not reniec.coincide(persona, "", "Núñez")
 
 
 @pytest.mark.parametrize("respuesta_api, codigo, texto", [
@@ -208,7 +229,8 @@ def test_la_consulta_de_dni_tiene_limite_por_ip(app, cliente, apis):
     apis.respuestas["/api/query/"] = PERSONA_FICTICIA
     csrf = token_csrf(cliente.get("/salidas/10/reservar"))
     maximo = int(app.config["LIMITE_CONSULTAS_DNI"].split()[0])
-    codigos = [cliente.post("/api/dni", data={"dni": DNI, "csrf_token": csrf}).status_code
+    codigos = [cliente.post("/api/dni", data={"dni": DNI, "nombres": "Rosa", "apellidos": "Quispe",
+                                              "csrf_token": csrf}).status_code
                for _ in range(maximo + 1)]
     assert codigos[:maximo] == [200] * maximo and codigos[-1] == 429
 

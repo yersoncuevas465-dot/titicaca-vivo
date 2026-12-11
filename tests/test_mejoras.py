@@ -289,7 +289,8 @@ def test_las_tarjetas_de_rutas_no_agregan_consultas(cliente, monkeypatch):
 
     monkeypatch.setattr(pymysql.cursors.Cursor, "execute", contar)
     assert cliente.get("/").status_code == 200
-    assert contador["n"] <= 6                       # las 5 de antes (paradas, una vez) + productos
+    # las 5 de antes (paradas, una vez) + productos + v2.21: las salidas mientras dura la alerta
+    assert contador["n"] <= 7
 
 
 # --- Galería (v2.5) -----------------------------------------------------------------------------

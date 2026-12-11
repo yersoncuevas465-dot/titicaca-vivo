@@ -61,9 +61,10 @@ CASOS_CHECK = [
     ("token que no es hexadecimal",
      "INSERT INTO reserva (codigo, salida_id, turista_id, estado, metodo_pago_elegido, token_envio) "
      "VALUES ('TV-ZZZZ', 13, 1, 'confirmada', 'muelle', 'XYZ456789abcdef0123456789abcdef0')"),
-    ("pasajero con precio 0",
+    # v2.21: 0 vale (el menor de 3 años viaja gratis); un precio negativo, nunca
+    ("pasajero con precio negativo",
      "INSERT INTO reserva_pasajero (reserva_id, tipo_pasajero_id, nombres, apellidos, tipo_documento, "
-     "numero_documento, nacionalidad, precio_aplicado) VALUES (8, 1, 'A', 'B', 'DNI', '11112222', 'PE', 0)"),
+     "numero_documento, nacionalidad, precio_aplicado) VALUES (8, 1, 'A', 'B', 'DNI', '11112222', 'PE', -1)"),
     ("pago de 0 soles",
      "INSERT INTO pago (reserva_id, metodo, monto, numero_operacion) VALUES (19, 'yape', 0, '99990001')"),
     ("Yape sin número de operación",
@@ -74,8 +75,17 @@ CASOS_CHECK = [
     ("recargo de 101 %",
      "INSERT INTO temporada (nombre, fecha_inicio, fecha_fin, recargo_porcentaje) "
      "VALUES ('Prueba', '2030-02-01', '2030-02-10', 101)"),
-    ("tarifa de 0 soles",
-     "INSERT INTO tarifa (ruta_id, tipo_pasajero_id, precio_base, vigente_desde) VALUES (1, 1, 0, '2030-01-01')"),
+    ("tarifa negativa",
+     "INSERT INTO tarifa (ruta_id, tipo_pasajero_id, precio_base, vigente_desde) VALUES (1, 1, -5, '2030-01-01')"),
+    ("cédula de otro país con símbolos",
+     "INSERT INTO turista (nombres, apellidos, tipo_documento, numero_documento, nacionalidad, correo) "
+     "VALUES ('Ana', 'Ríos', 'CEDULA', '12-34', 'CO', 'ana@correo.example')"),
+    ("alerta con un enlace que no es https",
+     "INSERT INTO alerta_lago (tipo, nivel, titulo, fuente, enlace, vigente_desde, vigente_hasta, "
+     "registrada_por) VALUES ('oleaje', 'naranja', 'Prueba', 'SENAMHI', 'javascript:alert(1)', NOW(), "
+     "NOW() + INTERVAL 1 HOUR, 2)"),
+    ("producto con un WhatsApp mal escrito",
+     "UPDATE producto SET whatsapp = '12345' WHERE id = 1"),
     ("tarifa vigente hasta antes de su inicio",
      "INSERT INTO tarifa (ruta_id, tipo_pasajero_id, precio_base, vigente_desde, vigente_hasta) "
      "VALUES (1, 1, 10, '2030-01-10', '2030-01-01')"),

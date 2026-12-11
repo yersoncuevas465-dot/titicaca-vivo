@@ -156,13 +156,27 @@ def salida_prueba(app):
     """Crea salidas de prueba en la lancha 4 (sin otras salidas) y las borra al terminar.
 
     Uso: salida_id = salida_prueba(ruta_id=1, cupo=5, dias=20, hora=8)
+    Sin `dias`: a 20 días o más, el primer día que no cae en una temporada.
     """
     creadas = []
 
-    def crear(ruta_id=1, cupo=5, dias=20, hora=8, horas_duracion=3, estado="programada"):
+    def crear(ruta_id=1, cupo=5, dias=None, hora=8, horas_duracion=3, estado="programada"):
         conexion = bd.conectar(app.config)
         try:
             with conexion.cursor() as cursor:
+                if dias is None:
+                    # v2.21: a 20 días o más, en un día SIN temporada: el 10/12 los 20 días caían
+                    # en «Fiestas de fin de año» (+10 %) y las pruebas de precios fallaban por la
+                    # fecha, no por el código.
+                    dias = 20
+                    while True:
+                        cursor.execute(
+                            "SELECT COUNT(*) AS n FROM temporada "
+                            "WHERE CURDATE() + INTERVAL %s DAY BETWEEN fecha_inicio AND fecha_fin",
+                            (dias,))
+                        if not cursor.fetchone()["n"]:
+                            break
+                        dias += 1
                 cursor.execute(
                     """
                     INSERT INTO salida (ruta_id, embarcacion_id, capitan_id, fecha_hora_zarpe,

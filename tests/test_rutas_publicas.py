@@ -44,7 +44,8 @@ def test_salidas_de_manana_y_filtro_por_ruta(cliente):
 def test_salida_afectada_por_alerta_queda_marcada(cliente):
     manana = (hoy() + timedelta(days=1)).isoformat()
     html = cliente.get(f"/salidas?fecha={manana}").get_data(True)
-    assert html.count("Hay una alerta en el lago para este horario") == 1   # solo la salida 9
+    # v2.21 (observación de una compañera): la salida 9 ya está suspendida y dice por qué
+    assert html.count("Suspendida por oleaje") == 1                        # solo la salida 9
 
 
 def test_las_salidas_canceladas_no_se_listan(cliente):
@@ -86,8 +87,11 @@ def test_salida_inexistente_da_404(cliente):
 
 def test_comunidades_lista_y_mapa(cliente):
     html = cliente.get("/comunidades").get_data(True)
-    assert html.count('class="comunidad-tarjeta comunidad-tarjeta--fila"') == 6
+    # v2.21: tarjetas con la foto arriba y el título a la misma altura en todas
+    assert html.count('<li class="comunidad-tarjeta">') == 6
+    assert html.count('class="foto foto--tarjeta"') == 6
     assert 'class="mapa__svg"' in html
+    assert "Uro (habla aimara)" in html                      # observación de una compañera
 
 
 def test_ficha_de_comunidad_sin_datos_personales(cliente):

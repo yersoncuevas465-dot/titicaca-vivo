@@ -89,7 +89,7 @@ def test_regla_de_negocio_invalida_da_422_junto_al_campo(cliente, salida_prueba)
     respuesta = reservar(cliente, salida_id, documento="1234567")  # DNI de 7 dígitos (RN-09)
     html = respuesta.get_data(True)
     assert respuesta.status_code == 422
-    assert 'id="titular_numero_documento-error">El DNI tiene 8 dígitos.' in html
+    assert 'id="titular_numero_documento-error">El DNI peruano tiene 8 dígitos.' in html
 
 
 def test_sin_cupo_da_422_con_el_mensaje(cliente, salida_prueba):
