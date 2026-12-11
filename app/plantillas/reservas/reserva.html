@@ -102,7 +102,7 @@
     <h2 id="titulo-titular">{{ t('Titular') }}</h2>
     <dl class="datos">
       <div><dt>{{ t('Nombre') }}</dt><dd>{% if acceso %}{{ r.nombres }} {{ r.apellidos }}{% else %}{{ r.nombres | oculta_nombre }} {{ r.apellidos | oculta_nombre }}{% endif %}</dd></div>
-      <div><dt>{{ r.tipo_documento }}</dt><dd>{% if acceso %}{{ r.numero_documento }}{% else %}{{ r.numero_documento | oculta_documento }}{% endif %}</dd></div>
+      <div><dt>{{ r.tipo_documento | tipo_documento }}</dt><dd>{% if acceso %}{{ r.numero_documento }}{% else %}{{ r.numero_documento | oculta_documento }}{% endif %}</dd></div>
       {% if r.telefono %}<div><dt>{{ t('Teléfono') }}</dt><dd>{% if acceso %}{{ r.telefono }}{% else %}{{ r.telefono | oculta_telefono }}{% endif %}</dd></div>{% endif %}
       {% if r.correo %}<div><dt>{{ t('Correo') }}</dt><dd>{% if acceso %}{{ r.correo }}{% else %}{{ r.correo | oculta_correo }}{% endif %}</dd></div>{% endif %}
     </dl>
@@ -120,14 +120,14 @@
             <td>{% if acceso %}{{ p.nombres }} {{ p.apellidos }}{% else %}{{ p.nombres | oculta_nombre }} {{ p.apellidos | oculta_nombre }}{% endif %}</td>
             <td>{{ p.tipo_documento | tipo_documento }} {% if acceso %}{{ p.numero_documento }}{% else %}{{ p.numero_documento | oculta_documento }}{% endif %}</td>
             <td>{{ t(p.tipo) }}</td>
-            <td>{{ p.precio_aplicado | soles }}</td>
+            <td class="monto">{{ p.precio_aplicado | soles }}</td>
           </tr>
         {% endfor %}
       </tbody>
       <tfoot>
-        <tr><th scope="row" colspan="3">{{ t('Total') }}</th><td><strong>{{ r.total | soles }}</strong></td></tr>
-        {% if r.pagado %}<tr><th scope="row" colspan="3">{{ t('Pagado (verificado)') }}</th><td>{{ r.pagado | soles }}</td></tr>{% endif %}
-        {% if r.reportado %}<tr><th scope="row" colspan="3">{{ t('Reportado, por verificar') }}</th><td>{{ r.reportado | soles }}</td></tr>{% endif %}
+        <tr><th scope="row" colspan="3">{{ t('Total') }}</th><td class="monto"><strong>{{ r.total | soles }}</strong></td></tr>
+        {% if r.pagado %}<tr><th scope="row" colspan="3">{{ t('Pagado (verificado)') }}</th><td class="monto">{{ r.pagado | soles }}</td></tr>{% endif %}
+        {% if r.reportado %}<tr><th scope="row" colspan="3">{{ t('Reportado, por verificar') }}</th><td class="monto">{{ r.reportado | soles }}</td></tr>{% endif %}
       </tfoot>
     </table>
   </div>

@@ -44,7 +44,7 @@
     <p class="texto-suave">
       {{ a.tipo | tipo_alerta }} ·
       {% if a.slug %}<a href="{{ url_for('publico.detalle_comunidad', slug=a.slug) }}">{{ a.lugar }}</a>{% else %}{{ t(a.lugar) }}{% endif %}
-      · {{ t('Fuente: {fuente}', fuente=a.fuente) }} ·
+      · {{ t('Fuente: {fuente}', fuente=a.fuente | fuente_alerta) }} ·
       {% if mostrar_desde %}{{ t('desde {fecha}', fecha=a.vigente_desde | fecha_hora) }} {% endif %}{{ t('hasta {fecha}', fecha=a.vigente_hasta | fecha_hora) }}
     </p>
     {% if a.descripcion %}<p>{{ t(a.descripcion) }}</p>{% endif %}

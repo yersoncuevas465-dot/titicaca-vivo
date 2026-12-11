@@ -1254,6 +1254,11 @@ EN = {
     "Tu reserva quedó cancelada. La agencia te devolverá {monto} a más tardar el {fecha} y se comunicará contigo.":
         "Your booking was cancelled. The agency will refund {monto} by {fecha} at the latest and "
         "will contact you.",
+    # --- v2.22: la fuente de cada alerta y el horario de atención -------------------------------
+    "Capitanía": "Harbour Master",
+    "Agencia": "Agency",
+    "Comunidad": "Community",
+    "Todos los días, de 6:00 a 19:00": "Every day, from 6:00 to 19:00",
 }
 
 # Mensajes con partes variables (números, códigos): se reconocen con un patrón.

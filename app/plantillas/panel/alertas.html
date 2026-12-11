@@ -31,7 +31,7 @@
       {% for a in alertas %}
         <tr>
           <td><span class="insignia insignia--{{ a.nivel }}">{{ a.nivel | nivel_alerta }}</span></td>
-          <td><strong>{{ a.titulo }}</strong><br><span class="texto-suave">{{ a.tipo | tipo_alerta }} · {{ a.fuente }}</span></td>
+          <td><strong>{{ a.titulo }}</strong><br><span class="texto-suave">{{ a.tipo | tipo_alerta }} · {{ a.fuente | fuente_alerta }}</span></td>
           <td>{{ a.lugar }}</td>
           <td>{{ a.vigente_desde | fecha_hora }}<br><span class="texto-suave">hasta {{ a.vigente_hasta | fecha_hora }}</span>
             {% if a.vigente %}<br><strong>Vigente</strong>{% endif %}</td>

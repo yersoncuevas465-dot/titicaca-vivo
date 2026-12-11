@@ -72,7 +72,7 @@
       <li class="alerta alerta--{{ a.nivel }}">
         <span class="insignia insignia--{{ a.nivel }}">{{ a.nivel | nivel_alerta }}</span>
         <strong>{{ a.titulo }}</strong>
-        <span class="texto-suave">· {{ a.lugar }} · {{ a.fuente }} · hasta {{ a.vigente_hasta | fecha_hora }}</span>
+        <span class="texto-suave">· {{ a.lugar }} · {{ a.fuente | fuente_alerta }} · hasta {{ a.vigente_hasta | fecha_hora }}</span>
       </li>
     {% endfor %}
   </ul>

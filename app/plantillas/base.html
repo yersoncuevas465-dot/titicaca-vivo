@@ -143,7 +143,7 @@
             {% set whatsapp = whatsapp_agencia() %}
             {% if whatsapp %}<li><a href="{{ whatsapp }}" rel="noopener noreferrer" target="_blank">WhatsApp</a></li>{% endif %}
             {% if config.AGENCIA_CORREO %}<li><a href="mailto:{{ config.AGENCIA_CORREO }}">{{ config.AGENCIA_CORREO }}</a></li>{% endif %}
-            {% if config.AGENCIA_HORARIO %}<li>{{ config.AGENCIA_HORARIO }}</li>{% endif %}
+            {% if config.AGENCIA_HORARIO %}<li>{{ t(config.AGENCIA_HORARIO) }}</li>{% endif %}
           </ul>
         </section>
         <section class="pie__columna" aria-labelledby="pie-pagos">

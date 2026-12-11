@@ -11,7 +11,7 @@ Las 22 observaciones que dejaron los compañeros de otros grupos en el foro (2 a
 | 5 | Cusihuamán | La cédula extranjera no se reconoce; se ven los datos de cualquier DNI | Nuevo documento «Cédula o DNI de otro país» y carné de extranjería de 9 a 12 caracteres. La consulta del DNI ya no devuelve nombres: solo dice si el nombre escrito coincide con RENIEC | Reservar | ob10, test_apis |
 | 6 | Cáceres, Rosas | El crédito de la foto empuja el título | El crédito va sobre la foto, en una línea, en todas las tarjetas | Comunidades, Experiencias, Productos | test_tema te08 |
 | 7 | Capia | En inglés quedan textos de la base en español | Itinerarios, tipos de pasajero, qué incluye, alertas, productos, comunidades, muelle y temporadas pasan por el diccionario | `/idioma/en` → una salida | test_rutas_f6 |
-| 8 | Mamani R. | Más idiomas | Francés y portugués (menú, portada, salidas, alertas, reserva y pago; lo demás sale en inglés) y fechas en cada idioma | Selector de idioma | ob14, ob15 |
+| 8 | Mamani R. | Más idiomas | Francés y portugués completos desde la v2.22: todas las páginas del turista, los correos, los avisos y los mensajes de error (las mismas 903 frases y 11 patrones que el inglés), y fechas en cada idioma | Selector de idioma | ob14, ob15 |
 | 9 | Flores C. | Que el servidor mande el comprobante por WhatsApp | API oficial de WhatsApp Cloud (Meta): cada aviso sale por correo y por WhatsApp, con el boleto en PDF. Botón «Enviar a mi WhatsApp» | Tu reserva | ob13 |
 | 10 | Flores A. | Experiencias angosta | Ancho de 90 rem y grilla fluida en las páginas de tarjetas | Experiencias | test_rendimiento |
 | 11 | Flores A. | El correo acepta «.@nasjdn.com» | Una sola regla estricta en el servidor (`validacion.PATRON_CORREO`) y la misma en `js/app.js` | Cualquier formulario con correo | ob08 |
@@ -34,6 +34,8 @@ Las 22 observaciones que dejaron los compañeros de otros grupos en el foro (2 a
 - **Menores de 3 años gratis:** se cambia en Catálogos → Tarifas.
 
 ## Lo que hay que configurar en Railway (si no, no se ofrece)
+
+Paso a paso: [configurar-pagos-y-whatsapp.md](configurar-pagos-y-whatsapp.md).
 
 - **PayPal:** cuenta en developer.paypal.com → *Apps & Credentials* → `PAYPAL_MODO=sandbox`, `PAYPAL_CLIENTE_ID`, `PAYPAL_SECRETO` (con `live` cobra de verdad).
 - **WhatsApp:** app de Meta con WhatsApp Cloud, dos plantillas de «Utilidad» aprobadas → `WHATSAPP_SIMULAR=0`, `WHATSAPP_TOKEN`, `WHATSAPP_NUMERO_ID`, `WHATSAPP_PLANTILLA`, `WHATSAPP_PLANTILLA_BOLETO`.

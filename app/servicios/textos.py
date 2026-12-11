@@ -21,9 +21,9 @@ from app.servicios import textos_en, textos_fr, textos_pt
 
 # Los idiomas de las páginas del turista, en el orden del selector: código → su nombre
 IDIOMAS = {"es": "Español", "en": "English", "fr": "Français", "pt": "Português"}
-# El diccionario y los patrones de cada idioma (la clave siempre es el texto en español). Al
-# francés y al portugués, lo que todavía les falta les llega en inglés: mejor que en español para
-# quien no lo habla.
+# El diccionario y los patrones de cada idioma (la clave siempre es el texto en español). Desde la
+# v2.22 el francés y el portugués tienen todas las frases del inglés (la prueba ob15 lo revisa); el
+# inglés queda debajo por si un día falta una: mejor que en español para quien no lo habla.
 DICCIONARIOS = {"en": (textos_en.EN, textos_en.PATRONES),
                 "fr": ({**textos_en.EN, **textos_fr.FR}, textos_fr.PATRONES + textos_en.PATRONES),
                 "pt": ({**textos_en.EN, **textos_pt.PT}, textos_pt.PATRONES + textos_en.PATRONES)}

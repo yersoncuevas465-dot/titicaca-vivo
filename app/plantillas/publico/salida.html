@@ -107,8 +107,8 @@
               <tr>
                 <th scope="row">{{ t(p.nombre) }}</th>
                 <td>{% if p.edad_maxima %}{{ t('{min} a {max} años', min=p.edad_minima, max=p.edad_maxima) }}{% else %}{{ t('{min} años o más', min=p.edad_minima) }}{% endif %}</td>
-                <td><strong>{{ p.precio | precio }}</strong></td>
-                {% if cambio %}<td>{% if p.precio %}≈ {{ p.precio | dolares(cambio) }}{% else %}—{% endif %}</td>{% endif %}
+                <td class="monto"><strong>{{ p.precio | precio }}</strong></td>
+                {% if cambio %}<td class="monto">{% if p.precio %}≈ {{ p.precio | dolares(cambio) }}{% else %}—{% endif %}</td>{% endif %}
               </tr>
             {% endfor %}
           </tbody>

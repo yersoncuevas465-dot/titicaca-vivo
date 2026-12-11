@@ -322,6 +322,7 @@ main:focus { outline: none; }
 .tabla th { background: var(--arena); color: var(--tinta); white-space: nowrap; }
 .tabla td:last-child { white-space: nowrap; }
 @media (max-width: 47.99em) { .tabla th, .tabla td:last-child { white-space: normal; } .tabla th, .tabla td { padding: 0.5rem; } .dias__lista { flex-wrap: wrap; } }
+.tabla td.monto { white-space: nowrap; }   /* v2.22: «S/ 80,00» no se parte en el celular */
 
 /* --- Portada y páginas de error --- */
 /* La portada es la escena del lago en capas (v2.12): su estilo está en css/animaciones.css, que

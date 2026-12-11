@@ -69,6 +69,8 @@ TIPOS_DOCUMENTO = {"DNI": "DNI", "CE": "CE", "PASAPORTE": "Pasaporte", "CEDULA":
 NIVELES_ALERTA = {"verde": "Verde", "amarillo": "Amarilla", "naranja": "Naranja", "rojo": "Roja"}
 TIPOS_ALERTA = {"oleaje": "Oleaje", "tormenta": "Tormenta", "helada": "Helada",
                 "neblina": "Neblina", "granizo": "Granizo", "otro": "Aviso"}
+# v2.22: quién dio la alerta, como lo lee la persona (la base guarda «Capitania», sin tilde)
+FUENTES_ALERTA = {"Capitania": "Capitanía"}
 IDIOMAS = {"quechua": "Quechua", "aimara": "Aimara"}
 # Acciones de la bitácora (RN-14) en palabras, para el panel del admin. La base guarda el código.
 ACCIONES_BITACORA = {
@@ -310,6 +312,7 @@ def registrar(app):
         estado_publico=lambda v: t(ESTADOS_PUBLICOS.get(v, v)),
         nivel_alerta=lambda v: t(NIVELES_ALERTA.get(v, v)),
         tipo_alerta=lambda v: t(TIPOS_ALERTA.get(v, v)),
+        fuente_alerta=lambda v: t(FUENTES_ALERTA.get(v, v)),
         idioma=lambda v: t(IDIOMAS.get(v, v)),
         accion_bitacora=lambda v: ACCIONES_BITACORA.get(v, v),
         senal=lambda v: t(SENALES.get(v, v)),

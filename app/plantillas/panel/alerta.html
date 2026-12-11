@@ -13,7 +13,7 @@
     <h1>{{ a.titulo }}</h1>
     <span class="insignia insignia--{{ a.nivel }}">{{ a.nivel | nivel_alerta }}</span>
   </div>
-  <p class="texto-suave">{{ a.tipo | tipo_alerta }} · {{ a.lugar }} · {{ a.fuente }} ·
+  <p class="texto-suave">{{ a.tipo | tipo_alerta }} · {{ a.lugar }} · {{ a.fuente | fuente_alerta }} ·
     {{ a.vigente_desde | fecha_hora }} a {{ a.vigente_hasta | fecha_hora }}</p>
 
   <h2 id="titulo-afectadas">Salidas afectadas</h2>
